@@ -187,6 +187,7 @@ export const CompanyScalarFieldEnum = {
   contactEmail: 'contactEmail',
   verificationStatus: 'verificationStatus',
   rejectedReason: 'rejectedReason',
+  isLocked: 'isLocked',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

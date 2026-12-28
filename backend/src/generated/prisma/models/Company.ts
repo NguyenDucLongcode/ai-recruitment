@@ -20,22 +20,12 @@ export type CompanyModel = runtime.Types.Result.DefaultSelection<Prisma.$Company
 
 export type AggregateCompany = {
   _count: CompanyCountAggregateOutputType | null
-  _avg: CompanyAvgAggregateOutputType | null
-  _sum: CompanySumAggregateOutputType | null
   _min: CompanyMinAggregateOutputType | null
   _max: CompanyMaxAggregateOutputType | null
 }
 
-export type CompanyAvgAggregateOutputType = {
-  id: number | null
-}
-
-export type CompanySumAggregateOutputType = {
-  id: number | null
-}
-
 export type CompanyMinAggregateOutputType = {
-  id: number | null
+  id: string | null
   name: string | null
   description: string | null
   logoUrl: string | null
@@ -43,12 +33,13 @@ export type CompanyMinAggregateOutputType = {
   contactEmail: string | null
   verificationStatus: $Enums.CompanyVerificationStatus | null
   rejectedReason: string | null
+  isLocked: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
 
 export type CompanyMaxAggregateOutputType = {
-  id: number | null
+  id: string | null
   name: string | null
   description: string | null
   logoUrl: string | null
@@ -56,6 +47,7 @@ export type CompanyMaxAggregateOutputType = {
   contactEmail: string | null
   verificationStatus: $Enums.CompanyVerificationStatus | null
   rejectedReason: string | null
+  isLocked: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -69,19 +61,12 @@ export type CompanyCountAggregateOutputType = {
   contactEmail: number
   verificationStatus: number
   rejectedReason: number
+  isLocked: number
   createdAt: number
   updatedAt: number
   _all: number
 }
 
-
-export type CompanyAvgAggregateInputType = {
-  id?: true
-}
-
-export type CompanySumAggregateInputType = {
-  id?: true
-}
 
 export type CompanyMinAggregateInputType = {
   id?: true
@@ -92,6 +77,7 @@ export type CompanyMinAggregateInputType = {
   contactEmail?: true
   verificationStatus?: true
   rejectedReason?: true
+  isLocked?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -105,6 +91,7 @@ export type CompanyMaxAggregateInputType = {
   contactEmail?: true
   verificationStatus?: true
   rejectedReason?: true
+  isLocked?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -118,6 +105,7 @@ export type CompanyCountAggregateInputType = {
   contactEmail?: true
   verificationStatus?: true
   rejectedReason?: true
+  isLocked?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -161,18 +149,6 @@ export type CompanyAggregateArgs<ExtArgs extends runtime.Types.Extensions.Intern
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
-   * Select which fields to average
-  **/
-  _avg?: CompanyAvgAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
-   * Select which fields to sum
-  **/
-  _sum?: CompanySumAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
    * Select which fields to find the minimum value
   **/
   _min?: CompanyMinAggregateInputType
@@ -203,14 +179,12 @@ export type CompanyGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   _count?: CompanyCountAggregateInputType | true
-  _avg?: CompanyAvgAggregateInputType
-  _sum?: CompanySumAggregateInputType
   _min?: CompanyMinAggregateInputType
   _max?: CompanyMaxAggregateInputType
 }
 
 export type CompanyGroupByOutputType = {
-  id: number
+  id: string
   name: string
   description: string | null
   logoUrl: string | null
@@ -218,11 +192,10 @@ export type CompanyGroupByOutputType = {
   contactEmail: string | null
   verificationStatus: $Enums.CompanyVerificationStatus
   rejectedReason: string | null
+  isLocked: boolean
   createdAt: Date
   updatedAt: Date
   _count: CompanyCountAggregateOutputType | null
-  _avg: CompanyAvgAggregateOutputType | null
-  _sum: CompanySumAggregateOutputType | null
   _min: CompanyMinAggregateOutputType | null
   _max: CompanyMaxAggregateOutputType | null
 }
@@ -246,7 +219,7 @@ export type CompanyWhereInput = {
   AND?: Prisma.CompanyWhereInput | Prisma.CompanyWhereInput[]
   OR?: Prisma.CompanyWhereInput[]
   NOT?: Prisma.CompanyWhereInput | Prisma.CompanyWhereInput[]
-  id?: Prisma.IntFilter<"Company"> | number
+  id?: Prisma.StringFilter<"Company"> | string
   name?: Prisma.StringFilter<"Company"> | string
   description?: Prisma.StringNullableFilter<"Company"> | string | null
   logoUrl?: Prisma.StringNullableFilter<"Company"> | string | null
@@ -254,6 +227,7 @@ export type CompanyWhereInput = {
   contactEmail?: Prisma.StringNullableFilter<"Company"> | string | null
   verificationStatus?: Prisma.EnumCompanyVerificationStatusFilter<"Company"> | $Enums.CompanyVerificationStatus
   rejectedReason?: Prisma.StringNullableFilter<"Company"> | string | null
+  isLocked?: Prisma.BoolFilter<"Company"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Company"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Company"> | Date | string
   recruiters?: Prisma.RecruiterListRelationFilter
@@ -269,6 +243,7 @@ export type CompanyOrderByWithRelationInput = {
   contactEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
   rejectedReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  isLocked?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   recruiters?: Prisma.RecruiterOrderByRelationAggregateInput
@@ -276,7 +251,7 @@ export type CompanyOrderByWithRelationInput = {
 }
 
 export type CompanyWhereUniqueInput = Prisma.AtLeast<{
-  id?: number
+  id?: string
   AND?: Prisma.CompanyWhereInput | Prisma.CompanyWhereInput[]
   OR?: Prisma.CompanyWhereInput[]
   NOT?: Prisma.CompanyWhereInput | Prisma.CompanyWhereInput[]
@@ -287,6 +262,7 @@ export type CompanyWhereUniqueInput = Prisma.AtLeast<{
   contactEmail?: Prisma.StringNullableFilter<"Company"> | string | null
   verificationStatus?: Prisma.EnumCompanyVerificationStatusFilter<"Company"> | $Enums.CompanyVerificationStatus
   rejectedReason?: Prisma.StringNullableFilter<"Company"> | string | null
+  isLocked?: Prisma.BoolFilter<"Company"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Company"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Company"> | Date | string
   recruiters?: Prisma.RecruiterListRelationFilter
@@ -302,20 +278,19 @@ export type CompanyOrderByWithAggregationInput = {
   contactEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
   rejectedReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  isLocked?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.CompanyCountOrderByAggregateInput
-  _avg?: Prisma.CompanyAvgOrderByAggregateInput
   _max?: Prisma.CompanyMaxOrderByAggregateInput
   _min?: Prisma.CompanyMinOrderByAggregateInput
-  _sum?: Prisma.CompanySumOrderByAggregateInput
 }
 
 export type CompanyScalarWhereWithAggregatesInput = {
   AND?: Prisma.CompanyScalarWhereWithAggregatesInput | Prisma.CompanyScalarWhereWithAggregatesInput[]
   OR?: Prisma.CompanyScalarWhereWithAggregatesInput[]
   NOT?: Prisma.CompanyScalarWhereWithAggregatesInput | Prisma.CompanyScalarWhereWithAggregatesInput[]
-  id?: Prisma.IntWithAggregatesFilter<"Company"> | number
+  id?: Prisma.StringWithAggregatesFilter<"Company"> | string
   name?: Prisma.StringWithAggregatesFilter<"Company"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Company"> | string | null
   logoUrl?: Prisma.StringNullableWithAggregatesFilter<"Company"> | string | null
@@ -323,11 +298,13 @@ export type CompanyScalarWhereWithAggregatesInput = {
   contactEmail?: Prisma.StringNullableWithAggregatesFilter<"Company"> | string | null
   verificationStatus?: Prisma.EnumCompanyVerificationStatusWithAggregatesFilter<"Company"> | $Enums.CompanyVerificationStatus
   rejectedReason?: Prisma.StringNullableWithAggregatesFilter<"Company"> | string | null
+  isLocked?: Prisma.BoolWithAggregatesFilter<"Company"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Company"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Company"> | Date | string
 }
 
 export type CompanyCreateInput = {
+  id?: string
   name: string
   description?: string | null
   logoUrl?: string | null
@@ -335,6 +312,7 @@ export type CompanyCreateInput = {
   contactEmail?: string | null
   verificationStatus?: $Enums.CompanyVerificationStatus
   rejectedReason?: string | null
+  isLocked?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   recruiters?: Prisma.RecruiterCreateNestedManyWithoutCompanyInput
@@ -342,7 +320,7 @@ export type CompanyCreateInput = {
 }
 
 export type CompanyUncheckedCreateInput = {
-  id?: number
+  id?: string
   name: string
   description?: string | null
   logoUrl?: string | null
@@ -350,6 +328,7 @@ export type CompanyUncheckedCreateInput = {
   contactEmail?: string | null
   verificationStatus?: $Enums.CompanyVerificationStatus
   rejectedReason?: string | null
+  isLocked?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   recruiters?: Prisma.RecruiterUncheckedCreateNestedManyWithoutCompanyInput
@@ -357,6 +336,7 @@ export type CompanyUncheckedCreateInput = {
 }
 
 export type CompanyUpdateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -364,6 +344,7 @@ export type CompanyUpdateInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.EnumCompanyVerificationStatusFieldUpdateOperationsInput | $Enums.CompanyVerificationStatus
   rejectedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recruiters?: Prisma.RecruiterUpdateManyWithoutCompanyNestedInput
@@ -371,7 +352,7 @@ export type CompanyUpdateInput = {
 }
 
 export type CompanyUncheckedUpdateInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -379,6 +360,7 @@ export type CompanyUncheckedUpdateInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.EnumCompanyVerificationStatusFieldUpdateOperationsInput | $Enums.CompanyVerificationStatus
   rejectedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recruiters?: Prisma.RecruiterUncheckedUpdateManyWithoutCompanyNestedInput
@@ -386,7 +368,7 @@ export type CompanyUncheckedUpdateInput = {
 }
 
 export type CompanyCreateManyInput = {
-  id?: number
+  id?: string
   name: string
   description?: string | null
   logoUrl?: string | null
@@ -394,11 +376,13 @@ export type CompanyCreateManyInput = {
   contactEmail?: string | null
   verificationStatus?: $Enums.CompanyVerificationStatus
   rejectedReason?: string | null
+  isLocked?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type CompanyUpdateManyMutationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -406,12 +390,13 @@ export type CompanyUpdateManyMutationInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.EnumCompanyVerificationStatusFieldUpdateOperationsInput | $Enums.CompanyVerificationStatus
   rejectedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type CompanyUncheckedUpdateManyInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -419,6 +404,7 @@ export type CompanyUncheckedUpdateManyInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.EnumCompanyVerificationStatusFieldUpdateOperationsInput | $Enums.CompanyVerificationStatus
   rejectedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -432,12 +418,9 @@ export type CompanyCountOrderByAggregateInput = {
   contactEmail?: Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
   rejectedReason?: Prisma.SortOrder
+  isLocked?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-}
-
-export type CompanyAvgOrderByAggregateInput = {
-  id?: Prisma.SortOrder
 }
 
 export type CompanyMaxOrderByAggregateInput = {
@@ -449,6 +432,7 @@ export type CompanyMaxOrderByAggregateInput = {
   contactEmail?: Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
   rejectedReason?: Prisma.SortOrder
+  isLocked?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -462,12 +446,9 @@ export type CompanyMinOrderByAggregateInput = {
   contactEmail?: Prisma.SortOrder
   verificationStatus?: Prisma.SortOrder
   rejectedReason?: Prisma.SortOrder
+  isLocked?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-}
-
-export type CompanySumOrderByAggregateInput = {
-  id?: Prisma.SortOrder
 }
 
 export type CompanyScalarRelationFilter = {
@@ -508,6 +489,7 @@ export type CompanyUpdateOneRequiredWithoutJobsNestedInput = {
 }
 
 export type CompanyCreateWithoutRecruitersInput = {
+  id?: string
   name: string
   description?: string | null
   logoUrl?: string | null
@@ -515,13 +497,14 @@ export type CompanyCreateWithoutRecruitersInput = {
   contactEmail?: string | null
   verificationStatus?: $Enums.CompanyVerificationStatus
   rejectedReason?: string | null
+  isLocked?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   jobs?: Prisma.JobCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutRecruitersInput = {
-  id?: number
+  id?: string
   name: string
   description?: string | null
   logoUrl?: string | null
@@ -529,6 +512,7 @@ export type CompanyUncheckedCreateWithoutRecruitersInput = {
   contactEmail?: string | null
   verificationStatus?: $Enums.CompanyVerificationStatus
   rejectedReason?: string | null
+  isLocked?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   jobs?: Prisma.JobUncheckedCreateNestedManyWithoutCompanyInput
@@ -551,6 +535,7 @@ export type CompanyUpdateToOneWithWhereWithoutRecruitersInput = {
 }
 
 export type CompanyUpdateWithoutRecruitersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -558,13 +543,14 @@ export type CompanyUpdateWithoutRecruitersInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.EnumCompanyVerificationStatusFieldUpdateOperationsInput | $Enums.CompanyVerificationStatus
   rejectedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   jobs?: Prisma.JobUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutRecruitersInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -572,12 +558,14 @@ export type CompanyUncheckedUpdateWithoutRecruitersInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.EnumCompanyVerificationStatusFieldUpdateOperationsInput | $Enums.CompanyVerificationStatus
   rejectedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   jobs?: Prisma.JobUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutJobsInput = {
+  id?: string
   name: string
   description?: string | null
   logoUrl?: string | null
@@ -585,13 +573,14 @@ export type CompanyCreateWithoutJobsInput = {
   contactEmail?: string | null
   verificationStatus?: $Enums.CompanyVerificationStatus
   rejectedReason?: string | null
+  isLocked?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   recruiters?: Prisma.RecruiterCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutJobsInput = {
-  id?: number
+  id?: string
   name: string
   description?: string | null
   logoUrl?: string | null
@@ -599,6 +588,7 @@ export type CompanyUncheckedCreateWithoutJobsInput = {
   contactEmail?: string | null
   verificationStatus?: $Enums.CompanyVerificationStatus
   rejectedReason?: string | null
+  isLocked?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   recruiters?: Prisma.RecruiterUncheckedCreateNestedManyWithoutCompanyInput
@@ -621,6 +611,7 @@ export type CompanyUpdateToOneWithWhereWithoutJobsInput = {
 }
 
 export type CompanyUpdateWithoutJobsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -628,13 +619,14 @@ export type CompanyUpdateWithoutJobsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.EnumCompanyVerificationStatusFieldUpdateOperationsInput | $Enums.CompanyVerificationStatus
   rejectedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recruiters?: Prisma.RecruiterUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutJobsInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -642,6 +634,7 @@ export type CompanyUncheckedUpdateWithoutJobsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verificationStatus?: Prisma.EnumCompanyVerificationStatusFieldUpdateOperationsInput | $Enums.CompanyVerificationStatus
   rejectedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recruiters?: Prisma.RecruiterUncheckedUpdateManyWithoutCompanyNestedInput
@@ -696,6 +689,7 @@ export type CompanySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   contactEmail?: boolean
   verificationStatus?: boolean
   rejectedReason?: boolean
+  isLocked?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   recruiters?: boolean | Prisma.Company$recruitersArgs<ExtArgs>
@@ -712,6 +706,7 @@ export type CompanySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   contactEmail?: boolean
   verificationStatus?: boolean
   rejectedReason?: boolean
+  isLocked?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["company"]>
@@ -725,6 +720,7 @@ export type CompanySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   contactEmail?: boolean
   verificationStatus?: boolean
   rejectedReason?: boolean
+  isLocked?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["company"]>
@@ -738,11 +734,12 @@ export type CompanySelectScalar = {
   contactEmail?: boolean
   verificationStatus?: boolean
   rejectedReason?: boolean
+  isLocked?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type CompanyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "logoUrl" | "address" | "contactEmail" | "verificationStatus" | "rejectedReason" | "createdAt" | "updatedAt", ExtArgs["result"]["company"]>
+export type CompanyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "logoUrl" | "address" | "contactEmail" | "verificationStatus" | "rejectedReason" | "isLocked" | "createdAt" | "updatedAt", ExtArgs["result"]["company"]>
 export type CompanyInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   recruiters?: boolean | Prisma.Company$recruitersArgs<ExtArgs>
   jobs?: boolean | Prisma.Company$jobsArgs<ExtArgs>
@@ -758,7 +755,7 @@ export type $CompanyPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     jobs: Prisma.$JobPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
-    id: number
+    id: string
     name: string
     description: string | null
     logoUrl: string | null
@@ -766,6 +763,7 @@ export type $CompanyPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     contactEmail: string | null
     verificationStatus: $Enums.CompanyVerificationStatus
     rejectedReason: string | null
+    isLocked: boolean
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["company"]>
@@ -1193,7 +1191,7 @@ export interface Prisma__CompanyClient<T, Null = never, ExtArgs extends runtime.
  * Fields of the Company model
  */
 export interface CompanyFieldRefs {
-  readonly id: Prisma.FieldRef<"Company", 'Int'>
+  readonly id: Prisma.FieldRef<"Company", 'String'>
   readonly name: Prisma.FieldRef<"Company", 'String'>
   readonly description: Prisma.FieldRef<"Company", 'String'>
   readonly logoUrl: Prisma.FieldRef<"Company", 'String'>
@@ -1201,6 +1199,7 @@ export interface CompanyFieldRefs {
   readonly contactEmail: Prisma.FieldRef<"Company", 'String'>
   readonly verificationStatus: Prisma.FieldRef<"Company", 'CompanyVerificationStatus'>
   readonly rejectedReason: Prisma.FieldRef<"Company", 'String'>
+  readonly isLocked: Prisma.FieldRef<"Company", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Company", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Company", 'DateTime'>
 }

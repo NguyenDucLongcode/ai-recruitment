@@ -20,25 +20,13 @@ export type CandidateProfileModel = runtime.Types.Result.DefaultSelection<Prisma
 
 export type AggregateCandidateProfile = {
   _count: CandidateProfileCountAggregateOutputType | null
-  _avg: CandidateProfileAvgAggregateOutputType | null
-  _sum: CandidateProfileSumAggregateOutputType | null
   _min: CandidateProfileMinAggregateOutputType | null
   _max: CandidateProfileMaxAggregateOutputType | null
 }
 
-export type CandidateProfileAvgAggregateOutputType = {
-  id: number | null
-  userId: number | null
-}
-
-export type CandidateProfileSumAggregateOutputType = {
-  id: number | null
-  userId: number | null
-}
-
 export type CandidateProfileMinAggregateOutputType = {
-  id: number | null
-  userId: number | null
+  id: string | null
+  userId: string | null
   fullName: string | null
   phone: string | null
   title: string | null
@@ -48,8 +36,8 @@ export type CandidateProfileMinAggregateOutputType = {
 }
 
 export type CandidateProfileMaxAggregateOutputType = {
-  id: number | null
-  userId: number | null
+  id: string | null
+  userId: string | null
   fullName: string | null
   phone: string | null
   title: string | null
@@ -70,16 +58,6 @@ export type CandidateProfileCountAggregateOutputType = {
   _all: number
 }
 
-
-export type CandidateProfileAvgAggregateInputType = {
-  id?: true
-  userId?: true
-}
-
-export type CandidateProfileSumAggregateInputType = {
-  id?: true
-  userId?: true
-}
 
 export type CandidateProfileMinAggregateInputType = {
   id?: true
@@ -153,18 +131,6 @@ export type CandidateProfileAggregateArgs<ExtArgs extends runtime.Types.Extensio
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
-   * Select which fields to average
-  **/
-  _avg?: CandidateProfileAvgAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
-   * Select which fields to sum
-  **/
-  _sum?: CandidateProfileSumAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
    * Select which fields to find the minimum value
   **/
   _min?: CandidateProfileMinAggregateInputType
@@ -195,15 +161,13 @@ export type CandidateProfileGroupByArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   _count?: CandidateProfileCountAggregateInputType | true
-  _avg?: CandidateProfileAvgAggregateInputType
-  _sum?: CandidateProfileSumAggregateInputType
   _min?: CandidateProfileMinAggregateInputType
   _max?: CandidateProfileMaxAggregateInputType
 }
 
 export type CandidateProfileGroupByOutputType = {
-  id: number
-  userId: number
+  id: string
+  userId: string
   fullName: string | null
   phone: string | null
   title: string | null
@@ -211,8 +175,6 @@ export type CandidateProfileGroupByOutputType = {
   createdAt: Date
   updatedAt: Date
   _count: CandidateProfileCountAggregateOutputType | null
-  _avg: CandidateProfileAvgAggregateOutputType | null
-  _sum: CandidateProfileSumAggregateOutputType | null
   _min: CandidateProfileMinAggregateOutputType | null
   _max: CandidateProfileMaxAggregateOutputType | null
 }
@@ -236,8 +198,8 @@ export type CandidateProfileWhereInput = {
   AND?: Prisma.CandidateProfileWhereInput | Prisma.CandidateProfileWhereInput[]
   OR?: Prisma.CandidateProfileWhereInput[]
   NOT?: Prisma.CandidateProfileWhereInput | Prisma.CandidateProfileWhereInput[]
-  id?: Prisma.IntFilter<"CandidateProfile"> | number
-  userId?: Prisma.IntFilter<"CandidateProfile"> | number
+  id?: Prisma.StringFilter<"CandidateProfile"> | string
+  userId?: Prisma.StringFilter<"CandidateProfile"> | string
   fullName?: Prisma.StringNullableFilter<"CandidateProfile"> | string | null
   phone?: Prisma.StringNullableFilter<"CandidateProfile"> | string | null
   title?: Prisma.StringNullableFilter<"CandidateProfile"> | string | null
@@ -260,8 +222,8 @@ export type CandidateProfileOrderByWithRelationInput = {
 }
 
 export type CandidateProfileWhereUniqueInput = Prisma.AtLeast<{
-  id?: number
-  userId?: number
+  id?: string
+  userId?: string
   AND?: Prisma.CandidateProfileWhereInput | Prisma.CandidateProfileWhereInput[]
   OR?: Prisma.CandidateProfileWhereInput[]
   NOT?: Prisma.CandidateProfileWhereInput | Prisma.CandidateProfileWhereInput[]
@@ -284,18 +246,16 @@ export type CandidateProfileOrderByWithAggregationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.CandidateProfileCountOrderByAggregateInput
-  _avg?: Prisma.CandidateProfileAvgOrderByAggregateInput
   _max?: Prisma.CandidateProfileMaxOrderByAggregateInput
   _min?: Prisma.CandidateProfileMinOrderByAggregateInput
-  _sum?: Prisma.CandidateProfileSumOrderByAggregateInput
 }
 
 export type CandidateProfileScalarWhereWithAggregatesInput = {
   AND?: Prisma.CandidateProfileScalarWhereWithAggregatesInput | Prisma.CandidateProfileScalarWhereWithAggregatesInput[]
   OR?: Prisma.CandidateProfileScalarWhereWithAggregatesInput[]
   NOT?: Prisma.CandidateProfileScalarWhereWithAggregatesInput | Prisma.CandidateProfileScalarWhereWithAggregatesInput[]
-  id?: Prisma.IntWithAggregatesFilter<"CandidateProfile"> | number
-  userId?: Prisma.IntWithAggregatesFilter<"CandidateProfile"> | number
+  id?: Prisma.StringWithAggregatesFilter<"CandidateProfile"> | string
+  userId?: Prisma.StringWithAggregatesFilter<"CandidateProfile"> | string
   fullName?: Prisma.StringNullableWithAggregatesFilter<"CandidateProfile"> | string | null
   phone?: Prisma.StringNullableWithAggregatesFilter<"CandidateProfile"> | string | null
   title?: Prisma.StringNullableWithAggregatesFilter<"CandidateProfile"> | string | null
@@ -305,6 +265,7 @@ export type CandidateProfileScalarWhereWithAggregatesInput = {
 }
 
 export type CandidateProfileCreateInput = {
+  id?: string
   fullName?: string | null
   phone?: string | null
   title?: string | null
@@ -315,8 +276,8 @@ export type CandidateProfileCreateInput = {
 }
 
 export type CandidateProfileUncheckedCreateInput = {
-  id?: number
-  userId: number
+  id?: string
+  userId: string
   fullName?: string | null
   phone?: string | null
   title?: string | null
@@ -326,6 +287,7 @@ export type CandidateProfileUncheckedCreateInput = {
 }
 
 export type CandidateProfileUpdateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -336,8 +298,8 @@ export type CandidateProfileUpdateInput = {
 }
 
 export type CandidateProfileUncheckedUpdateInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -347,8 +309,8 @@ export type CandidateProfileUncheckedUpdateInput = {
 }
 
 export type CandidateProfileCreateManyInput = {
-  id?: number
-  userId: number
+  id?: string
+  userId: string
   fullName?: string | null
   phone?: string | null
   title?: string | null
@@ -358,6 +320,7 @@ export type CandidateProfileCreateManyInput = {
 }
 
 export type CandidateProfileUpdateManyMutationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -367,8 +330,8 @@ export type CandidateProfileUpdateManyMutationInput = {
 }
 
 export type CandidateProfileUncheckedUpdateManyInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -393,11 +356,6 @@ export type CandidateProfileCountOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
 }
 
-export type CandidateProfileAvgOrderByAggregateInput = {
-  id?: Prisma.SortOrder
-  userId?: Prisma.SortOrder
-}
-
 export type CandidateProfileMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
@@ -418,11 +376,6 @@ export type CandidateProfileMinOrderByAggregateInput = {
   summary?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-}
-
-export type CandidateProfileSumOrderByAggregateInput = {
-  id?: Prisma.SortOrder
-  userId?: Prisma.SortOrder
 }
 
 export type CandidateProfileCreateNestedOneWithoutUserInput = {
@@ -458,6 +411,7 @@ export type CandidateProfileUncheckedUpdateOneWithoutUserNestedInput = {
 }
 
 export type CandidateProfileCreateWithoutUserInput = {
+  id?: string
   fullName?: string | null
   phone?: string | null
   title?: string | null
@@ -467,7 +421,7 @@ export type CandidateProfileCreateWithoutUserInput = {
 }
 
 export type CandidateProfileUncheckedCreateWithoutUserInput = {
-  id?: number
+  id?: string
   fullName?: string | null
   phone?: string | null
   title?: string | null
@@ -493,6 +447,7 @@ export type CandidateProfileUpdateToOneWithWhereWithoutUserInput = {
 }
 
 export type CandidateProfileUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -502,7 +457,7 @@ export type CandidateProfileUpdateWithoutUserInput = {
 }
 
 export type CandidateProfileUncheckedUpdateWithoutUserInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -577,8 +532,8 @@ export type $CandidateProfilePayload<ExtArgs extends runtime.Types.Extensions.In
     user: Prisma.$UserPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
-    id: number
-    userId: number
+    id: string
+    userId: string
     fullName: string | null
     phone: string | null
     title: string | null
@@ -1009,8 +964,8 @@ export interface Prisma__CandidateProfileClient<T, Null = never, ExtArgs extends
  * Fields of the CandidateProfile model
  */
 export interface CandidateProfileFieldRefs {
-  readonly id: Prisma.FieldRef<"CandidateProfile", 'Int'>
-  readonly userId: Prisma.FieldRef<"CandidateProfile", 'Int'>
+  readonly id: Prisma.FieldRef<"CandidateProfile", 'String'>
+  readonly userId: Prisma.FieldRef<"CandidateProfile", 'String'>
   readonly fullName: Prisma.FieldRef<"CandidateProfile", 'String'>
   readonly phone: Prisma.FieldRef<"CandidateProfile", 'String'>
   readonly title: Prisma.FieldRef<"CandidateProfile", 'String'>

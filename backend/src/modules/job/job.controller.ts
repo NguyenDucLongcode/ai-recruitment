@@ -6,7 +6,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
-  ParseIntPipe,
+  ParseUUIDPipe,
   Post,
   Put,
   Query,
@@ -63,7 +63,7 @@ export class JobController {
   @ApiOperation({ summary: 'Get job detail of current recruiter company' })
   findMyJobById(
     @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.jobService.findMyJobById(user, id);
   }
@@ -79,7 +79,7 @@ export class JobController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Get approved job detail (public)' })
-  findPublicJobById(@Param('id', ParseIntPipe) id: number) {
+  findPublicJobById(@Param('id', ParseUUIDPipe) id: string) {
     return this.jobService.findPublicJobById(id);
   }
 
@@ -105,7 +105,7 @@ export class JobController {
   @ApiOperation({ summary: 'Update a job (APPROVED resets to DRAFT)' })
   updateJob(
     @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateJobDto,
   ) {
     return this.jobService.updateJob(user, id, dto);
@@ -120,7 +120,7 @@ export class JobController {
   @ApiOperation({ summary: 'Submit a DRAFT job for admin approval (PENDING)' })
   submitJob(
     @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.jobService.submitJob(user, id);
   }
@@ -134,7 +134,7 @@ export class JobController {
   @ApiOperation({ summary: 'Archive a job posting' })
   archiveJob(
     @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.jobService.archiveJob(user, id);
   }
@@ -147,7 +147,7 @@ export class JobController {
   @ApiOperation({ summary: 'Soft-delete (archive) a job posting' })
   deleteJob(
     @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.jobService.deleteJob(user, id);
   }
@@ -160,7 +160,7 @@ export class JobController {
   @Roles(Role.ADMIN)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Approve a PENDING job (Admin)' })
-  approveJob(@Param('id', ParseIntPipe) id: number) {
+  approveJob(@Param('id', ParseUUIDPipe) id: string) {
     return this.jobService.approveJob(id);
   }
 
@@ -171,7 +171,7 @@ export class JobController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Reject a PENDING job (Admin)' })
   rejectJob(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: RejectJobDto,
   ) {
     return this.jobService.rejectJob(id, dto);

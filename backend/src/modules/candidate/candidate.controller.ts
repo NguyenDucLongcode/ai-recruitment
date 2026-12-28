@@ -5,7 +5,7 @@ import {
   Delete,
   Get,
   Param,
-  ParseIntPipe,
+  ParseUUIDPipe,
   Post,
   Put,
   Res,
@@ -101,7 +101,7 @@ export class CandidateController {
   @ApiOperation({ summary: 'Update a skill' })
   updateSkill(
     @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateSkillDto,
   ) {
     return this.candidateService.updateSkill(user, id, dto);
@@ -113,7 +113,7 @@ export class CandidateController {
   @ApiOperation({ summary: 'Delete a skill' })
   deleteSkill(
     @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.candidateService.deleteSkill(user, id);
   }
@@ -141,7 +141,7 @@ export class CandidateController {
   @ApiOperation({ summary: 'Update an experience' })
   updateExperience(
     @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateExperienceDto,
   ) {
     return this.candidateService.updateExperience(user, id, dto);
@@ -153,7 +153,7 @@ export class CandidateController {
   @ApiOperation({ summary: 'Delete an experience' })
   deleteExperience(
     @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.candidateService.deleteExperience(user, id);
   }
@@ -181,7 +181,7 @@ export class CandidateController {
   @ApiOperation({ summary: 'Update an education' })
   updateEducation(
     @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateEducationDto,
   ) {
     return this.candidateService.updateEducation(user, id, dto);
@@ -193,7 +193,7 @@ export class CandidateController {
   @ApiOperation({ summary: 'Delete an education' })
   deleteEducation(
     @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.candidateService.deleteEducation(user, id);
   }
@@ -223,7 +223,7 @@ export class CandidateController {
   @ApiOperation({ summary: 'Update a certificate' })
   updateCertificate(
     @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateCertificateDto,
   ) {
     return this.candidateService.updateCertificate(user, id, dto);
@@ -237,7 +237,7 @@ export class CandidateController {
   @ApiOperation({ summary: 'Delete a certificate' })
   deleteCertificate(
     @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.candidateService.deleteCertificate(user, id);
   }
@@ -303,7 +303,7 @@ export class CandidateController {
   @ApiOperation({ summary: 'Set default CV file' })
   setDefaultCv(
     @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.candidateService.setDefaultCv(user, id);
   }
@@ -314,7 +314,7 @@ export class CandidateController {
   @ApiOperation({ summary: 'Delete a CV file' })
   deleteCv(
     @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.candidateService.deleteCv(user, id);
   }
@@ -326,7 +326,7 @@ export class CandidateController {
   @ApiOperation({ summary: 'Download a CV file' })
   async downloadCv(
     @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
     @Res({ passthrough: true }) res: Response,
   ) {
     const { cv, stream } = await this.candidateService.downloadCv(user, id);

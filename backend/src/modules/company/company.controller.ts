@@ -7,7 +7,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
-  ParseIntPipe,
+  ParseUUIDPipe,
   Post,
   Put,
   Query,
@@ -82,7 +82,7 @@ export class CompanyController {
 
   @Get(':id')
   @ApiOperation({ summary: 'Get verified company detail (public)' })
-  findPublicCompanyById(@Param('id', ParseIntPipe) id: number) {
+  findPublicCompanyById(@Param('id', ParseUUIDPipe) id: string) {
     return this.companyService.findPublicCompanyById(id);
   }
 
@@ -108,7 +108,7 @@ export class CompanyController {
   @ApiOperation({ summary: 'Update company profile' })
   updateCompany(
     @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateCompanyDto,
   ) {
     return this.companyService.updateCompany(user, id, dto);
@@ -162,7 +162,7 @@ export class CompanyController {
   )
   uploadLogo(
     @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
     @UploadedFile() file: Express.Multer.File,
   ) {
     return this.companyService.uploadLogo(user, id, file);
@@ -176,7 +176,7 @@ export class CompanyController {
   @ApiOperation({ summary: 'List recruiters belonging to company' })
   getRecruiters(
     @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.companyService.getCompanyRecruiters(user, id);
   }
@@ -189,7 +189,7 @@ export class CompanyController {
   @ApiOperation({ summary: 'Add a recruiter to company by email' })
   inviteRecruiter(
     @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: InviteRecruiterDto,
   ) {
     return this.companyService.inviteRecruiter(user, id, dto);
@@ -203,8 +203,8 @@ export class CompanyController {
   @ApiOperation({ summary: 'Remove a recruiter from company' })
   removeRecruiter(
     @CurrentUser() user: CurrentUserPayload,
-    @Param('id', ParseIntPipe) id: number,
-    @Param('userId', ParseIntPipe) userId: number,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('userId', ParseUUIDPipe) userId: string,
   ) {
     return this.companyService.removeRecruiter(user, id, userId);
   }
@@ -217,7 +217,7 @@ export class CompanyController {
   @Roles(Role.ADMIN)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Verify a company (Admin)' })
-  verifyCompany(@Param('id', ParseIntPipe) id: number) {
+  verifyCompany(@Param('id', ParseUUIDPipe) id: string) {
     return this.companyService.verifyCompany(id);
   }
 
@@ -228,7 +228,7 @@ export class CompanyController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Reject a company (Admin)' })
   rejectCompany(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: RejectCompanyDto,
   ) {
     return this.companyService.rejectCompany(id, dto);

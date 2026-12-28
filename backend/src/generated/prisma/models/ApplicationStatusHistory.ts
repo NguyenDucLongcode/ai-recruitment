@@ -20,39 +20,25 @@ export type ApplicationStatusHistoryModel = runtime.Types.Result.DefaultSelectio
 
 export type AggregateApplicationStatusHistory = {
   _count: ApplicationStatusHistoryCountAggregateOutputType | null
-  _avg: ApplicationStatusHistoryAvgAggregateOutputType | null
-  _sum: ApplicationStatusHistorySumAggregateOutputType | null
   _min: ApplicationStatusHistoryMinAggregateOutputType | null
   _max: ApplicationStatusHistoryMaxAggregateOutputType | null
 }
 
-export type ApplicationStatusHistoryAvgAggregateOutputType = {
-  id: number | null
-  applicationId: number | null
-  changedBy: number | null
-}
-
-export type ApplicationStatusHistorySumAggregateOutputType = {
-  id: number | null
-  applicationId: number | null
-  changedBy: number | null
-}
-
 export type ApplicationStatusHistoryMinAggregateOutputType = {
-  id: number | null
-  applicationId: number | null
+  id: string | null
+  applicationId: string | null
   oldStatus: $Enums.ApplicationStatus | null
   newStatus: $Enums.ApplicationStatus | null
-  changedBy: number | null
+  changedBy: string | null
   changedAt: Date | null
 }
 
 export type ApplicationStatusHistoryMaxAggregateOutputType = {
-  id: number | null
-  applicationId: number | null
+  id: string | null
+  applicationId: string | null
   oldStatus: $Enums.ApplicationStatus | null
   newStatus: $Enums.ApplicationStatus | null
-  changedBy: number | null
+  changedBy: string | null
   changedAt: Date | null
 }
 
@@ -66,18 +52,6 @@ export type ApplicationStatusHistoryCountAggregateOutputType = {
   _all: number
 }
 
-
-export type ApplicationStatusHistoryAvgAggregateInputType = {
-  id?: true
-  applicationId?: true
-  changedBy?: true
-}
-
-export type ApplicationStatusHistorySumAggregateInputType = {
-  id?: true
-  applicationId?: true
-  changedBy?: true
-}
 
 export type ApplicationStatusHistoryMinAggregateInputType = {
   id?: true
@@ -145,18 +119,6 @@ export type ApplicationStatusHistoryAggregateArgs<ExtArgs extends runtime.Types.
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
-   * Select which fields to average
-  **/
-  _avg?: ApplicationStatusHistoryAvgAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
-   * Select which fields to sum
-  **/
-  _sum?: ApplicationStatusHistorySumAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
    * Select which fields to find the minimum value
   **/
   _min?: ApplicationStatusHistoryMinAggregateInputType
@@ -187,22 +149,18 @@ export type ApplicationStatusHistoryGroupByArgs<ExtArgs extends runtime.Types.Ex
   take?: number
   skip?: number
   _count?: ApplicationStatusHistoryCountAggregateInputType | true
-  _avg?: ApplicationStatusHistoryAvgAggregateInputType
-  _sum?: ApplicationStatusHistorySumAggregateInputType
   _min?: ApplicationStatusHistoryMinAggregateInputType
   _max?: ApplicationStatusHistoryMaxAggregateInputType
 }
 
 export type ApplicationStatusHistoryGroupByOutputType = {
-  id: number
-  applicationId: number
+  id: string
+  applicationId: string
   oldStatus: $Enums.ApplicationStatus | null
   newStatus: $Enums.ApplicationStatus
-  changedBy: number
+  changedBy: string
   changedAt: Date
   _count: ApplicationStatusHistoryCountAggregateOutputType | null
-  _avg: ApplicationStatusHistoryAvgAggregateOutputType | null
-  _sum: ApplicationStatusHistorySumAggregateOutputType | null
   _min: ApplicationStatusHistoryMinAggregateOutputType | null
   _max: ApplicationStatusHistoryMaxAggregateOutputType | null
 }
@@ -226,11 +184,11 @@ export type ApplicationStatusHistoryWhereInput = {
   AND?: Prisma.ApplicationStatusHistoryWhereInput | Prisma.ApplicationStatusHistoryWhereInput[]
   OR?: Prisma.ApplicationStatusHistoryWhereInput[]
   NOT?: Prisma.ApplicationStatusHistoryWhereInput | Prisma.ApplicationStatusHistoryWhereInput[]
-  id?: Prisma.IntFilter<"ApplicationStatusHistory"> | number
-  applicationId?: Prisma.IntFilter<"ApplicationStatusHistory"> | number
+  id?: Prisma.StringFilter<"ApplicationStatusHistory"> | string
+  applicationId?: Prisma.StringFilter<"ApplicationStatusHistory"> | string
   oldStatus?: Prisma.EnumApplicationStatusNullableFilter<"ApplicationStatusHistory"> | $Enums.ApplicationStatus | null
   newStatus?: Prisma.EnumApplicationStatusFilter<"ApplicationStatusHistory"> | $Enums.ApplicationStatus
-  changedBy?: Prisma.IntFilter<"ApplicationStatusHistory"> | number
+  changedBy?: Prisma.StringFilter<"ApplicationStatusHistory"> | string
   changedAt?: Prisma.DateTimeFilter<"ApplicationStatusHistory"> | Date | string
   application?: Prisma.XOR<Prisma.ApplicationScalarRelationFilter, Prisma.ApplicationWhereInput>
   changer?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -248,14 +206,14 @@ export type ApplicationStatusHistoryOrderByWithRelationInput = {
 }
 
 export type ApplicationStatusHistoryWhereUniqueInput = Prisma.AtLeast<{
-  id?: number
+  id?: string
   AND?: Prisma.ApplicationStatusHistoryWhereInput | Prisma.ApplicationStatusHistoryWhereInput[]
   OR?: Prisma.ApplicationStatusHistoryWhereInput[]
   NOT?: Prisma.ApplicationStatusHistoryWhereInput | Prisma.ApplicationStatusHistoryWhereInput[]
-  applicationId?: Prisma.IntFilter<"ApplicationStatusHistory"> | number
+  applicationId?: Prisma.StringFilter<"ApplicationStatusHistory"> | string
   oldStatus?: Prisma.EnumApplicationStatusNullableFilter<"ApplicationStatusHistory"> | $Enums.ApplicationStatus | null
   newStatus?: Prisma.EnumApplicationStatusFilter<"ApplicationStatusHistory"> | $Enums.ApplicationStatus
-  changedBy?: Prisma.IntFilter<"ApplicationStatusHistory"> | number
+  changedBy?: Prisma.StringFilter<"ApplicationStatusHistory"> | string
   changedAt?: Prisma.DateTimeFilter<"ApplicationStatusHistory"> | Date | string
   application?: Prisma.XOR<Prisma.ApplicationScalarRelationFilter, Prisma.ApplicationWhereInput>
   changer?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -269,25 +227,24 @@ export type ApplicationStatusHistoryOrderByWithAggregationInput = {
   changedBy?: Prisma.SortOrder
   changedAt?: Prisma.SortOrder
   _count?: Prisma.ApplicationStatusHistoryCountOrderByAggregateInput
-  _avg?: Prisma.ApplicationStatusHistoryAvgOrderByAggregateInput
   _max?: Prisma.ApplicationStatusHistoryMaxOrderByAggregateInput
   _min?: Prisma.ApplicationStatusHistoryMinOrderByAggregateInput
-  _sum?: Prisma.ApplicationStatusHistorySumOrderByAggregateInput
 }
 
 export type ApplicationStatusHistoryScalarWhereWithAggregatesInput = {
   AND?: Prisma.ApplicationStatusHistoryScalarWhereWithAggregatesInput | Prisma.ApplicationStatusHistoryScalarWhereWithAggregatesInput[]
   OR?: Prisma.ApplicationStatusHistoryScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ApplicationStatusHistoryScalarWhereWithAggregatesInput | Prisma.ApplicationStatusHistoryScalarWhereWithAggregatesInput[]
-  id?: Prisma.IntWithAggregatesFilter<"ApplicationStatusHistory"> | number
-  applicationId?: Prisma.IntWithAggregatesFilter<"ApplicationStatusHistory"> | number
+  id?: Prisma.StringWithAggregatesFilter<"ApplicationStatusHistory"> | string
+  applicationId?: Prisma.StringWithAggregatesFilter<"ApplicationStatusHistory"> | string
   oldStatus?: Prisma.EnumApplicationStatusNullableWithAggregatesFilter<"ApplicationStatusHistory"> | $Enums.ApplicationStatus | null
   newStatus?: Prisma.EnumApplicationStatusWithAggregatesFilter<"ApplicationStatusHistory"> | $Enums.ApplicationStatus
-  changedBy?: Prisma.IntWithAggregatesFilter<"ApplicationStatusHistory"> | number
+  changedBy?: Prisma.StringWithAggregatesFilter<"ApplicationStatusHistory"> | string
   changedAt?: Prisma.DateTimeWithAggregatesFilter<"ApplicationStatusHistory"> | Date | string
 }
 
 export type ApplicationStatusHistoryCreateInput = {
+  id?: string
   oldStatus?: $Enums.ApplicationStatus | null
   newStatus: $Enums.ApplicationStatus
   changedAt?: Date | string
@@ -296,15 +253,16 @@ export type ApplicationStatusHistoryCreateInput = {
 }
 
 export type ApplicationStatusHistoryUncheckedCreateInput = {
-  id?: number
-  applicationId: number
+  id?: string
+  applicationId: string
   oldStatus?: $Enums.ApplicationStatus | null
   newStatus: $Enums.ApplicationStatus
-  changedBy: number
+  changedBy: string
   changedAt?: Date | string
 }
 
 export type ApplicationStatusHistoryUpdateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   oldStatus?: Prisma.NullableEnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus | null
   newStatus?: Prisma.EnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus
   changedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -313,35 +271,36 @@ export type ApplicationStatusHistoryUpdateInput = {
 }
 
 export type ApplicationStatusHistoryUncheckedUpdateInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  applicationId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  applicationId?: Prisma.StringFieldUpdateOperationsInput | string
   oldStatus?: Prisma.NullableEnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus | null
   newStatus?: Prisma.EnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus
-  changedBy?: Prisma.IntFieldUpdateOperationsInput | number
+  changedBy?: Prisma.StringFieldUpdateOperationsInput | string
   changedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ApplicationStatusHistoryCreateManyInput = {
-  id?: number
-  applicationId: number
+  id?: string
+  applicationId: string
   oldStatus?: $Enums.ApplicationStatus | null
   newStatus: $Enums.ApplicationStatus
-  changedBy: number
+  changedBy: string
   changedAt?: Date | string
 }
 
 export type ApplicationStatusHistoryUpdateManyMutationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   oldStatus?: Prisma.NullableEnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus | null
   newStatus?: Prisma.EnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus
   changedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ApplicationStatusHistoryUncheckedUpdateManyInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  applicationId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  applicationId?: Prisma.StringFieldUpdateOperationsInput | string
   oldStatus?: Prisma.NullableEnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus | null
   newStatus?: Prisma.EnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus
-  changedBy?: Prisma.IntFieldUpdateOperationsInput | number
+  changedBy?: Prisma.StringFieldUpdateOperationsInput | string
   changedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -364,12 +323,6 @@ export type ApplicationStatusHistoryCountOrderByAggregateInput = {
   changedAt?: Prisma.SortOrder
 }
 
-export type ApplicationStatusHistoryAvgOrderByAggregateInput = {
-  id?: Prisma.SortOrder
-  applicationId?: Prisma.SortOrder
-  changedBy?: Prisma.SortOrder
-}
-
 export type ApplicationStatusHistoryMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   applicationId?: Prisma.SortOrder
@@ -386,12 +339,6 @@ export type ApplicationStatusHistoryMinOrderByAggregateInput = {
   newStatus?: Prisma.SortOrder
   changedBy?: Prisma.SortOrder
   changedAt?: Prisma.SortOrder
-}
-
-export type ApplicationStatusHistorySumOrderByAggregateInput = {
-  id?: Prisma.SortOrder
-  applicationId?: Prisma.SortOrder
-  changedBy?: Prisma.SortOrder
 }
 
 export type ApplicationStatusHistoryCreateNestedManyWithoutChangerInput = {
@@ -483,6 +430,7 @@ export type NullableEnumApplicationStatusFieldUpdateOperationsInput = {
 }
 
 export type ApplicationStatusHistoryCreateWithoutChangerInput = {
+  id?: string
   oldStatus?: $Enums.ApplicationStatus | null
   newStatus: $Enums.ApplicationStatus
   changedAt?: Date | string
@@ -490,8 +438,8 @@ export type ApplicationStatusHistoryCreateWithoutChangerInput = {
 }
 
 export type ApplicationStatusHistoryUncheckedCreateWithoutChangerInput = {
-  id?: number
-  applicationId: number
+  id?: string
+  applicationId: string
   oldStatus?: $Enums.ApplicationStatus | null
   newStatus: $Enums.ApplicationStatus
   changedAt?: Date | string
@@ -527,15 +475,16 @@ export type ApplicationStatusHistoryScalarWhereInput = {
   AND?: Prisma.ApplicationStatusHistoryScalarWhereInput | Prisma.ApplicationStatusHistoryScalarWhereInput[]
   OR?: Prisma.ApplicationStatusHistoryScalarWhereInput[]
   NOT?: Prisma.ApplicationStatusHistoryScalarWhereInput | Prisma.ApplicationStatusHistoryScalarWhereInput[]
-  id?: Prisma.IntFilter<"ApplicationStatusHistory"> | number
-  applicationId?: Prisma.IntFilter<"ApplicationStatusHistory"> | number
+  id?: Prisma.StringFilter<"ApplicationStatusHistory"> | string
+  applicationId?: Prisma.StringFilter<"ApplicationStatusHistory"> | string
   oldStatus?: Prisma.EnumApplicationStatusNullableFilter<"ApplicationStatusHistory"> | $Enums.ApplicationStatus | null
   newStatus?: Prisma.EnumApplicationStatusFilter<"ApplicationStatusHistory"> | $Enums.ApplicationStatus
-  changedBy?: Prisma.IntFilter<"ApplicationStatusHistory"> | number
+  changedBy?: Prisma.StringFilter<"ApplicationStatusHistory"> | string
   changedAt?: Prisma.DateTimeFilter<"ApplicationStatusHistory"> | Date | string
 }
 
 export type ApplicationStatusHistoryCreateWithoutApplicationInput = {
+  id?: string
   oldStatus?: $Enums.ApplicationStatus | null
   newStatus: $Enums.ApplicationStatus
   changedAt?: Date | string
@@ -543,10 +492,10 @@ export type ApplicationStatusHistoryCreateWithoutApplicationInput = {
 }
 
 export type ApplicationStatusHistoryUncheckedCreateWithoutApplicationInput = {
-  id?: number
+  id?: string
   oldStatus?: $Enums.ApplicationStatus | null
   newStatus: $Enums.ApplicationStatus
-  changedBy: number
+  changedBy: string
   changedAt?: Date | string
 }
 
@@ -577,14 +526,15 @@ export type ApplicationStatusHistoryUpdateManyWithWhereWithoutApplicationInput =
 }
 
 export type ApplicationStatusHistoryCreateManyChangerInput = {
-  id?: number
-  applicationId: number
+  id?: string
+  applicationId: string
   oldStatus?: $Enums.ApplicationStatus | null
   newStatus: $Enums.ApplicationStatus
   changedAt?: Date | string
 }
 
 export type ApplicationStatusHistoryUpdateWithoutChangerInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   oldStatus?: Prisma.NullableEnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus | null
   newStatus?: Prisma.EnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus
   changedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -592,30 +542,31 @@ export type ApplicationStatusHistoryUpdateWithoutChangerInput = {
 }
 
 export type ApplicationStatusHistoryUncheckedUpdateWithoutChangerInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  applicationId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  applicationId?: Prisma.StringFieldUpdateOperationsInput | string
   oldStatus?: Prisma.NullableEnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus | null
   newStatus?: Prisma.EnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus
   changedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ApplicationStatusHistoryUncheckedUpdateManyWithoutChangerInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  applicationId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  applicationId?: Prisma.StringFieldUpdateOperationsInput | string
   oldStatus?: Prisma.NullableEnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus | null
   newStatus?: Prisma.EnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus
   changedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ApplicationStatusHistoryCreateManyApplicationInput = {
-  id?: number
+  id?: string
   oldStatus?: $Enums.ApplicationStatus | null
   newStatus: $Enums.ApplicationStatus
-  changedBy: number
+  changedBy: string
   changedAt?: Date | string
 }
 
 export type ApplicationStatusHistoryUpdateWithoutApplicationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   oldStatus?: Prisma.NullableEnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus | null
   newStatus?: Prisma.EnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus
   changedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -623,18 +574,18 @@ export type ApplicationStatusHistoryUpdateWithoutApplicationInput = {
 }
 
 export type ApplicationStatusHistoryUncheckedUpdateWithoutApplicationInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   oldStatus?: Prisma.NullableEnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus | null
   newStatus?: Prisma.EnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus
-  changedBy?: Prisma.IntFieldUpdateOperationsInput | number
+  changedBy?: Prisma.StringFieldUpdateOperationsInput | string
   changedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ApplicationStatusHistoryUncheckedUpdateManyWithoutApplicationInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   oldStatus?: Prisma.NullableEnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus | null
   newStatus?: Prisma.EnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus
-  changedBy?: Prisma.IntFieldUpdateOperationsInput | number
+  changedBy?: Prisma.StringFieldUpdateOperationsInput | string
   changedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -703,11 +654,11 @@ export type $ApplicationStatusHistoryPayload<ExtArgs extends runtime.Types.Exten
     changer: Prisma.$UserPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
-    id: number
-    applicationId: number
+    id: string
+    applicationId: string
     oldStatus: $Enums.ApplicationStatus | null
     newStatus: $Enums.ApplicationStatus
-    changedBy: number
+    changedBy: string
     changedAt: Date
   }, ExtArgs["result"]["applicationStatusHistory"]>
   composites: {}
@@ -1134,11 +1085,11 @@ export interface Prisma__ApplicationStatusHistoryClient<T, Null = never, ExtArgs
  * Fields of the ApplicationStatusHistory model
  */
 export interface ApplicationStatusHistoryFieldRefs {
-  readonly id: Prisma.FieldRef<"ApplicationStatusHistory", 'Int'>
-  readonly applicationId: Prisma.FieldRef<"ApplicationStatusHistory", 'Int'>
+  readonly id: Prisma.FieldRef<"ApplicationStatusHistory", 'String'>
+  readonly applicationId: Prisma.FieldRef<"ApplicationStatusHistory", 'String'>
   readonly oldStatus: Prisma.FieldRef<"ApplicationStatusHistory", 'ApplicationStatus'>
   readonly newStatus: Prisma.FieldRef<"ApplicationStatusHistory", 'ApplicationStatus'>
-  readonly changedBy: Prisma.FieldRef<"ApplicationStatusHistory", 'Int'>
+  readonly changedBy: Prisma.FieldRef<"ApplicationStatusHistory", 'String'>
   readonly changedAt: Prisma.FieldRef<"ApplicationStatusHistory", 'DateTime'>
 }
     

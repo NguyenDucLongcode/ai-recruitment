@@ -20,31 +20,15 @@ export type ApplicationModel = runtime.Types.Result.DefaultSelection<Prisma.$App
 
 export type AggregateApplication = {
   _count: ApplicationCountAggregateOutputType | null
-  _avg: ApplicationAvgAggregateOutputType | null
-  _sum: ApplicationSumAggregateOutputType | null
   _min: ApplicationMinAggregateOutputType | null
   _max: ApplicationMaxAggregateOutputType | null
 }
 
-export type ApplicationAvgAggregateOutputType = {
-  id: number | null
-  jobId: number | null
-  candidateId: number | null
-  cvId: number | null
-}
-
-export type ApplicationSumAggregateOutputType = {
-  id: number | null
-  jobId: number | null
-  candidateId: number | null
-  cvId: number | null
-}
-
 export type ApplicationMinAggregateOutputType = {
-  id: number | null
-  jobId: number | null
-  candidateId: number | null
-  cvId: number | null
+  id: string | null
+  jobId: string | null
+  candidateId: string | null
+  cvId: string | null
   coverLetter: string | null
   status: $Enums.ApplicationStatus | null
   createdAt: Date | null
@@ -52,10 +36,10 @@ export type ApplicationMinAggregateOutputType = {
 }
 
 export type ApplicationMaxAggregateOutputType = {
-  id: number | null
-  jobId: number | null
-  candidateId: number | null
-  cvId: number | null
+  id: string | null
+  jobId: string | null
+  candidateId: string | null
+  cvId: string | null
   coverLetter: string | null
   status: $Enums.ApplicationStatus | null
   createdAt: Date | null
@@ -74,20 +58,6 @@ export type ApplicationCountAggregateOutputType = {
   _all: number
 }
 
-
-export type ApplicationAvgAggregateInputType = {
-  id?: true
-  jobId?: true
-  candidateId?: true
-  cvId?: true
-}
-
-export type ApplicationSumAggregateInputType = {
-  id?: true
-  jobId?: true
-  candidateId?: true
-  cvId?: true
-}
 
 export type ApplicationMinAggregateInputType = {
   id?: true
@@ -161,18 +131,6 @@ export type ApplicationAggregateArgs<ExtArgs extends runtime.Types.Extensions.In
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
-   * Select which fields to average
-  **/
-  _avg?: ApplicationAvgAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
-   * Select which fields to sum
-  **/
-  _sum?: ApplicationSumAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
    * Select which fields to find the minimum value
   **/
   _min?: ApplicationMinAggregateInputType
@@ -203,24 +161,20 @@ export type ApplicationGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   _count?: ApplicationCountAggregateInputType | true
-  _avg?: ApplicationAvgAggregateInputType
-  _sum?: ApplicationSumAggregateInputType
   _min?: ApplicationMinAggregateInputType
   _max?: ApplicationMaxAggregateInputType
 }
 
 export type ApplicationGroupByOutputType = {
-  id: number
-  jobId: number
-  candidateId: number
-  cvId: number
+  id: string
+  jobId: string
+  candidateId: string
+  cvId: string
   coverLetter: string | null
   status: $Enums.ApplicationStatus
   createdAt: Date
   updatedAt: Date
   _count: ApplicationCountAggregateOutputType | null
-  _avg: ApplicationAvgAggregateOutputType | null
-  _sum: ApplicationSumAggregateOutputType | null
   _min: ApplicationMinAggregateOutputType | null
   _max: ApplicationMaxAggregateOutputType | null
 }
@@ -244,10 +198,10 @@ export type ApplicationWhereInput = {
   AND?: Prisma.ApplicationWhereInput | Prisma.ApplicationWhereInput[]
   OR?: Prisma.ApplicationWhereInput[]
   NOT?: Prisma.ApplicationWhereInput | Prisma.ApplicationWhereInput[]
-  id?: Prisma.IntFilter<"Application"> | number
-  jobId?: Prisma.IntFilter<"Application"> | number
-  candidateId?: Prisma.IntFilter<"Application"> | number
-  cvId?: Prisma.IntFilter<"Application"> | number
+  id?: Prisma.StringFilter<"Application"> | string
+  jobId?: Prisma.StringFilter<"Application"> | string
+  candidateId?: Prisma.StringFilter<"Application"> | string
+  cvId?: Prisma.StringFilter<"Application"> | string
   coverLetter?: Prisma.StringNullableFilter<"Application"> | string | null
   status?: Prisma.EnumApplicationStatusFilter<"Application"> | $Enums.ApplicationStatus
   createdAt?: Prisma.DateTimeFilter<"Application"> | Date | string
@@ -278,14 +232,14 @@ export type ApplicationOrderByWithRelationInput = {
 }
 
 export type ApplicationWhereUniqueInput = Prisma.AtLeast<{
-  id?: number
+  id?: string
   jobId_candidateId?: Prisma.ApplicationJobIdCandidateIdCompoundUniqueInput
   AND?: Prisma.ApplicationWhereInput | Prisma.ApplicationWhereInput[]
   OR?: Prisma.ApplicationWhereInput[]
   NOT?: Prisma.ApplicationWhereInput | Prisma.ApplicationWhereInput[]
-  jobId?: Prisma.IntFilter<"Application"> | number
-  candidateId?: Prisma.IntFilter<"Application"> | number
-  cvId?: Prisma.IntFilter<"Application"> | number
+  jobId?: Prisma.StringFilter<"Application"> | string
+  candidateId?: Prisma.StringFilter<"Application"> | string
+  cvId?: Prisma.StringFilter<"Application"> | string
   coverLetter?: Prisma.StringNullableFilter<"Application"> | string | null
   status?: Prisma.EnumApplicationStatusFilter<"Application"> | $Enums.ApplicationStatus
   createdAt?: Prisma.DateTimeFilter<"Application"> | Date | string
@@ -308,20 +262,18 @@ export type ApplicationOrderByWithAggregationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ApplicationCountOrderByAggregateInput
-  _avg?: Prisma.ApplicationAvgOrderByAggregateInput
   _max?: Prisma.ApplicationMaxOrderByAggregateInput
   _min?: Prisma.ApplicationMinOrderByAggregateInput
-  _sum?: Prisma.ApplicationSumOrderByAggregateInput
 }
 
 export type ApplicationScalarWhereWithAggregatesInput = {
   AND?: Prisma.ApplicationScalarWhereWithAggregatesInput | Prisma.ApplicationScalarWhereWithAggregatesInput[]
   OR?: Prisma.ApplicationScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ApplicationScalarWhereWithAggregatesInput | Prisma.ApplicationScalarWhereWithAggregatesInput[]
-  id?: Prisma.IntWithAggregatesFilter<"Application"> | number
-  jobId?: Prisma.IntWithAggregatesFilter<"Application"> | number
-  candidateId?: Prisma.IntWithAggregatesFilter<"Application"> | number
-  cvId?: Prisma.IntWithAggregatesFilter<"Application"> | number
+  id?: Prisma.StringWithAggregatesFilter<"Application"> | string
+  jobId?: Prisma.StringWithAggregatesFilter<"Application"> | string
+  candidateId?: Prisma.StringWithAggregatesFilter<"Application"> | string
+  cvId?: Prisma.StringWithAggregatesFilter<"Application"> | string
   coverLetter?: Prisma.StringNullableWithAggregatesFilter<"Application"> | string | null
   status?: Prisma.EnumApplicationStatusWithAggregatesFilter<"Application"> | $Enums.ApplicationStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Application"> | Date | string
@@ -329,6 +281,7 @@ export type ApplicationScalarWhereWithAggregatesInput = {
 }
 
 export type ApplicationCreateInput = {
+  id?: string
   coverLetter?: string | null
   status?: $Enums.ApplicationStatus
   createdAt?: Date | string
@@ -342,10 +295,10 @@ export type ApplicationCreateInput = {
 }
 
 export type ApplicationUncheckedCreateInput = {
-  id?: number
-  jobId: number
-  candidateId: number
-  cvId: number
+  id?: string
+  jobId: string
+  candidateId: string
+  cvId: string
   coverLetter?: string | null
   status?: $Enums.ApplicationStatus
   createdAt?: Date | string
@@ -356,6 +309,7 @@ export type ApplicationUncheckedCreateInput = {
 }
 
 export type ApplicationUpdateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   coverLetter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -369,10 +323,10 @@ export type ApplicationUpdateInput = {
 }
 
 export type ApplicationUncheckedUpdateInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  jobId?: Prisma.IntFieldUpdateOperationsInput | number
-  candidateId?: Prisma.IntFieldUpdateOperationsInput | number
-  cvId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  jobId?: Prisma.StringFieldUpdateOperationsInput | string
+  candidateId?: Prisma.StringFieldUpdateOperationsInput | string
+  cvId?: Prisma.StringFieldUpdateOperationsInput | string
   coverLetter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -383,10 +337,10 @@ export type ApplicationUncheckedUpdateInput = {
 }
 
 export type ApplicationCreateManyInput = {
-  id?: number
-  jobId: number
-  candidateId: number
-  cvId: number
+  id?: string
+  jobId: string
+  candidateId: string
+  cvId: string
   coverLetter?: string | null
   status?: $Enums.ApplicationStatus
   createdAt?: Date | string
@@ -394,6 +348,7 @@ export type ApplicationCreateManyInput = {
 }
 
 export type ApplicationUpdateManyMutationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   coverLetter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -401,10 +356,10 @@ export type ApplicationUpdateManyMutationInput = {
 }
 
 export type ApplicationUncheckedUpdateManyInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  jobId?: Prisma.IntFieldUpdateOperationsInput | number
-  candidateId?: Prisma.IntFieldUpdateOperationsInput | number
-  cvId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  jobId?: Prisma.StringFieldUpdateOperationsInput | string
+  candidateId?: Prisma.StringFieldUpdateOperationsInput | string
+  cvId?: Prisma.StringFieldUpdateOperationsInput | string
   coverLetter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -422,8 +377,8 @@ export type ApplicationOrderByRelationAggregateInput = {
 }
 
 export type ApplicationJobIdCandidateIdCompoundUniqueInput = {
-  jobId: number
-  candidateId: number
+  jobId: string
+  candidateId: string
 }
 
 export type ApplicationCountOrderByAggregateInput = {
@@ -435,13 +390,6 @@ export type ApplicationCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-}
-
-export type ApplicationAvgOrderByAggregateInput = {
-  id?: Prisma.SortOrder
-  jobId?: Prisma.SortOrder
-  candidateId?: Prisma.SortOrder
-  cvId?: Prisma.SortOrder
 }
 
 export type ApplicationMaxOrderByAggregateInput = {
@@ -464,13 +412,6 @@ export type ApplicationMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
-}
-
-export type ApplicationSumOrderByAggregateInput = {
-  id?: Prisma.SortOrder
-  jobId?: Prisma.SortOrder
-  candidateId?: Prisma.SortOrder
-  cvId?: Prisma.SortOrder
 }
 
 export type ApplicationScalarRelationFilter = {
@@ -651,6 +592,7 @@ export type ApplicationUpdateOneRequiredWithoutInterviewsNestedInput = {
 }
 
 export type ApplicationCreateWithoutCandidateInput = {
+  id?: string
   coverLetter?: string | null
   status?: $Enums.ApplicationStatus
   createdAt?: Date | string
@@ -663,9 +605,9 @@ export type ApplicationCreateWithoutCandidateInput = {
 }
 
 export type ApplicationUncheckedCreateWithoutCandidateInput = {
-  id?: number
-  jobId: number
-  cvId: number
+  id?: string
+  jobId: string
+  cvId: string
   coverLetter?: string | null
   status?: $Enums.ApplicationStatus
   createdAt?: Date | string
@@ -705,10 +647,10 @@ export type ApplicationScalarWhereInput = {
   AND?: Prisma.ApplicationScalarWhereInput | Prisma.ApplicationScalarWhereInput[]
   OR?: Prisma.ApplicationScalarWhereInput[]
   NOT?: Prisma.ApplicationScalarWhereInput | Prisma.ApplicationScalarWhereInput[]
-  id?: Prisma.IntFilter<"Application"> | number
-  jobId?: Prisma.IntFilter<"Application"> | number
-  candidateId?: Prisma.IntFilter<"Application"> | number
-  cvId?: Prisma.IntFilter<"Application"> | number
+  id?: Prisma.StringFilter<"Application"> | string
+  jobId?: Prisma.StringFilter<"Application"> | string
+  candidateId?: Prisma.StringFilter<"Application"> | string
+  cvId?: Prisma.StringFilter<"Application"> | string
   coverLetter?: Prisma.StringNullableFilter<"Application"> | string | null
   status?: Prisma.EnumApplicationStatusFilter<"Application"> | $Enums.ApplicationStatus
   createdAt?: Prisma.DateTimeFilter<"Application"> | Date | string
@@ -716,6 +658,7 @@ export type ApplicationScalarWhereInput = {
 }
 
 export type ApplicationCreateWithoutCvFileInput = {
+  id?: string
   coverLetter?: string | null
   status?: $Enums.ApplicationStatus
   createdAt?: Date | string
@@ -728,9 +671,9 @@ export type ApplicationCreateWithoutCvFileInput = {
 }
 
 export type ApplicationUncheckedCreateWithoutCvFileInput = {
-  id?: number
-  jobId: number
-  candidateId: number
+  id?: string
+  jobId: string
+  candidateId: string
   coverLetter?: string | null
   status?: $Enums.ApplicationStatus
   createdAt?: Date | string
@@ -767,6 +710,7 @@ export type ApplicationUpdateManyWithWhereWithoutCvFileInput = {
 }
 
 export type ApplicationCreateWithoutJobInput = {
+  id?: string
   coverLetter?: string | null
   status?: $Enums.ApplicationStatus
   createdAt?: Date | string
@@ -779,9 +723,9 @@ export type ApplicationCreateWithoutJobInput = {
 }
 
 export type ApplicationUncheckedCreateWithoutJobInput = {
-  id?: number
-  candidateId: number
-  cvId: number
+  id?: string
+  candidateId: string
+  cvId: string
   coverLetter?: string | null
   status?: $Enums.ApplicationStatus
   createdAt?: Date | string
@@ -818,6 +762,7 @@ export type ApplicationUpdateManyWithWhereWithoutJobInput = {
 }
 
 export type ApplicationCreateWithoutStatusHistoriesInput = {
+  id?: string
   coverLetter?: string | null
   status?: $Enums.ApplicationStatus
   createdAt?: Date | string
@@ -830,10 +775,10 @@ export type ApplicationCreateWithoutStatusHistoriesInput = {
 }
 
 export type ApplicationUncheckedCreateWithoutStatusHistoriesInput = {
-  id?: number
-  jobId: number
-  candidateId: number
-  cvId: number
+  id?: string
+  jobId: string
+  candidateId: string
+  cvId: string
   coverLetter?: string | null
   status?: $Enums.ApplicationStatus
   createdAt?: Date | string
@@ -859,6 +804,7 @@ export type ApplicationUpdateToOneWithWhereWithoutStatusHistoriesInput = {
 }
 
 export type ApplicationUpdateWithoutStatusHistoriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   coverLetter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -871,10 +817,10 @@ export type ApplicationUpdateWithoutStatusHistoriesInput = {
 }
 
 export type ApplicationUncheckedUpdateWithoutStatusHistoriesInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  jobId?: Prisma.IntFieldUpdateOperationsInput | number
-  candidateId?: Prisma.IntFieldUpdateOperationsInput | number
-  cvId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  jobId?: Prisma.StringFieldUpdateOperationsInput | string
+  candidateId?: Prisma.StringFieldUpdateOperationsInput | string
+  cvId?: Prisma.StringFieldUpdateOperationsInput | string
   coverLetter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -884,6 +830,7 @@ export type ApplicationUncheckedUpdateWithoutStatusHistoriesInput = {
 }
 
 export type ApplicationCreateWithoutInternalNotesInput = {
+  id?: string
   coverLetter?: string | null
   status?: $Enums.ApplicationStatus
   createdAt?: Date | string
@@ -896,10 +843,10 @@ export type ApplicationCreateWithoutInternalNotesInput = {
 }
 
 export type ApplicationUncheckedCreateWithoutInternalNotesInput = {
-  id?: number
-  jobId: number
-  candidateId: number
-  cvId: number
+  id?: string
+  jobId: string
+  candidateId: string
+  cvId: string
   coverLetter?: string | null
   status?: $Enums.ApplicationStatus
   createdAt?: Date | string
@@ -925,6 +872,7 @@ export type ApplicationUpdateToOneWithWhereWithoutInternalNotesInput = {
 }
 
 export type ApplicationUpdateWithoutInternalNotesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   coverLetter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -937,10 +885,10 @@ export type ApplicationUpdateWithoutInternalNotesInput = {
 }
 
 export type ApplicationUncheckedUpdateWithoutInternalNotesInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  jobId?: Prisma.IntFieldUpdateOperationsInput | number
-  candidateId?: Prisma.IntFieldUpdateOperationsInput | number
-  cvId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  jobId?: Prisma.StringFieldUpdateOperationsInput | string
+  candidateId?: Prisma.StringFieldUpdateOperationsInput | string
+  cvId?: Prisma.StringFieldUpdateOperationsInput | string
   coverLetter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -950,6 +898,7 @@ export type ApplicationUncheckedUpdateWithoutInternalNotesInput = {
 }
 
 export type ApplicationCreateWithoutInterviewsInput = {
+  id?: string
   coverLetter?: string | null
   status?: $Enums.ApplicationStatus
   createdAt?: Date | string
@@ -962,10 +911,10 @@ export type ApplicationCreateWithoutInterviewsInput = {
 }
 
 export type ApplicationUncheckedCreateWithoutInterviewsInput = {
-  id?: number
-  jobId: number
-  candidateId: number
-  cvId: number
+  id?: string
+  jobId: string
+  candidateId: string
+  cvId: string
   coverLetter?: string | null
   status?: $Enums.ApplicationStatus
   createdAt?: Date | string
@@ -991,6 +940,7 @@ export type ApplicationUpdateToOneWithWhereWithoutInterviewsInput = {
 }
 
 export type ApplicationUpdateWithoutInterviewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   coverLetter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1003,10 +953,10 @@ export type ApplicationUpdateWithoutInterviewsInput = {
 }
 
 export type ApplicationUncheckedUpdateWithoutInterviewsInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  jobId?: Prisma.IntFieldUpdateOperationsInput | number
-  candidateId?: Prisma.IntFieldUpdateOperationsInput | number
-  cvId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  jobId?: Prisma.StringFieldUpdateOperationsInput | string
+  candidateId?: Prisma.StringFieldUpdateOperationsInput | string
+  cvId?: Prisma.StringFieldUpdateOperationsInput | string
   coverLetter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1016,9 +966,9 @@ export type ApplicationUncheckedUpdateWithoutInterviewsInput = {
 }
 
 export type ApplicationCreateManyCandidateInput = {
-  id?: number
-  jobId: number
-  cvId: number
+  id?: string
+  jobId: string
+  cvId: string
   coverLetter?: string | null
   status?: $Enums.ApplicationStatus
   createdAt?: Date | string
@@ -1026,6 +976,7 @@ export type ApplicationCreateManyCandidateInput = {
 }
 
 export type ApplicationUpdateWithoutCandidateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   coverLetter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1038,9 +989,9 @@ export type ApplicationUpdateWithoutCandidateInput = {
 }
 
 export type ApplicationUncheckedUpdateWithoutCandidateInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  jobId?: Prisma.IntFieldUpdateOperationsInput | number
-  cvId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  jobId?: Prisma.StringFieldUpdateOperationsInput | string
+  cvId?: Prisma.StringFieldUpdateOperationsInput | string
   coverLetter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1051,9 +1002,9 @@ export type ApplicationUncheckedUpdateWithoutCandidateInput = {
 }
 
 export type ApplicationUncheckedUpdateManyWithoutCandidateInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  jobId?: Prisma.IntFieldUpdateOperationsInput | number
-  cvId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  jobId?: Prisma.StringFieldUpdateOperationsInput | string
+  cvId?: Prisma.StringFieldUpdateOperationsInput | string
   coverLetter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1061,9 +1012,9 @@ export type ApplicationUncheckedUpdateManyWithoutCandidateInput = {
 }
 
 export type ApplicationCreateManyCvFileInput = {
-  id?: number
-  jobId: number
-  candidateId: number
+  id?: string
+  jobId: string
+  candidateId: string
   coverLetter?: string | null
   status?: $Enums.ApplicationStatus
   createdAt?: Date | string
@@ -1071,6 +1022,7 @@ export type ApplicationCreateManyCvFileInput = {
 }
 
 export type ApplicationUpdateWithoutCvFileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   coverLetter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1083,9 +1035,9 @@ export type ApplicationUpdateWithoutCvFileInput = {
 }
 
 export type ApplicationUncheckedUpdateWithoutCvFileInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  jobId?: Prisma.IntFieldUpdateOperationsInput | number
-  candidateId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  jobId?: Prisma.StringFieldUpdateOperationsInput | string
+  candidateId?: Prisma.StringFieldUpdateOperationsInput | string
   coverLetter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1096,9 +1048,9 @@ export type ApplicationUncheckedUpdateWithoutCvFileInput = {
 }
 
 export type ApplicationUncheckedUpdateManyWithoutCvFileInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  jobId?: Prisma.IntFieldUpdateOperationsInput | number
-  candidateId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  jobId?: Prisma.StringFieldUpdateOperationsInput | string
+  candidateId?: Prisma.StringFieldUpdateOperationsInput | string
   coverLetter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1106,9 +1058,9 @@ export type ApplicationUncheckedUpdateManyWithoutCvFileInput = {
 }
 
 export type ApplicationCreateManyJobInput = {
-  id?: number
-  candidateId: number
-  cvId: number
+  id?: string
+  candidateId: string
+  cvId: string
   coverLetter?: string | null
   status?: $Enums.ApplicationStatus
   createdAt?: Date | string
@@ -1116,6 +1068,7 @@ export type ApplicationCreateManyJobInput = {
 }
 
 export type ApplicationUpdateWithoutJobInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   coverLetter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1128,9 +1081,9 @@ export type ApplicationUpdateWithoutJobInput = {
 }
 
 export type ApplicationUncheckedUpdateWithoutJobInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  candidateId?: Prisma.IntFieldUpdateOperationsInput | number
-  cvId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  candidateId?: Prisma.StringFieldUpdateOperationsInput | string
+  cvId?: Prisma.StringFieldUpdateOperationsInput | string
   coverLetter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1141,9 +1094,9 @@ export type ApplicationUncheckedUpdateWithoutJobInput = {
 }
 
 export type ApplicationUncheckedUpdateManyWithoutJobInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  candidateId?: Prisma.IntFieldUpdateOperationsInput | number
-  cvId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  candidateId?: Prisma.StringFieldUpdateOperationsInput | string
+  cvId?: Prisma.StringFieldUpdateOperationsInput | string
   coverLetter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumApplicationStatusFieldUpdateOperationsInput | $Enums.ApplicationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1288,10 +1241,10 @@ export type $ApplicationPayload<ExtArgs extends runtime.Types.Extensions.Interna
     interviews: Prisma.$InterviewPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
-    id: number
-    jobId: number
-    candidateId: number
-    cvId: number
+    id: string
+    jobId: string
+    candidateId: string
+    cvId: string
     coverLetter: string | null
     status: $Enums.ApplicationStatus
     createdAt: Date
@@ -1725,10 +1678,10 @@ export interface Prisma__ApplicationClient<T, Null = never, ExtArgs extends runt
  * Fields of the Application model
  */
 export interface ApplicationFieldRefs {
-  readonly id: Prisma.FieldRef<"Application", 'Int'>
-  readonly jobId: Prisma.FieldRef<"Application", 'Int'>
-  readonly candidateId: Prisma.FieldRef<"Application", 'Int'>
-  readonly cvId: Prisma.FieldRef<"Application", 'Int'>
+  readonly id: Prisma.FieldRef<"Application", 'String'>
+  readonly jobId: Prisma.FieldRef<"Application", 'String'>
+  readonly candidateId: Prisma.FieldRef<"Application", 'String'>
+  readonly cvId: Prisma.FieldRef<"Application", 'String'>
   readonly coverLetter: Prisma.FieldRef<"Application", 'String'>
   readonly status: Prisma.FieldRef<"Application", 'ApplicationStatus'>
   readonly createdAt: Prisma.FieldRef<"Application", 'DateTime'>

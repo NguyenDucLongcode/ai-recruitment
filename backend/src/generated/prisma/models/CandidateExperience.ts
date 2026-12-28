@@ -20,25 +20,13 @@ export type CandidateExperienceModel = runtime.Types.Result.DefaultSelection<Pri
 
 export type AggregateCandidateExperience = {
   _count: CandidateExperienceCountAggregateOutputType | null
-  _avg: CandidateExperienceAvgAggregateOutputType | null
-  _sum: CandidateExperienceSumAggregateOutputType | null
   _min: CandidateExperienceMinAggregateOutputType | null
   _max: CandidateExperienceMaxAggregateOutputType | null
 }
 
-export type CandidateExperienceAvgAggregateOutputType = {
-  id: number | null
-  candidateId: number | null
-}
-
-export type CandidateExperienceSumAggregateOutputType = {
-  id: number | null
-  candidateId: number | null
-}
-
 export type CandidateExperienceMinAggregateOutputType = {
-  id: number | null
-  candidateId: number | null
+  id: string | null
+  candidateId: string | null
   companyName: string | null
   position: string | null
   startDate: Date | null
@@ -47,8 +35,8 @@ export type CandidateExperienceMinAggregateOutputType = {
 }
 
 export type CandidateExperienceMaxAggregateOutputType = {
-  id: number | null
-  candidateId: number | null
+  id: string | null
+  candidateId: string | null
   companyName: string | null
   position: string | null
   startDate: Date | null
@@ -67,16 +55,6 @@ export type CandidateExperienceCountAggregateOutputType = {
   _all: number
 }
 
-
-export type CandidateExperienceAvgAggregateInputType = {
-  id?: true
-  candidateId?: true
-}
-
-export type CandidateExperienceSumAggregateInputType = {
-  id?: true
-  candidateId?: true
-}
 
 export type CandidateExperienceMinAggregateInputType = {
   id?: true
@@ -147,18 +125,6 @@ export type CandidateExperienceAggregateArgs<ExtArgs extends runtime.Types.Exten
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
-   * Select which fields to average
-  **/
-  _avg?: CandidateExperienceAvgAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
-   * Select which fields to sum
-  **/
-  _sum?: CandidateExperienceSumAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
    * Select which fields to find the minimum value
   **/
   _min?: CandidateExperienceMinAggregateInputType
@@ -189,23 +155,19 @@ export type CandidateExperienceGroupByArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   _count?: CandidateExperienceCountAggregateInputType | true
-  _avg?: CandidateExperienceAvgAggregateInputType
-  _sum?: CandidateExperienceSumAggregateInputType
   _min?: CandidateExperienceMinAggregateInputType
   _max?: CandidateExperienceMaxAggregateInputType
 }
 
 export type CandidateExperienceGroupByOutputType = {
-  id: number
-  candidateId: number
+  id: string
+  candidateId: string
   companyName: string
   position: string
   startDate: Date
   endDate: Date | null
   description: string | null
   _count: CandidateExperienceCountAggregateOutputType | null
-  _avg: CandidateExperienceAvgAggregateOutputType | null
-  _sum: CandidateExperienceSumAggregateOutputType | null
   _min: CandidateExperienceMinAggregateOutputType | null
   _max: CandidateExperienceMaxAggregateOutputType | null
 }
@@ -229,8 +191,8 @@ export type CandidateExperienceWhereInput = {
   AND?: Prisma.CandidateExperienceWhereInput | Prisma.CandidateExperienceWhereInput[]
   OR?: Prisma.CandidateExperienceWhereInput[]
   NOT?: Prisma.CandidateExperienceWhereInput | Prisma.CandidateExperienceWhereInput[]
-  id?: Prisma.IntFilter<"CandidateExperience"> | number
-  candidateId?: Prisma.IntFilter<"CandidateExperience"> | number
+  id?: Prisma.StringFilter<"CandidateExperience"> | string
+  candidateId?: Prisma.StringFilter<"CandidateExperience"> | string
   companyName?: Prisma.StringFilter<"CandidateExperience"> | string
   position?: Prisma.StringFilter<"CandidateExperience"> | string
   startDate?: Prisma.DateTimeFilter<"CandidateExperience"> | Date | string
@@ -251,11 +213,11 @@ export type CandidateExperienceOrderByWithRelationInput = {
 }
 
 export type CandidateExperienceWhereUniqueInput = Prisma.AtLeast<{
-  id?: number
+  id?: string
   AND?: Prisma.CandidateExperienceWhereInput | Prisma.CandidateExperienceWhereInput[]
   OR?: Prisma.CandidateExperienceWhereInput[]
   NOT?: Prisma.CandidateExperienceWhereInput | Prisma.CandidateExperienceWhereInput[]
-  candidateId?: Prisma.IntFilter<"CandidateExperience"> | number
+  candidateId?: Prisma.StringFilter<"CandidateExperience"> | string
   companyName?: Prisma.StringFilter<"CandidateExperience"> | string
   position?: Prisma.StringFilter<"CandidateExperience"> | string
   startDate?: Prisma.DateTimeFilter<"CandidateExperience"> | Date | string
@@ -273,18 +235,16 @@ export type CandidateExperienceOrderByWithAggregationInput = {
   endDate?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.CandidateExperienceCountOrderByAggregateInput
-  _avg?: Prisma.CandidateExperienceAvgOrderByAggregateInput
   _max?: Prisma.CandidateExperienceMaxOrderByAggregateInput
   _min?: Prisma.CandidateExperienceMinOrderByAggregateInput
-  _sum?: Prisma.CandidateExperienceSumOrderByAggregateInput
 }
 
 export type CandidateExperienceScalarWhereWithAggregatesInput = {
   AND?: Prisma.CandidateExperienceScalarWhereWithAggregatesInput | Prisma.CandidateExperienceScalarWhereWithAggregatesInput[]
   OR?: Prisma.CandidateExperienceScalarWhereWithAggregatesInput[]
   NOT?: Prisma.CandidateExperienceScalarWhereWithAggregatesInput | Prisma.CandidateExperienceScalarWhereWithAggregatesInput[]
-  id?: Prisma.IntWithAggregatesFilter<"CandidateExperience"> | number
-  candidateId?: Prisma.IntWithAggregatesFilter<"CandidateExperience"> | number
+  id?: Prisma.StringWithAggregatesFilter<"CandidateExperience"> | string
+  candidateId?: Prisma.StringWithAggregatesFilter<"CandidateExperience"> | string
   companyName?: Prisma.StringWithAggregatesFilter<"CandidateExperience"> | string
   position?: Prisma.StringWithAggregatesFilter<"CandidateExperience"> | string
   startDate?: Prisma.DateTimeWithAggregatesFilter<"CandidateExperience"> | Date | string
@@ -293,6 +253,7 @@ export type CandidateExperienceScalarWhereWithAggregatesInput = {
 }
 
 export type CandidateExperienceCreateInput = {
+  id?: string
   companyName: string
   position: string
   startDate: Date | string
@@ -302,8 +263,8 @@ export type CandidateExperienceCreateInput = {
 }
 
 export type CandidateExperienceUncheckedCreateInput = {
-  id?: number
-  candidateId: number
+  id?: string
+  candidateId: string
   companyName: string
   position: string
   startDate: Date | string
@@ -312,6 +273,7 @@ export type CandidateExperienceUncheckedCreateInput = {
 }
 
 export type CandidateExperienceUpdateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   position?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -321,8 +283,8 @@ export type CandidateExperienceUpdateInput = {
 }
 
 export type CandidateExperienceUncheckedUpdateInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  candidateId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  candidateId?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   position?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -331,8 +293,8 @@ export type CandidateExperienceUncheckedUpdateInput = {
 }
 
 export type CandidateExperienceCreateManyInput = {
-  id?: number
-  candidateId: number
+  id?: string
+  candidateId: string
   companyName: string
   position: string
   startDate: Date | string
@@ -341,6 +303,7 @@ export type CandidateExperienceCreateManyInput = {
 }
 
 export type CandidateExperienceUpdateManyMutationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   position?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -349,8 +312,8 @@ export type CandidateExperienceUpdateManyMutationInput = {
 }
 
 export type CandidateExperienceUncheckedUpdateManyInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  candidateId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  candidateId?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   position?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -378,11 +341,6 @@ export type CandidateExperienceCountOrderByAggregateInput = {
   description?: Prisma.SortOrder
 }
 
-export type CandidateExperienceAvgOrderByAggregateInput = {
-  id?: Prisma.SortOrder
-  candidateId?: Prisma.SortOrder
-}
-
 export type CandidateExperienceMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   candidateId?: Prisma.SortOrder
@@ -401,11 +359,6 @@ export type CandidateExperienceMinOrderByAggregateInput = {
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
   description?: Prisma.SortOrder
-}
-
-export type CandidateExperienceSumOrderByAggregateInput = {
-  id?: Prisma.SortOrder
-  candidateId?: Prisma.SortOrder
 }
 
 export type CandidateExperienceCreateNestedManyWithoutCandidateInput = {
@@ -451,6 +404,7 @@ export type CandidateExperienceUncheckedUpdateManyWithoutCandidateNestedInput = 
 }
 
 export type CandidateExperienceCreateWithoutCandidateInput = {
+  id?: string
   companyName: string
   position: string
   startDate: Date | string
@@ -459,7 +413,7 @@ export type CandidateExperienceCreateWithoutCandidateInput = {
 }
 
 export type CandidateExperienceUncheckedCreateWithoutCandidateInput = {
-  id?: number
+  id?: string
   companyName: string
   position: string
   startDate: Date | string
@@ -497,8 +451,8 @@ export type CandidateExperienceScalarWhereInput = {
   AND?: Prisma.CandidateExperienceScalarWhereInput | Prisma.CandidateExperienceScalarWhereInput[]
   OR?: Prisma.CandidateExperienceScalarWhereInput[]
   NOT?: Prisma.CandidateExperienceScalarWhereInput | Prisma.CandidateExperienceScalarWhereInput[]
-  id?: Prisma.IntFilter<"CandidateExperience"> | number
-  candidateId?: Prisma.IntFilter<"CandidateExperience"> | number
+  id?: Prisma.StringFilter<"CandidateExperience"> | string
+  candidateId?: Prisma.StringFilter<"CandidateExperience"> | string
   companyName?: Prisma.StringFilter<"CandidateExperience"> | string
   position?: Prisma.StringFilter<"CandidateExperience"> | string
   startDate?: Prisma.DateTimeFilter<"CandidateExperience"> | Date | string
@@ -507,7 +461,7 @@ export type CandidateExperienceScalarWhereInput = {
 }
 
 export type CandidateExperienceCreateManyCandidateInput = {
-  id?: number
+  id?: string
   companyName: string
   position: string
   startDate: Date | string
@@ -516,6 +470,7 @@ export type CandidateExperienceCreateManyCandidateInput = {
 }
 
 export type CandidateExperienceUpdateWithoutCandidateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   position?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -524,7 +479,7 @@ export type CandidateExperienceUpdateWithoutCandidateInput = {
 }
 
 export type CandidateExperienceUncheckedUpdateWithoutCandidateInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   position?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -533,7 +488,7 @@ export type CandidateExperienceUncheckedUpdateWithoutCandidateInput = {
 }
 
 export type CandidateExperienceUncheckedUpdateManyWithoutCandidateInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   companyName?: Prisma.StringFieldUpdateOperationsInput | string
   position?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -603,8 +558,8 @@ export type $CandidateExperiencePayload<ExtArgs extends runtime.Types.Extensions
     candidate: Prisma.$UserPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
-    id: number
-    candidateId: number
+    id: string
+    candidateId: string
     companyName: string
     position: string
     startDate: Date
@@ -1034,8 +989,8 @@ export interface Prisma__CandidateExperienceClient<T, Null = never, ExtArgs exte
  * Fields of the CandidateExperience model
  */
 export interface CandidateExperienceFieldRefs {
-  readonly id: Prisma.FieldRef<"CandidateExperience", 'Int'>
-  readonly candidateId: Prisma.FieldRef<"CandidateExperience", 'Int'>
+  readonly id: Prisma.FieldRef<"CandidateExperience", 'String'>
+  readonly candidateId: Prisma.FieldRef<"CandidateExperience", 'String'>
   readonly companyName: Prisma.FieldRef<"CandidateExperience", 'String'>
   readonly position: Prisma.FieldRef<"CandidateExperience", 'String'>
   readonly startDate: Prisma.FieldRef<"CandidateExperience", 'DateTime'>

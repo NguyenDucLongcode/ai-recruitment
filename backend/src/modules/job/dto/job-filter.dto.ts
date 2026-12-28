@@ -6,6 +6,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  IsUUID,
   Max,
   Min,
 } from 'class-validator';
@@ -50,10 +51,8 @@ export class JobFilterDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  companyId?: number;
+  @IsUUID()
+  companyId?: string;
 
   @ApiPropertyOptional({ enum: JobStatus })
   @IsOptional()

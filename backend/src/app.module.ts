@@ -8,10 +8,14 @@ import { CaslModule } from './core/security/casl/casl.module';
 import { PrismaModule } from './infrastructure/prisma/prisma.module';
 import { RateLimitGuard } from './infrastructure/redis/rate-limit/rate-limit.guard';
 import { RedisModule } from './infrastructure/redis/redis.module';
+import { AdminModule } from './modules/admin/admin.module';
+import { AiModule } from './modules/ai/ai.module';
+import { ApplicationModule } from './modules/application/application.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CandidateModule } from './modules/candidate/candidate.module';
 import { CompanyModule } from './modules/company/company.module';
 import { JobModule } from './modules/job/job.module';
+import { NotificationModule } from './modules/notification/notification.module';
 import { MonitoringModule } from './monitoring/monitoring.module';
 
 @Module({
@@ -30,6 +34,10 @@ import { MonitoringModule } from './monitoring/monitoring.module';
     CandidateModule,
     CompanyModule,
     JobModule,
+    ApplicationModule,
+    NotificationModule,
+    AiModule,
+    AdminModule,
   ],
   providers: [
     {

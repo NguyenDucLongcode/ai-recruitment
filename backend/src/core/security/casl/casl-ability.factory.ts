@@ -34,7 +34,7 @@ export type AppSubjects =
 export type AppAbility = Ability<[Action, AppSubjects]>;
 
 export interface CaslUser {
-  id: number;
+  id: string;
   role: Role;
 }
 
@@ -56,6 +56,7 @@ export class CaslAbilityFactory {
       can(Action.Read, 'Job');
       can(Action.Create, 'Application', { candidateId: user.id });
       can(Action.Read, 'Application', { candidateId: user.id });
+      can(Action.Update, 'Application', { candidateId: user.id });
     } else if (user.role === Role.RECRUITER) {
       can(Action.Read, 'Company', {
         recruiters: { some: { userId: user.id } },
@@ -64,13 +65,13 @@ export class CaslAbilityFactory {
         recruiters: { some: { userId: user.id } },
       });
       can(Action.Manage, 'Job', {
-        company: { recruiters: { some: { userId: user.id } } },
+        company: { is: { recruiters: { some: { userId: user.id } } } },
       });
       can(Action.Read, 'Application', {
-        job: { company: { recruiters: { some: { userId: user.id } } } },
+        job: { is: { company: { is: { recruiters: { some: { userId: user.id } } } } } },
       });
       can(Action.Update, 'Application', {
-        job: { company: { recruiters: { some: { userId: user.id } } } },
+        job: { is: { company: { is: { recruiters: { some: { userId: user.id } } } } } },
       });
     }
 

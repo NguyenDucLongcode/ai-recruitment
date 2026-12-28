@@ -20,25 +20,13 @@ export type CandidateEducationModel = runtime.Types.Result.DefaultSelection<Pris
 
 export type AggregateCandidateEducation = {
   _count: CandidateEducationCountAggregateOutputType | null
-  _avg: CandidateEducationAvgAggregateOutputType | null
-  _sum: CandidateEducationSumAggregateOutputType | null
   _min: CandidateEducationMinAggregateOutputType | null
   _max: CandidateEducationMaxAggregateOutputType | null
 }
 
-export type CandidateEducationAvgAggregateOutputType = {
-  id: number | null
-  candidateId: number | null
-}
-
-export type CandidateEducationSumAggregateOutputType = {
-  id: number | null
-  candidateId: number | null
-}
-
 export type CandidateEducationMinAggregateOutputType = {
-  id: number | null
-  candidateId: number | null
+  id: string | null
+  candidateId: string | null
   school: string | null
   degree: string | null
   major: string | null
@@ -47,8 +35,8 @@ export type CandidateEducationMinAggregateOutputType = {
 }
 
 export type CandidateEducationMaxAggregateOutputType = {
-  id: number | null
-  candidateId: number | null
+  id: string | null
+  candidateId: string | null
   school: string | null
   degree: string | null
   major: string | null
@@ -67,16 +55,6 @@ export type CandidateEducationCountAggregateOutputType = {
   _all: number
 }
 
-
-export type CandidateEducationAvgAggregateInputType = {
-  id?: true
-  candidateId?: true
-}
-
-export type CandidateEducationSumAggregateInputType = {
-  id?: true
-  candidateId?: true
-}
 
 export type CandidateEducationMinAggregateInputType = {
   id?: true
@@ -147,18 +125,6 @@ export type CandidateEducationAggregateArgs<ExtArgs extends runtime.Types.Extens
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
-   * Select which fields to average
-  **/
-  _avg?: CandidateEducationAvgAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
-   * Select which fields to sum
-  **/
-  _sum?: CandidateEducationSumAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
    * Select which fields to find the minimum value
   **/
   _min?: CandidateEducationMinAggregateInputType
@@ -189,23 +155,19 @@ export type CandidateEducationGroupByArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   _count?: CandidateEducationCountAggregateInputType | true
-  _avg?: CandidateEducationAvgAggregateInputType
-  _sum?: CandidateEducationSumAggregateInputType
   _min?: CandidateEducationMinAggregateInputType
   _max?: CandidateEducationMaxAggregateInputType
 }
 
 export type CandidateEducationGroupByOutputType = {
-  id: number
-  candidateId: number
+  id: string
+  candidateId: string
   school: string
   degree: string
   major: string | null
   startDate: Date
   endDate: Date | null
   _count: CandidateEducationCountAggregateOutputType | null
-  _avg: CandidateEducationAvgAggregateOutputType | null
-  _sum: CandidateEducationSumAggregateOutputType | null
   _min: CandidateEducationMinAggregateOutputType | null
   _max: CandidateEducationMaxAggregateOutputType | null
 }
@@ -229,8 +191,8 @@ export type CandidateEducationWhereInput = {
   AND?: Prisma.CandidateEducationWhereInput | Prisma.CandidateEducationWhereInput[]
   OR?: Prisma.CandidateEducationWhereInput[]
   NOT?: Prisma.CandidateEducationWhereInput | Prisma.CandidateEducationWhereInput[]
-  id?: Prisma.IntFilter<"CandidateEducation"> | number
-  candidateId?: Prisma.IntFilter<"CandidateEducation"> | number
+  id?: Prisma.StringFilter<"CandidateEducation"> | string
+  candidateId?: Prisma.StringFilter<"CandidateEducation"> | string
   school?: Prisma.StringFilter<"CandidateEducation"> | string
   degree?: Prisma.StringFilter<"CandidateEducation"> | string
   major?: Prisma.StringNullableFilter<"CandidateEducation"> | string | null
@@ -251,11 +213,11 @@ export type CandidateEducationOrderByWithRelationInput = {
 }
 
 export type CandidateEducationWhereUniqueInput = Prisma.AtLeast<{
-  id?: number
+  id?: string
   AND?: Prisma.CandidateEducationWhereInput | Prisma.CandidateEducationWhereInput[]
   OR?: Prisma.CandidateEducationWhereInput[]
   NOT?: Prisma.CandidateEducationWhereInput | Prisma.CandidateEducationWhereInput[]
-  candidateId?: Prisma.IntFilter<"CandidateEducation"> | number
+  candidateId?: Prisma.StringFilter<"CandidateEducation"> | string
   school?: Prisma.StringFilter<"CandidateEducation"> | string
   degree?: Prisma.StringFilter<"CandidateEducation"> | string
   major?: Prisma.StringNullableFilter<"CandidateEducation"> | string | null
@@ -273,18 +235,16 @@ export type CandidateEducationOrderByWithAggregationInput = {
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.CandidateEducationCountOrderByAggregateInput
-  _avg?: Prisma.CandidateEducationAvgOrderByAggregateInput
   _max?: Prisma.CandidateEducationMaxOrderByAggregateInput
   _min?: Prisma.CandidateEducationMinOrderByAggregateInput
-  _sum?: Prisma.CandidateEducationSumOrderByAggregateInput
 }
 
 export type CandidateEducationScalarWhereWithAggregatesInput = {
   AND?: Prisma.CandidateEducationScalarWhereWithAggregatesInput | Prisma.CandidateEducationScalarWhereWithAggregatesInput[]
   OR?: Prisma.CandidateEducationScalarWhereWithAggregatesInput[]
   NOT?: Prisma.CandidateEducationScalarWhereWithAggregatesInput | Prisma.CandidateEducationScalarWhereWithAggregatesInput[]
-  id?: Prisma.IntWithAggregatesFilter<"CandidateEducation"> | number
-  candidateId?: Prisma.IntWithAggregatesFilter<"CandidateEducation"> | number
+  id?: Prisma.StringWithAggregatesFilter<"CandidateEducation"> | string
+  candidateId?: Prisma.StringWithAggregatesFilter<"CandidateEducation"> | string
   school?: Prisma.StringWithAggregatesFilter<"CandidateEducation"> | string
   degree?: Prisma.StringWithAggregatesFilter<"CandidateEducation"> | string
   major?: Prisma.StringNullableWithAggregatesFilter<"CandidateEducation"> | string | null
@@ -293,6 +253,7 @@ export type CandidateEducationScalarWhereWithAggregatesInput = {
 }
 
 export type CandidateEducationCreateInput = {
+  id?: string
   school: string
   degree: string
   major?: string | null
@@ -302,8 +263,8 @@ export type CandidateEducationCreateInput = {
 }
 
 export type CandidateEducationUncheckedCreateInput = {
-  id?: number
-  candidateId: number
+  id?: string
+  candidateId: string
   school: string
   degree: string
   major?: string | null
@@ -312,6 +273,7 @@ export type CandidateEducationUncheckedCreateInput = {
 }
 
 export type CandidateEducationUpdateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   school?: Prisma.StringFieldUpdateOperationsInput | string
   degree?: Prisma.StringFieldUpdateOperationsInput | string
   major?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -321,8 +283,8 @@ export type CandidateEducationUpdateInput = {
 }
 
 export type CandidateEducationUncheckedUpdateInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  candidateId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  candidateId?: Prisma.StringFieldUpdateOperationsInput | string
   school?: Prisma.StringFieldUpdateOperationsInput | string
   degree?: Prisma.StringFieldUpdateOperationsInput | string
   major?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -331,8 +293,8 @@ export type CandidateEducationUncheckedUpdateInput = {
 }
 
 export type CandidateEducationCreateManyInput = {
-  id?: number
-  candidateId: number
+  id?: string
+  candidateId: string
   school: string
   degree: string
   major?: string | null
@@ -341,6 +303,7 @@ export type CandidateEducationCreateManyInput = {
 }
 
 export type CandidateEducationUpdateManyMutationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   school?: Prisma.StringFieldUpdateOperationsInput | string
   degree?: Prisma.StringFieldUpdateOperationsInput | string
   major?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -349,8 +312,8 @@ export type CandidateEducationUpdateManyMutationInput = {
 }
 
 export type CandidateEducationUncheckedUpdateManyInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  candidateId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  candidateId?: Prisma.StringFieldUpdateOperationsInput | string
   school?: Prisma.StringFieldUpdateOperationsInput | string
   degree?: Prisma.StringFieldUpdateOperationsInput | string
   major?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -378,11 +341,6 @@ export type CandidateEducationCountOrderByAggregateInput = {
   endDate?: Prisma.SortOrder
 }
 
-export type CandidateEducationAvgOrderByAggregateInput = {
-  id?: Prisma.SortOrder
-  candidateId?: Prisma.SortOrder
-}
-
 export type CandidateEducationMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   candidateId?: Prisma.SortOrder
@@ -401,11 +359,6 @@ export type CandidateEducationMinOrderByAggregateInput = {
   major?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
   endDate?: Prisma.SortOrder
-}
-
-export type CandidateEducationSumOrderByAggregateInput = {
-  id?: Prisma.SortOrder
-  candidateId?: Prisma.SortOrder
 }
 
 export type CandidateEducationCreateNestedManyWithoutCandidateInput = {
@@ -451,6 +404,7 @@ export type CandidateEducationUncheckedUpdateManyWithoutCandidateNestedInput = {
 }
 
 export type CandidateEducationCreateWithoutCandidateInput = {
+  id?: string
   school: string
   degree: string
   major?: string | null
@@ -459,7 +413,7 @@ export type CandidateEducationCreateWithoutCandidateInput = {
 }
 
 export type CandidateEducationUncheckedCreateWithoutCandidateInput = {
-  id?: number
+  id?: string
   school: string
   degree: string
   major?: string | null
@@ -497,8 +451,8 @@ export type CandidateEducationScalarWhereInput = {
   AND?: Prisma.CandidateEducationScalarWhereInput | Prisma.CandidateEducationScalarWhereInput[]
   OR?: Prisma.CandidateEducationScalarWhereInput[]
   NOT?: Prisma.CandidateEducationScalarWhereInput | Prisma.CandidateEducationScalarWhereInput[]
-  id?: Prisma.IntFilter<"CandidateEducation"> | number
-  candidateId?: Prisma.IntFilter<"CandidateEducation"> | number
+  id?: Prisma.StringFilter<"CandidateEducation"> | string
+  candidateId?: Prisma.StringFilter<"CandidateEducation"> | string
   school?: Prisma.StringFilter<"CandidateEducation"> | string
   degree?: Prisma.StringFilter<"CandidateEducation"> | string
   major?: Prisma.StringNullableFilter<"CandidateEducation"> | string | null
@@ -507,7 +461,7 @@ export type CandidateEducationScalarWhereInput = {
 }
 
 export type CandidateEducationCreateManyCandidateInput = {
-  id?: number
+  id?: string
   school: string
   degree: string
   major?: string | null
@@ -516,6 +470,7 @@ export type CandidateEducationCreateManyCandidateInput = {
 }
 
 export type CandidateEducationUpdateWithoutCandidateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   school?: Prisma.StringFieldUpdateOperationsInput | string
   degree?: Prisma.StringFieldUpdateOperationsInput | string
   major?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -524,7 +479,7 @@ export type CandidateEducationUpdateWithoutCandidateInput = {
 }
 
 export type CandidateEducationUncheckedUpdateWithoutCandidateInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   school?: Prisma.StringFieldUpdateOperationsInput | string
   degree?: Prisma.StringFieldUpdateOperationsInput | string
   major?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -533,7 +488,7 @@ export type CandidateEducationUncheckedUpdateWithoutCandidateInput = {
 }
 
 export type CandidateEducationUncheckedUpdateManyWithoutCandidateInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   school?: Prisma.StringFieldUpdateOperationsInput | string
   degree?: Prisma.StringFieldUpdateOperationsInput | string
   major?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -603,8 +558,8 @@ export type $CandidateEducationPayload<ExtArgs extends runtime.Types.Extensions.
     candidate: Prisma.$UserPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
-    id: number
-    candidateId: number
+    id: string
+    candidateId: string
     school: string
     degree: string
     major: string | null
@@ -1034,8 +989,8 @@ export interface Prisma__CandidateEducationClient<T, Null = never, ExtArgs exten
  * Fields of the CandidateEducation model
  */
 export interface CandidateEducationFieldRefs {
-  readonly id: Prisma.FieldRef<"CandidateEducation", 'Int'>
-  readonly candidateId: Prisma.FieldRef<"CandidateEducation", 'Int'>
+  readonly id: Prisma.FieldRef<"CandidateEducation", 'String'>
+  readonly candidateId: Prisma.FieldRef<"CandidateEducation", 'String'>
   readonly school: Prisma.FieldRef<"CandidateEducation", 'String'>
   readonly degree: Prisma.FieldRef<"CandidateEducation", 'String'>
   readonly major: Prisma.FieldRef<"CandidateEducation", 'String'>

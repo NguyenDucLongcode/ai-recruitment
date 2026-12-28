@@ -20,32 +20,20 @@ export type JobSkillModel = runtime.Types.Result.DefaultSelection<Prisma.$JobSki
 
 export type AggregateJobSkill = {
   _count: JobSkillCountAggregateOutputType | null
-  _avg: JobSkillAvgAggregateOutputType | null
-  _sum: JobSkillSumAggregateOutputType | null
   _min: JobSkillMinAggregateOutputType | null
   _max: JobSkillMaxAggregateOutputType | null
 }
 
-export type JobSkillAvgAggregateOutputType = {
-  id: number | null
-  jobId: number | null
-}
-
-export type JobSkillSumAggregateOutputType = {
-  id: number | null
-  jobId: number | null
-}
-
 export type JobSkillMinAggregateOutputType = {
-  id: number | null
-  jobId: number | null
+  id: string | null
+  jobId: string | null
   name: string | null
   isRequired: boolean | null
 }
 
 export type JobSkillMaxAggregateOutputType = {
-  id: number | null
-  jobId: number | null
+  id: string | null
+  jobId: string | null
   name: string | null
   isRequired: boolean | null
 }
@@ -58,16 +46,6 @@ export type JobSkillCountAggregateOutputType = {
   _all: number
 }
 
-
-export type JobSkillAvgAggregateInputType = {
-  id?: true
-  jobId?: true
-}
-
-export type JobSkillSumAggregateInputType = {
-  id?: true
-  jobId?: true
-}
 
 export type JobSkillMinAggregateInputType = {
   id?: true
@@ -129,18 +107,6 @@ export type JobSkillAggregateArgs<ExtArgs extends runtime.Types.Extensions.Inter
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
-   * Select which fields to average
-  **/
-  _avg?: JobSkillAvgAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
-   * Select which fields to sum
-  **/
-  _sum?: JobSkillSumAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
    * Select which fields to find the minimum value
   **/
   _min?: JobSkillMinAggregateInputType
@@ -171,20 +137,16 @@ export type JobSkillGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   _count?: JobSkillCountAggregateInputType | true
-  _avg?: JobSkillAvgAggregateInputType
-  _sum?: JobSkillSumAggregateInputType
   _min?: JobSkillMinAggregateInputType
   _max?: JobSkillMaxAggregateInputType
 }
 
 export type JobSkillGroupByOutputType = {
-  id: number
-  jobId: number
+  id: string
+  jobId: string
   name: string
   isRequired: boolean
   _count: JobSkillCountAggregateOutputType | null
-  _avg: JobSkillAvgAggregateOutputType | null
-  _sum: JobSkillSumAggregateOutputType | null
   _min: JobSkillMinAggregateOutputType | null
   _max: JobSkillMaxAggregateOutputType | null
 }
@@ -208,8 +170,8 @@ export type JobSkillWhereInput = {
   AND?: Prisma.JobSkillWhereInput | Prisma.JobSkillWhereInput[]
   OR?: Prisma.JobSkillWhereInput[]
   NOT?: Prisma.JobSkillWhereInput | Prisma.JobSkillWhereInput[]
-  id?: Prisma.IntFilter<"JobSkill"> | number
-  jobId?: Prisma.IntFilter<"JobSkill"> | number
+  id?: Prisma.StringFilter<"JobSkill"> | string
+  jobId?: Prisma.StringFilter<"JobSkill"> | string
   name?: Prisma.StringFilter<"JobSkill"> | string
   isRequired?: Prisma.BoolFilter<"JobSkill"> | boolean
   job?: Prisma.XOR<Prisma.JobScalarRelationFilter, Prisma.JobWhereInput>
@@ -224,11 +186,11 @@ export type JobSkillOrderByWithRelationInput = {
 }
 
 export type JobSkillWhereUniqueInput = Prisma.AtLeast<{
-  id?: number
+  id?: string
   AND?: Prisma.JobSkillWhereInput | Prisma.JobSkillWhereInput[]
   OR?: Prisma.JobSkillWhereInput[]
   NOT?: Prisma.JobSkillWhereInput | Prisma.JobSkillWhereInput[]
-  jobId?: Prisma.IntFilter<"JobSkill"> | number
+  jobId?: Prisma.StringFilter<"JobSkill"> | string
   name?: Prisma.StringFilter<"JobSkill"> | string
   isRequired?: Prisma.BoolFilter<"JobSkill"> | boolean
   job?: Prisma.XOR<Prisma.JobScalarRelationFilter, Prisma.JobWhereInput>
@@ -240,63 +202,64 @@ export type JobSkillOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   isRequired?: Prisma.SortOrder
   _count?: Prisma.JobSkillCountOrderByAggregateInput
-  _avg?: Prisma.JobSkillAvgOrderByAggregateInput
   _max?: Prisma.JobSkillMaxOrderByAggregateInput
   _min?: Prisma.JobSkillMinOrderByAggregateInput
-  _sum?: Prisma.JobSkillSumOrderByAggregateInput
 }
 
 export type JobSkillScalarWhereWithAggregatesInput = {
   AND?: Prisma.JobSkillScalarWhereWithAggregatesInput | Prisma.JobSkillScalarWhereWithAggregatesInput[]
   OR?: Prisma.JobSkillScalarWhereWithAggregatesInput[]
   NOT?: Prisma.JobSkillScalarWhereWithAggregatesInput | Prisma.JobSkillScalarWhereWithAggregatesInput[]
-  id?: Prisma.IntWithAggregatesFilter<"JobSkill"> | number
-  jobId?: Prisma.IntWithAggregatesFilter<"JobSkill"> | number
+  id?: Prisma.StringWithAggregatesFilter<"JobSkill"> | string
+  jobId?: Prisma.StringWithAggregatesFilter<"JobSkill"> | string
   name?: Prisma.StringWithAggregatesFilter<"JobSkill"> | string
   isRequired?: Prisma.BoolWithAggregatesFilter<"JobSkill"> | boolean
 }
 
 export type JobSkillCreateInput = {
+  id?: string
   name: string
   isRequired?: boolean
   job: Prisma.JobCreateNestedOneWithoutSkillsInput
 }
 
 export type JobSkillUncheckedCreateInput = {
-  id?: number
-  jobId: number
+  id?: string
+  jobId: string
   name: string
   isRequired?: boolean
 }
 
 export type JobSkillUpdateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
   job?: Prisma.JobUpdateOneRequiredWithoutSkillsNestedInput
 }
 
 export type JobSkillUncheckedUpdateInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  jobId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  jobId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type JobSkillCreateManyInput = {
-  id?: number
-  jobId: number
+  id?: string
+  jobId: string
   name: string
   isRequired?: boolean
 }
 
 export type JobSkillUpdateManyMutationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type JobSkillUncheckedUpdateManyInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  jobId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  jobId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
@@ -318,11 +281,6 @@ export type JobSkillCountOrderByAggregateInput = {
   isRequired?: Prisma.SortOrder
 }
 
-export type JobSkillAvgOrderByAggregateInput = {
-  id?: Prisma.SortOrder
-  jobId?: Prisma.SortOrder
-}
-
 export type JobSkillMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   jobId?: Prisma.SortOrder
@@ -335,11 +293,6 @@ export type JobSkillMinOrderByAggregateInput = {
   jobId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   isRequired?: Prisma.SortOrder
-}
-
-export type JobSkillSumOrderByAggregateInput = {
-  id?: Prisma.SortOrder
-  jobId?: Prisma.SortOrder
 }
 
 export type JobSkillCreateNestedManyWithoutJobInput = {
@@ -385,12 +338,13 @@ export type JobSkillUncheckedUpdateManyWithoutJobNestedInput = {
 }
 
 export type JobSkillCreateWithoutJobInput = {
+  id?: string
   name: string
   isRequired?: boolean
 }
 
 export type JobSkillUncheckedCreateWithoutJobInput = {
-  id?: number
+  id?: string
   name: string
   isRequired?: boolean
 }
@@ -425,31 +379,32 @@ export type JobSkillScalarWhereInput = {
   AND?: Prisma.JobSkillScalarWhereInput | Prisma.JobSkillScalarWhereInput[]
   OR?: Prisma.JobSkillScalarWhereInput[]
   NOT?: Prisma.JobSkillScalarWhereInput | Prisma.JobSkillScalarWhereInput[]
-  id?: Prisma.IntFilter<"JobSkill"> | number
-  jobId?: Prisma.IntFilter<"JobSkill"> | number
+  id?: Prisma.StringFilter<"JobSkill"> | string
+  jobId?: Prisma.StringFilter<"JobSkill"> | string
   name?: Prisma.StringFilter<"JobSkill"> | string
   isRequired?: Prisma.BoolFilter<"JobSkill"> | boolean
 }
 
 export type JobSkillCreateManyJobInput = {
-  id?: number
+  id?: string
   name: string
   isRequired?: boolean
 }
 
 export type JobSkillUpdateWithoutJobInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type JobSkillUncheckedUpdateWithoutJobInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type JobSkillUncheckedUpdateManyWithoutJobInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
@@ -504,8 +459,8 @@ export type $JobSkillPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     job: Prisma.$JobPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
-    id: number
-    jobId: number
+    id: string
+    jobId: string
     name: string
     isRequired: boolean
   }, ExtArgs["result"]["jobSkill"]>
@@ -932,8 +887,8 @@ export interface Prisma__JobSkillClient<T, Null = never, ExtArgs extends runtime
  * Fields of the JobSkill model
  */
 export interface JobSkillFieldRefs {
-  readonly id: Prisma.FieldRef<"JobSkill", 'Int'>
-  readonly jobId: Prisma.FieldRef<"JobSkill", 'Int'>
+  readonly id: Prisma.FieldRef<"JobSkill", 'String'>
+  readonly jobId: Prisma.FieldRef<"JobSkill", 'String'>
   readonly name: Prisma.FieldRef<"JobSkill", 'String'>
   readonly isRequired: Prisma.FieldRef<"JobSkill", 'Boolean'>
 }

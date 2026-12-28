@@ -31,7 +31,7 @@ export class CompanyService {
 
   private async assertCompanyAccess(
     user: CurrentUserPayload,
-    companyId: number,
+    companyId: string,
     action: Action,
   ) {
     const company = await this.prisma.company.findUnique({
@@ -101,7 +101,7 @@ export class CompanyService {
     };
   }
 
-  async findPublicCompanyById(id: number) {
+  async findPublicCompanyById(id: string) {
     const company = await this.prisma.company.findFirst({
       where: {
         id,
@@ -118,7 +118,7 @@ export class CompanyService {
 
   // ==================== Recruiter ====================
 
-  async createCompany(userId: number, dto: CreateCompanyDto) {
+  async createCompany(userId: string, dto: CreateCompanyDto) {
     const existingRecruiter = await this.prisma.recruiter.findUnique({
       where: { userId },
     });
@@ -149,7 +149,7 @@ export class CompanyService {
     });
   }
 
-  async getMyCompany(userId: number) {
+  async getMyCompany(userId: string) {
     const recruiter = await this.prisma.recruiter.findUnique({
       where: { userId },
       include: { company: true },
@@ -160,7 +160,7 @@ export class CompanyService {
 
   async updateCompany(
     user: CurrentUserPayload,
-    id: number,
+    id: string,
     dto: UpdateCompanyDto,
   ) {
     await this.assertCompanyAccess(user, id, Action.Update);
@@ -178,7 +178,7 @@ export class CompanyService {
 
   async uploadLogo(
     user: CurrentUserPayload,
-    id: number,
+    id: string,
     file: Express.Multer.File,
   ) {
     if (!file) {
@@ -208,7 +208,7 @@ export class CompanyService {
     }
   }
 
-  async getCompanyRecruiters(user: CurrentUserPayload, companyId: number) {
+  async getCompanyRecruiters(user: CurrentUserPayload, companyId: string) {
     await this.assertCompanyAccess(user, companyId, Action.Read);
 
     return this.prisma.recruiter.findMany({
@@ -229,7 +229,7 @@ export class CompanyService {
 
   async inviteRecruiter(
     user: CurrentUserPayload,
-    companyId: number,
+    companyId: string,
     dto: InviteRecruiterDto,
   ) {
     await this.assertCompanyAccess(user, companyId, Action.Update);
@@ -272,8 +272,8 @@ export class CompanyService {
 
   async removeRecruiter(
     user: CurrentUserPayload,
-    companyId: number,
-    targetUserId: number,
+    companyId: string,
+    targetUserId: string,
   ) {
     await this.assertCompanyAccess(user, companyId, Action.Update);
 
@@ -347,7 +347,7 @@ export class CompanyService {
     };
   }
 
-  async verifyCompany(id: number) {
+  async verifyCompany(id: string) {
     const company = await this.prisma.company.findUnique({ where: { id } });
     if (!company) {
       throw new NotFoundException('Company not found');
@@ -362,7 +362,7 @@ export class CompanyService {
     });
   }
 
-  async rejectCompany(id: number, dto: RejectCompanyDto) {
+  async rejectCompany(id: string, dto: RejectCompanyDto) {
     const company = await this.prisma.company.findUnique({ where: { id } });
     if (!company) {
       throw new NotFoundException('Company not found');

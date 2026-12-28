@@ -7,7 +7,7 @@ import { Role } from '../../../generated/prisma/enums';
 import { RedisService } from '../../../infrastructure/redis/redis.service';
 
 export interface JwtPayload {
-  sub: number;
+  sub: string;
   email: string;
   role: Role;
   jti: string;

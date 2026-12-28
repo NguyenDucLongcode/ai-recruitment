@@ -204,7 +204,7 @@ export class AuthService {
     }
 
     try {
-      await this.jwtService.verifyAsync<{ sub: number; jti: string }>(
+      await this.jwtService.verifyAsync<{ sub: string; jti: string }>(
         refreshToken,
         {
           secret: this.configService.getOrThrow<string>('JWT_REFRESH_SECRET'),
@@ -330,7 +330,7 @@ export class AuthService {
     return { message: 'Password reset successfully' };
   }
 
-  async changePassword(userId: number, dto: ChangePasswordDto) {
+  async changePassword(userId: string, dto: ChangePasswordDto) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
     });
@@ -364,7 +364,7 @@ export class AuthService {
     return { message: 'Password changed successfully' };
   }
 
-  async me(userId: number) {
+  async me(userId: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: {
@@ -385,7 +385,7 @@ export class AuthService {
   }
 
   async logout(
-    userId: number,
+    userId: string,
     jti?: string,
     exp?: number,
     refreshToken?: string,

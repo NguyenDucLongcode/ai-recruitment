@@ -1,3 +1,6 @@
+-- CreateSchema
+CREATE SCHEMA IF NOT EXISTS "public";
+
 -- CreateEnum
 CREATE TYPE "Role" AS ENUM ('CANDIDATE', 'RECRUITER', 'ADMIN');
 
@@ -18,9 +21,10 @@ CREATE TYPE "AiTargetType" AS ENUM ('CV', 'JOB', 'MATCH');
 
 -- CreateTable
 CREATE TABLE "users" (
-    "id" SERIAL NOT NULL,
+    "id" TEXT NOT NULL,
     "email" TEXT NOT NULL,
-    "password_hash" TEXT NOT NULL,
+    "password_hash" TEXT,
+    "google_id" TEXT,
     "role" "Role" NOT NULL,
     "status" "UserStatus" NOT NULL DEFAULT 'ACTIVE',
     "email_verified" BOOLEAN NOT NULL DEFAULT false,
@@ -35,8 +39,8 @@ CREATE TABLE "users" (
 
 -- CreateTable
 CREATE TABLE "candidate_profiles" (
-    "id" SERIAL NOT NULL,
-    "user_id" INTEGER NOT NULL,
+    "id" TEXT NOT NULL,
+    "user_id" TEXT NOT NULL,
     "full_name" TEXT,
     "phone" TEXT,
     "title" TEXT,
@@ -49,8 +53,8 @@ CREATE TABLE "candidate_profiles" (
 
 -- CreateTable
 CREATE TABLE "cv_files" (
-    "id" SERIAL NOT NULL,
-    "candidate_id" INTEGER NOT NULL,
+    "id" TEXT NOT NULL,
+    "candidate_id" TEXT NOT NULL,
     "file_name" TEXT NOT NULL,
     "file_path" TEXT NOT NULL,
     "is_default" BOOLEAN NOT NULL DEFAULT false,
@@ -61,8 +65,8 @@ CREATE TABLE "cv_files" (
 
 -- CreateTable
 CREATE TABLE "candidate_skills" (
-    "id" SERIAL NOT NULL,
-    "candidate_id" INTEGER NOT NULL,
+    "id" TEXT NOT NULL,
+    "candidate_id" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "level" TEXT,
 
@@ -71,8 +75,8 @@ CREATE TABLE "candidate_skills" (
 
 -- CreateTable
 CREATE TABLE "candidate_experiences" (
-    "id" SERIAL NOT NULL,
-    "candidate_id" INTEGER NOT NULL,
+    "id" TEXT NOT NULL,
+    "candidate_id" TEXT NOT NULL,
     "company_name" TEXT NOT NULL,
     "position" TEXT NOT NULL,
     "start_date" TIMESTAMP(3) NOT NULL,
@@ -84,8 +88,8 @@ CREATE TABLE "candidate_experiences" (
 
 -- CreateTable
 CREATE TABLE "candidate_educations" (
-    "id" SERIAL NOT NULL,
-    "candidate_id" INTEGER NOT NULL,
+    "id" TEXT NOT NULL,
+    "candidate_id" TEXT NOT NULL,
     "school" TEXT NOT NULL,
     "degree" TEXT NOT NULL,
     "major" TEXT,
@@ -97,8 +101,8 @@ CREATE TABLE "candidate_educations" (
 
 -- CreateTable
 CREATE TABLE "candidate_certificates" (
-    "id" SERIAL NOT NULL,
-    "candidate_id" INTEGER NOT NULL,
+    "id" TEXT NOT NULL,
+    "candidate_id" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "issuer" TEXT,
     "issued_at" TIMESTAMP(3),
@@ -108,7 +112,7 @@ CREATE TABLE "candidate_certificates" (
 
 -- CreateTable
 CREATE TABLE "companies" (
-    "id" SERIAL NOT NULL,
+    "id" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "description" TEXT,
     "logo_url" TEXT,
@@ -124,9 +128,9 @@ CREATE TABLE "companies" (
 
 -- CreateTable
 CREATE TABLE "recruiters" (
-    "id" SERIAL NOT NULL,
-    "user_id" INTEGER NOT NULL,
-    "company_id" INTEGER NOT NULL,
+    "id" TEXT NOT NULL,
+    "user_id" TEXT NOT NULL,
+    "company_id" TEXT NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "recruiters_pkey" PRIMARY KEY ("id")
@@ -134,8 +138,8 @@ CREATE TABLE "recruiters" (
 
 -- CreateTable
 CREATE TABLE "jobs" (
-    "id" SERIAL NOT NULL,
-    "company_id" INTEGER NOT NULL,
+    "id" TEXT NOT NULL,
+    "company_id" TEXT NOT NULL,
     "title" TEXT NOT NULL,
     "description" TEXT NOT NULL,
     "location" TEXT NOT NULL,
@@ -146,7 +150,7 @@ CREATE TABLE "jobs" (
     "deadline" TIMESTAMP(3),
     "status" "JobStatus" NOT NULL DEFAULT 'DRAFT',
     "reject_reason" TEXT,
-    "created_by" INTEGER NOT NULL,
+    "created_by" TEXT NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
 
@@ -155,8 +159,8 @@ CREATE TABLE "jobs" (
 
 -- CreateTable
 CREATE TABLE "job_skills" (
-    "id" SERIAL NOT NULL,
-    "job_id" INTEGER NOT NULL,
+    "id" TEXT NOT NULL,
+    "job_id" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "is_required" BOOLEAN NOT NULL DEFAULT true,
 
@@ -165,10 +169,10 @@ CREATE TABLE "job_skills" (
 
 -- CreateTable
 CREATE TABLE "applications" (
-    "id" SERIAL NOT NULL,
-    "job_id" INTEGER NOT NULL,
-    "candidate_id" INTEGER NOT NULL,
-    "cv_id" INTEGER NOT NULL,
+    "id" TEXT NOT NULL,
+    "job_id" TEXT NOT NULL,
+    "candidate_id" TEXT NOT NULL,
+    "cv_id" TEXT NOT NULL,
     "cover_letter" TEXT,
     "status" "ApplicationStatus" NOT NULL DEFAULT 'SUBMITTED',
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -179,11 +183,11 @@ CREATE TABLE "applications" (
 
 -- CreateTable
 CREATE TABLE "application_status_histories" (
-    "id" SERIAL NOT NULL,
-    "application_id" INTEGER NOT NULL,
+    "id" TEXT NOT NULL,
+    "application_id" TEXT NOT NULL,
     "old_status" "ApplicationStatus",
     "new_status" "ApplicationStatus" NOT NULL,
-    "changed_by" INTEGER NOT NULL,
+    "changed_by" TEXT NOT NULL,
     "changed_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "application_status_histories_pkey" PRIMARY KEY ("id")
@@ -191,9 +195,9 @@ CREATE TABLE "application_status_histories" (
 
 -- CreateTable
 CREATE TABLE "internal_notes" (
-    "id" SERIAL NOT NULL,
-    "application_id" INTEGER NOT NULL,
-    "recruiter_id" INTEGER NOT NULL,
+    "id" TEXT NOT NULL,
+    "application_id" TEXT NOT NULL,
+    "recruiter_id" TEXT NOT NULL,
     "content" TEXT NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
@@ -202,8 +206,8 @@ CREATE TABLE "internal_notes" (
 
 -- CreateTable
 CREATE TABLE "interviews" (
-    "id" SERIAL NOT NULL,
-    "application_id" INTEGER NOT NULL,
+    "id" TEXT NOT NULL,
+    "application_id" TEXT NOT NULL,
     "scheduled_at" TIMESTAMP(3) NOT NULL,
     "location" TEXT,
     "note" TEXT,
@@ -214,11 +218,11 @@ CREATE TABLE "interviews" (
 
 -- CreateTable
 CREATE TABLE "ai_analysis_histories" (
-    "id" SERIAL NOT NULL,
+    "id" TEXT NOT NULL,
     "target_type" "AiTargetType" NOT NULL,
-    "target_id" INTEGER NOT NULL,
+    "target_id" TEXT NOT NULL,
     "result_json" JSONB NOT NULL,
-    "created_by" INTEGER NOT NULL,
+    "created_by" TEXT NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "ai_analysis_histories_pkey" PRIMARY KEY ("id")
@@ -226,8 +230,8 @@ CREATE TABLE "ai_analysis_histories" (
 
 -- CreateTable
 CREATE TABLE "notifications" (
-    "id" SERIAL NOT NULL,
-    "user_id" INTEGER NOT NULL,
+    "id" TEXT NOT NULL,
+    "user_id" TEXT NOT NULL,
     "title" TEXT NOT NULL,
     "content" TEXT NOT NULL,
     "is_read" BOOLEAN NOT NULL DEFAULT false,
@@ -236,8 +240,23 @@ CREATE TABLE "notifications" (
     CONSTRAINT "notifications_pkey" PRIMARY KEY ("id")
 );
 
+-- CreateTable
+CREATE TABLE "refresh_tokens" (
+    "id" TEXT NOT NULL,
+    "user_id" TEXT NOT NULL,
+    "token" TEXT NOT NULL,
+    "expires_at" TIMESTAMP(3) NOT NULL,
+    "revoked_at" TIMESTAMP(3),
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "refresh_tokens_pkey" PRIMARY KEY ("id")
+);
+
 -- CreateIndex
 CREATE UNIQUE INDEX "users_email_key" ON "users"("email");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "users_google_id_key" ON "users"("google_id");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "candidate_profiles_user_id_key" ON "candidate_profiles"("user_id");
@@ -274,6 +293,12 @@ CREATE INDEX "ai_analysis_histories_target_type_target_id_idx" ON "ai_analysis_h
 
 -- CreateIndex
 CREATE INDEX "notifications_user_id_is_read_idx" ON "notifications"("user_id", "is_read");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "refresh_tokens_token_key" ON "refresh_tokens"("token");
+
+-- CreateIndex
+CREATE INDEX "refresh_tokens_user_id_idx" ON "refresh_tokens"("user_id");
 
 -- AddForeignKey
 ALTER TABLE "candidate_profiles" ADD CONSTRAINT "candidate_profiles_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -337,3 +362,7 @@ ALTER TABLE "ai_analysis_histories" ADD CONSTRAINT "ai_analysis_histories_create
 
 -- AddForeignKey
 ALTER TABLE "notifications" ADD CONSTRAINT "notifications_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "refresh_tokens" ADD CONSTRAINT "refresh_tokens_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+

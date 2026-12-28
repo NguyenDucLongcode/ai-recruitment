@@ -20,35 +20,21 @@ export type RecruiterModel = runtime.Types.Result.DefaultSelection<Prisma.$Recru
 
 export type AggregateRecruiter = {
   _count: RecruiterCountAggregateOutputType | null
-  _avg: RecruiterAvgAggregateOutputType | null
-  _sum: RecruiterSumAggregateOutputType | null
   _min: RecruiterMinAggregateOutputType | null
   _max: RecruiterMaxAggregateOutputType | null
 }
 
-export type RecruiterAvgAggregateOutputType = {
-  id: number | null
-  userId: number | null
-  companyId: number | null
-}
-
-export type RecruiterSumAggregateOutputType = {
-  id: number | null
-  userId: number | null
-  companyId: number | null
-}
-
 export type RecruiterMinAggregateOutputType = {
-  id: number | null
-  userId: number | null
-  companyId: number | null
+  id: string | null
+  userId: string | null
+  companyId: string | null
   createdAt: Date | null
 }
 
 export type RecruiterMaxAggregateOutputType = {
-  id: number | null
-  userId: number | null
-  companyId: number | null
+  id: string | null
+  userId: string | null
+  companyId: string | null
   createdAt: Date | null
 }
 
@@ -60,18 +46,6 @@ export type RecruiterCountAggregateOutputType = {
   _all: number
 }
 
-
-export type RecruiterAvgAggregateInputType = {
-  id?: true
-  userId?: true
-  companyId?: true
-}
-
-export type RecruiterSumAggregateInputType = {
-  id?: true
-  userId?: true
-  companyId?: true
-}
 
 export type RecruiterMinAggregateInputType = {
   id?: true
@@ -133,18 +107,6 @@ export type RecruiterAggregateArgs<ExtArgs extends runtime.Types.Extensions.Inte
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
-   * Select which fields to average
-  **/
-  _avg?: RecruiterAvgAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
-   * Select which fields to sum
-  **/
-  _sum?: RecruiterSumAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
    * Select which fields to find the minimum value
   **/
   _min?: RecruiterMinAggregateInputType
@@ -175,20 +137,16 @@ export type RecruiterGroupByArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   _count?: RecruiterCountAggregateInputType | true
-  _avg?: RecruiterAvgAggregateInputType
-  _sum?: RecruiterSumAggregateInputType
   _min?: RecruiterMinAggregateInputType
   _max?: RecruiterMaxAggregateInputType
 }
 
 export type RecruiterGroupByOutputType = {
-  id: number
-  userId: number
-  companyId: number
+  id: string
+  userId: string
+  companyId: string
   createdAt: Date
   _count: RecruiterCountAggregateOutputType | null
-  _avg: RecruiterAvgAggregateOutputType | null
-  _sum: RecruiterSumAggregateOutputType | null
   _min: RecruiterMinAggregateOutputType | null
   _max: RecruiterMaxAggregateOutputType | null
 }
@@ -212,9 +170,9 @@ export type RecruiterWhereInput = {
   AND?: Prisma.RecruiterWhereInput | Prisma.RecruiterWhereInput[]
   OR?: Prisma.RecruiterWhereInput[]
   NOT?: Prisma.RecruiterWhereInput | Prisma.RecruiterWhereInput[]
-  id?: Prisma.IntFilter<"Recruiter"> | number
-  userId?: Prisma.IntFilter<"Recruiter"> | number
-  companyId?: Prisma.IntFilter<"Recruiter"> | number
+  id?: Prisma.StringFilter<"Recruiter"> | string
+  userId?: Prisma.StringFilter<"Recruiter"> | string
+  companyId?: Prisma.StringFilter<"Recruiter"> | string
   createdAt?: Prisma.DateTimeFilter<"Recruiter"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
@@ -230,12 +188,12 @@ export type RecruiterOrderByWithRelationInput = {
 }
 
 export type RecruiterWhereUniqueInput = Prisma.AtLeast<{
-  id?: number
-  userId?: number
+  id?: string
+  userId?: string
   AND?: Prisma.RecruiterWhereInput | Prisma.RecruiterWhereInput[]
   OR?: Prisma.RecruiterWhereInput[]
   NOT?: Prisma.RecruiterWhereInput | Prisma.RecruiterWhereInput[]
-  companyId?: Prisma.IntFilter<"Recruiter"> | number
+  companyId?: Prisma.StringFilter<"Recruiter"> | string
   createdAt?: Prisma.DateTimeFilter<"Recruiter"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
@@ -247,63 +205,64 @@ export type RecruiterOrderByWithAggregationInput = {
   companyId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.RecruiterCountOrderByAggregateInput
-  _avg?: Prisma.RecruiterAvgOrderByAggregateInput
   _max?: Prisma.RecruiterMaxOrderByAggregateInput
   _min?: Prisma.RecruiterMinOrderByAggregateInput
-  _sum?: Prisma.RecruiterSumOrderByAggregateInput
 }
 
 export type RecruiterScalarWhereWithAggregatesInput = {
   AND?: Prisma.RecruiterScalarWhereWithAggregatesInput | Prisma.RecruiterScalarWhereWithAggregatesInput[]
   OR?: Prisma.RecruiterScalarWhereWithAggregatesInput[]
   NOT?: Prisma.RecruiterScalarWhereWithAggregatesInput | Prisma.RecruiterScalarWhereWithAggregatesInput[]
-  id?: Prisma.IntWithAggregatesFilter<"Recruiter"> | number
-  userId?: Prisma.IntWithAggregatesFilter<"Recruiter"> | number
-  companyId?: Prisma.IntWithAggregatesFilter<"Recruiter"> | number
+  id?: Prisma.StringWithAggregatesFilter<"Recruiter"> | string
+  userId?: Prisma.StringWithAggregatesFilter<"Recruiter"> | string
+  companyId?: Prisma.StringWithAggregatesFilter<"Recruiter"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Recruiter"> | Date | string
 }
 
 export type RecruiterCreateInput = {
+  id?: string
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutRecruiterInput
   company: Prisma.CompanyCreateNestedOneWithoutRecruitersInput
 }
 
 export type RecruiterUncheckedCreateInput = {
-  id?: number
-  userId: number
-  companyId: number
+  id?: string
+  userId: string
+  companyId: string
   createdAt?: Date | string
 }
 
 export type RecruiterUpdateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutRecruiterNestedInput
   company?: Prisma.CompanyUpdateOneRequiredWithoutRecruitersNestedInput
 }
 
 export type RecruiterUncheckedUpdateInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
-  companyId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type RecruiterCreateManyInput = {
-  id?: number
-  userId: number
-  companyId: number
+  id?: string
+  userId: string
+  companyId: string
   createdAt?: Date | string
 }
 
 export type RecruiterUpdateManyMutationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type RecruiterUncheckedUpdateManyInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
-  companyId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -329,12 +288,6 @@ export type RecruiterCountOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
 }
 
-export type RecruiterAvgOrderByAggregateInput = {
-  id?: Prisma.SortOrder
-  userId?: Prisma.SortOrder
-  companyId?: Prisma.SortOrder
-}
-
 export type RecruiterMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
@@ -347,12 +300,6 @@ export type RecruiterMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   companyId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-}
-
-export type RecruiterSumOrderByAggregateInput = {
-  id?: Prisma.SortOrder
-  userId?: Prisma.SortOrder
-  companyId?: Prisma.SortOrder
 }
 
 export type RecruiterCreateNestedOneWithoutUserInput = {
@@ -430,13 +377,14 @@ export type RecruiterUncheckedUpdateManyWithoutCompanyNestedInput = {
 }
 
 export type RecruiterCreateWithoutUserInput = {
+  id?: string
   createdAt?: Date | string
   company: Prisma.CompanyCreateNestedOneWithoutRecruitersInput
 }
 
 export type RecruiterUncheckedCreateWithoutUserInput = {
-  id?: number
-  companyId: number
+  id?: string
+  companyId: string
   createdAt?: Date | string
 }
 
@@ -457,24 +405,26 @@ export type RecruiterUpdateToOneWithWhereWithoutUserInput = {
 }
 
 export type RecruiterUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   company?: Prisma.CompanyUpdateOneRequiredWithoutRecruitersNestedInput
 }
 
 export type RecruiterUncheckedUpdateWithoutUserInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  companyId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  companyId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type RecruiterCreateWithoutCompanyInput = {
+  id?: string
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutRecruiterInput
 }
 
 export type RecruiterUncheckedCreateWithoutCompanyInput = {
-  id?: number
-  userId: number
+  id?: string
+  userId: string
   createdAt?: Date | string
 }
 
@@ -508,32 +458,33 @@ export type RecruiterScalarWhereInput = {
   AND?: Prisma.RecruiterScalarWhereInput | Prisma.RecruiterScalarWhereInput[]
   OR?: Prisma.RecruiterScalarWhereInput[]
   NOT?: Prisma.RecruiterScalarWhereInput | Prisma.RecruiterScalarWhereInput[]
-  id?: Prisma.IntFilter<"Recruiter"> | number
-  userId?: Prisma.IntFilter<"Recruiter"> | number
-  companyId?: Prisma.IntFilter<"Recruiter"> | number
+  id?: Prisma.StringFilter<"Recruiter"> | string
+  userId?: Prisma.StringFilter<"Recruiter"> | string
+  companyId?: Prisma.StringFilter<"Recruiter"> | string
   createdAt?: Prisma.DateTimeFilter<"Recruiter"> | Date | string
 }
 
 export type RecruiterCreateManyCompanyInput = {
-  id?: number
-  userId: number
+  id?: string
+  userId: string
   createdAt?: Date | string
 }
 
 export type RecruiterUpdateWithoutCompanyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutRecruiterNestedInput
 }
 
 export type RecruiterUncheckedUpdateWithoutCompanyInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type RecruiterUncheckedUpdateManyWithoutCompanyInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  userId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -594,9 +545,9 @@ export type $RecruiterPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     company: Prisma.$CompanyPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
-    id: number
-    userId: number
-    companyId: number
+    id: string
+    userId: string
+    companyId: string
     createdAt: Date
   }, ExtArgs["result"]["recruiter"]>
   composites: {}
@@ -1023,9 +974,9 @@ export interface Prisma__RecruiterClient<T, Null = never, ExtArgs extends runtim
  * Fields of the Recruiter model
  */
 export interface RecruiterFieldRefs {
-  readonly id: Prisma.FieldRef<"Recruiter", 'Int'>
-  readonly userId: Prisma.FieldRef<"Recruiter", 'Int'>
-  readonly companyId: Prisma.FieldRef<"Recruiter", 'Int'>
+  readonly id: Prisma.FieldRef<"Recruiter", 'String'>
+  readonly userId: Prisma.FieldRef<"Recruiter", 'String'>
+  readonly companyId: Prisma.FieldRef<"Recruiter", 'String'>
   readonly createdAt: Prisma.FieldRef<"Recruiter", 'DateTime'>
 }
     

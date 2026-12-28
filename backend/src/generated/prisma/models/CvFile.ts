@@ -20,25 +20,13 @@ export type CvFileModel = runtime.Types.Result.DefaultSelection<Prisma.$CvFilePa
 
 export type AggregateCvFile = {
   _count: CvFileCountAggregateOutputType | null
-  _avg: CvFileAvgAggregateOutputType | null
-  _sum: CvFileSumAggregateOutputType | null
   _min: CvFileMinAggregateOutputType | null
   _max: CvFileMaxAggregateOutputType | null
 }
 
-export type CvFileAvgAggregateOutputType = {
-  id: number | null
-  candidateId: number | null
-}
-
-export type CvFileSumAggregateOutputType = {
-  id: number | null
-  candidateId: number | null
-}
-
 export type CvFileMinAggregateOutputType = {
-  id: number | null
-  candidateId: number | null
+  id: string | null
+  candidateId: string | null
   fileName: string | null
   filePath: string | null
   isDefault: boolean | null
@@ -46,8 +34,8 @@ export type CvFileMinAggregateOutputType = {
 }
 
 export type CvFileMaxAggregateOutputType = {
-  id: number | null
-  candidateId: number | null
+  id: string | null
+  candidateId: string | null
   fileName: string | null
   filePath: string | null
   isDefault: boolean | null
@@ -64,16 +52,6 @@ export type CvFileCountAggregateOutputType = {
   _all: number
 }
 
-
-export type CvFileAvgAggregateInputType = {
-  id?: true
-  candidateId?: true
-}
-
-export type CvFileSumAggregateInputType = {
-  id?: true
-  candidateId?: true
-}
 
 export type CvFileMinAggregateInputType = {
   id?: true
@@ -141,18 +119,6 @@ export type CvFileAggregateArgs<ExtArgs extends runtime.Types.Extensions.Interna
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
-   * Select which fields to average
-  **/
-  _avg?: CvFileAvgAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
-   * Select which fields to sum
-  **/
-  _sum?: CvFileSumAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
    * Select which fields to find the minimum value
   **/
   _min?: CvFileMinAggregateInputType
@@ -183,22 +149,18 @@ export type CvFileGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   _count?: CvFileCountAggregateInputType | true
-  _avg?: CvFileAvgAggregateInputType
-  _sum?: CvFileSumAggregateInputType
   _min?: CvFileMinAggregateInputType
   _max?: CvFileMaxAggregateInputType
 }
 
 export type CvFileGroupByOutputType = {
-  id: number
-  candidateId: number
+  id: string
+  candidateId: string
   fileName: string
   filePath: string
   isDefault: boolean
   uploadedAt: Date
   _count: CvFileCountAggregateOutputType | null
-  _avg: CvFileAvgAggregateOutputType | null
-  _sum: CvFileSumAggregateOutputType | null
   _min: CvFileMinAggregateOutputType | null
   _max: CvFileMaxAggregateOutputType | null
 }
@@ -222,8 +184,8 @@ export type CvFileWhereInput = {
   AND?: Prisma.CvFileWhereInput | Prisma.CvFileWhereInput[]
   OR?: Prisma.CvFileWhereInput[]
   NOT?: Prisma.CvFileWhereInput | Prisma.CvFileWhereInput[]
-  id?: Prisma.IntFilter<"CvFile"> | number
-  candidateId?: Prisma.IntFilter<"CvFile"> | number
+  id?: Prisma.StringFilter<"CvFile"> | string
+  candidateId?: Prisma.StringFilter<"CvFile"> | string
   fileName?: Prisma.StringFilter<"CvFile"> | string
   filePath?: Prisma.StringFilter<"CvFile"> | string
   isDefault?: Prisma.BoolFilter<"CvFile"> | boolean
@@ -244,11 +206,11 @@ export type CvFileOrderByWithRelationInput = {
 }
 
 export type CvFileWhereUniqueInput = Prisma.AtLeast<{
-  id?: number
+  id?: string
   AND?: Prisma.CvFileWhereInput | Prisma.CvFileWhereInput[]
   OR?: Prisma.CvFileWhereInput[]
   NOT?: Prisma.CvFileWhereInput | Prisma.CvFileWhereInput[]
-  candidateId?: Prisma.IntFilter<"CvFile"> | number
+  candidateId?: Prisma.StringFilter<"CvFile"> | string
   fileName?: Prisma.StringFilter<"CvFile"> | string
   filePath?: Prisma.StringFilter<"CvFile"> | string
   isDefault?: Prisma.BoolFilter<"CvFile"> | boolean
@@ -265,18 +227,16 @@ export type CvFileOrderByWithAggregationInput = {
   isDefault?: Prisma.SortOrder
   uploadedAt?: Prisma.SortOrder
   _count?: Prisma.CvFileCountOrderByAggregateInput
-  _avg?: Prisma.CvFileAvgOrderByAggregateInput
   _max?: Prisma.CvFileMaxOrderByAggregateInput
   _min?: Prisma.CvFileMinOrderByAggregateInput
-  _sum?: Prisma.CvFileSumOrderByAggregateInput
 }
 
 export type CvFileScalarWhereWithAggregatesInput = {
   AND?: Prisma.CvFileScalarWhereWithAggregatesInput | Prisma.CvFileScalarWhereWithAggregatesInput[]
   OR?: Prisma.CvFileScalarWhereWithAggregatesInput[]
   NOT?: Prisma.CvFileScalarWhereWithAggregatesInput | Prisma.CvFileScalarWhereWithAggregatesInput[]
-  id?: Prisma.IntWithAggregatesFilter<"CvFile"> | number
-  candidateId?: Prisma.IntWithAggregatesFilter<"CvFile"> | number
+  id?: Prisma.StringWithAggregatesFilter<"CvFile"> | string
+  candidateId?: Prisma.StringWithAggregatesFilter<"CvFile"> | string
   fileName?: Prisma.StringWithAggregatesFilter<"CvFile"> | string
   filePath?: Prisma.StringWithAggregatesFilter<"CvFile"> | string
   isDefault?: Prisma.BoolWithAggregatesFilter<"CvFile"> | boolean
@@ -284,6 +244,7 @@ export type CvFileScalarWhereWithAggregatesInput = {
 }
 
 export type CvFileCreateInput = {
+  id?: string
   fileName: string
   filePath: string
   isDefault?: boolean
@@ -293,8 +254,8 @@ export type CvFileCreateInput = {
 }
 
 export type CvFileUncheckedCreateInput = {
-  id?: number
-  candidateId: number
+  id?: string
+  candidateId: string
   fileName: string
   filePath: string
   isDefault?: boolean
@@ -303,6 +264,7 @@ export type CvFileUncheckedCreateInput = {
 }
 
 export type CvFileUpdateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -312,8 +274,8 @@ export type CvFileUpdateInput = {
 }
 
 export type CvFileUncheckedUpdateInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  candidateId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  candidateId?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -322,8 +284,8 @@ export type CvFileUncheckedUpdateInput = {
 }
 
 export type CvFileCreateManyInput = {
-  id?: number
-  candidateId: number
+  id?: string
+  candidateId: string
   fileName: string
   filePath: string
   isDefault?: boolean
@@ -331,6 +293,7 @@ export type CvFileCreateManyInput = {
 }
 
 export type CvFileUpdateManyMutationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -338,8 +301,8 @@ export type CvFileUpdateManyMutationInput = {
 }
 
 export type CvFileUncheckedUpdateManyInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  candidateId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  candidateId?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -365,11 +328,6 @@ export type CvFileCountOrderByAggregateInput = {
   uploadedAt?: Prisma.SortOrder
 }
 
-export type CvFileAvgOrderByAggregateInput = {
-  id?: Prisma.SortOrder
-  candidateId?: Prisma.SortOrder
-}
-
 export type CvFileMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   candidateId?: Prisma.SortOrder
@@ -386,11 +344,6 @@ export type CvFileMinOrderByAggregateInput = {
   filePath?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   uploadedAt?: Prisma.SortOrder
-}
-
-export type CvFileSumOrderByAggregateInput = {
-  id?: Prisma.SortOrder
-  candidateId?: Prisma.SortOrder
 }
 
 export type CvFileScalarRelationFilter = {
@@ -455,6 +408,7 @@ export type CvFileUpdateOneRequiredWithoutApplicationsNestedInput = {
 }
 
 export type CvFileCreateWithoutCandidateInput = {
+  id?: string
   fileName: string
   filePath: string
   isDefault?: boolean
@@ -463,7 +417,7 @@ export type CvFileCreateWithoutCandidateInput = {
 }
 
 export type CvFileUncheckedCreateWithoutCandidateInput = {
-  id?: number
+  id?: string
   fileName: string
   filePath: string
   isDefault?: boolean
@@ -501,8 +455,8 @@ export type CvFileScalarWhereInput = {
   AND?: Prisma.CvFileScalarWhereInput | Prisma.CvFileScalarWhereInput[]
   OR?: Prisma.CvFileScalarWhereInput[]
   NOT?: Prisma.CvFileScalarWhereInput | Prisma.CvFileScalarWhereInput[]
-  id?: Prisma.IntFilter<"CvFile"> | number
-  candidateId?: Prisma.IntFilter<"CvFile"> | number
+  id?: Prisma.StringFilter<"CvFile"> | string
+  candidateId?: Prisma.StringFilter<"CvFile"> | string
   fileName?: Prisma.StringFilter<"CvFile"> | string
   filePath?: Prisma.StringFilter<"CvFile"> | string
   isDefault?: Prisma.BoolFilter<"CvFile"> | boolean
@@ -510,6 +464,7 @@ export type CvFileScalarWhereInput = {
 }
 
 export type CvFileCreateWithoutApplicationsInput = {
+  id?: string
   fileName: string
   filePath: string
   isDefault?: boolean
@@ -518,8 +473,8 @@ export type CvFileCreateWithoutApplicationsInput = {
 }
 
 export type CvFileUncheckedCreateWithoutApplicationsInput = {
-  id?: number
-  candidateId: number
+  id?: string
+  candidateId: string
   fileName: string
   filePath: string
   isDefault?: boolean
@@ -543,6 +498,7 @@ export type CvFileUpdateToOneWithWhereWithoutApplicationsInput = {
 }
 
 export type CvFileUpdateWithoutApplicationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -551,8 +507,8 @@ export type CvFileUpdateWithoutApplicationsInput = {
 }
 
 export type CvFileUncheckedUpdateWithoutApplicationsInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  candidateId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  candidateId?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -560,7 +516,7 @@ export type CvFileUncheckedUpdateWithoutApplicationsInput = {
 }
 
 export type CvFileCreateManyCandidateInput = {
-  id?: number
+  id?: string
   fileName: string
   filePath: string
   isDefault?: boolean
@@ -568,6 +524,7 @@ export type CvFileCreateManyCandidateInput = {
 }
 
 export type CvFileUpdateWithoutCandidateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -576,7 +533,7 @@ export type CvFileUpdateWithoutCandidateInput = {
 }
 
 export type CvFileUncheckedUpdateWithoutCandidateInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -585,7 +542,7 @@ export type CvFileUncheckedUpdateWithoutCandidateInput = {
 }
 
 export type CvFileUncheckedUpdateManyWithoutCandidateInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   filePath?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -684,8 +641,8 @@ export type $CvFilePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     applications: Prisma.$ApplicationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
-    id: number
-    candidateId: number
+    id: string
+    candidateId: string
     fileName: string
     filePath: string
     isDefault: boolean
@@ -1115,8 +1072,8 @@ export interface Prisma__CvFileClient<T, Null = never, ExtArgs extends runtime.T
  * Fields of the CvFile model
  */
 export interface CvFileFieldRefs {
-  readonly id: Prisma.FieldRef<"CvFile", 'Int'>
-  readonly candidateId: Prisma.FieldRef<"CvFile", 'Int'>
+  readonly id: Prisma.FieldRef<"CvFile", 'String'>
+  readonly candidateId: Prisma.FieldRef<"CvFile", 'String'>
   readonly fileName: Prisma.FieldRef<"CvFile", 'String'>
   readonly filePath: Prisma.FieldRef<"CvFile", 'String'>
   readonly isDefault: Prisma.FieldRef<"CvFile", 'Boolean'>

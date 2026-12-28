@@ -20,33 +20,21 @@ export type CandidateCertificateModel = runtime.Types.Result.DefaultSelection<Pr
 
 export type AggregateCandidateCertificate = {
   _count: CandidateCertificateCountAggregateOutputType | null
-  _avg: CandidateCertificateAvgAggregateOutputType | null
-  _sum: CandidateCertificateSumAggregateOutputType | null
   _min: CandidateCertificateMinAggregateOutputType | null
   _max: CandidateCertificateMaxAggregateOutputType | null
 }
 
-export type CandidateCertificateAvgAggregateOutputType = {
-  id: number | null
-  candidateId: number | null
-}
-
-export type CandidateCertificateSumAggregateOutputType = {
-  id: number | null
-  candidateId: number | null
-}
-
 export type CandidateCertificateMinAggregateOutputType = {
-  id: number | null
-  candidateId: number | null
+  id: string | null
+  candidateId: string | null
   name: string | null
   issuer: string | null
   issuedAt: Date | null
 }
 
 export type CandidateCertificateMaxAggregateOutputType = {
-  id: number | null
-  candidateId: number | null
+  id: string | null
+  candidateId: string | null
   name: string | null
   issuer: string | null
   issuedAt: Date | null
@@ -61,16 +49,6 @@ export type CandidateCertificateCountAggregateOutputType = {
   _all: number
 }
 
-
-export type CandidateCertificateAvgAggregateInputType = {
-  id?: true
-  candidateId?: true
-}
-
-export type CandidateCertificateSumAggregateInputType = {
-  id?: true
-  candidateId?: true
-}
 
 export type CandidateCertificateMinAggregateInputType = {
   id?: true
@@ -135,18 +113,6 @@ export type CandidateCertificateAggregateArgs<ExtArgs extends runtime.Types.Exte
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
-   * Select which fields to average
-  **/
-  _avg?: CandidateCertificateAvgAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
-   * Select which fields to sum
-  **/
-  _sum?: CandidateCertificateSumAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
    * Select which fields to find the minimum value
   **/
   _min?: CandidateCertificateMinAggregateInputType
@@ -177,21 +143,17 @@ export type CandidateCertificateGroupByArgs<ExtArgs extends runtime.Types.Extens
   take?: number
   skip?: number
   _count?: CandidateCertificateCountAggregateInputType | true
-  _avg?: CandidateCertificateAvgAggregateInputType
-  _sum?: CandidateCertificateSumAggregateInputType
   _min?: CandidateCertificateMinAggregateInputType
   _max?: CandidateCertificateMaxAggregateInputType
 }
 
 export type CandidateCertificateGroupByOutputType = {
-  id: number
-  candidateId: number
+  id: string
+  candidateId: string
   name: string
   issuer: string | null
   issuedAt: Date | null
   _count: CandidateCertificateCountAggregateOutputType | null
-  _avg: CandidateCertificateAvgAggregateOutputType | null
-  _sum: CandidateCertificateSumAggregateOutputType | null
   _min: CandidateCertificateMinAggregateOutputType | null
   _max: CandidateCertificateMaxAggregateOutputType | null
 }
@@ -215,8 +177,8 @@ export type CandidateCertificateWhereInput = {
   AND?: Prisma.CandidateCertificateWhereInput | Prisma.CandidateCertificateWhereInput[]
   OR?: Prisma.CandidateCertificateWhereInput[]
   NOT?: Prisma.CandidateCertificateWhereInput | Prisma.CandidateCertificateWhereInput[]
-  id?: Prisma.IntFilter<"CandidateCertificate"> | number
-  candidateId?: Prisma.IntFilter<"CandidateCertificate"> | number
+  id?: Prisma.StringFilter<"CandidateCertificate"> | string
+  candidateId?: Prisma.StringFilter<"CandidateCertificate"> | string
   name?: Prisma.StringFilter<"CandidateCertificate"> | string
   issuer?: Prisma.StringNullableFilter<"CandidateCertificate"> | string | null
   issuedAt?: Prisma.DateTimeNullableFilter<"CandidateCertificate"> | Date | string | null
@@ -233,11 +195,11 @@ export type CandidateCertificateOrderByWithRelationInput = {
 }
 
 export type CandidateCertificateWhereUniqueInput = Prisma.AtLeast<{
-  id?: number
+  id?: string
   AND?: Prisma.CandidateCertificateWhereInput | Prisma.CandidateCertificateWhereInput[]
   OR?: Prisma.CandidateCertificateWhereInput[]
   NOT?: Prisma.CandidateCertificateWhereInput | Prisma.CandidateCertificateWhereInput[]
-  candidateId?: Prisma.IntFilter<"CandidateCertificate"> | number
+  candidateId?: Prisma.StringFilter<"CandidateCertificate"> | string
   name?: Prisma.StringFilter<"CandidateCertificate"> | string
   issuer?: Prisma.StringNullableFilter<"CandidateCertificate"> | string | null
   issuedAt?: Prisma.DateTimeNullableFilter<"CandidateCertificate"> | Date | string | null
@@ -251,24 +213,23 @@ export type CandidateCertificateOrderByWithAggregationInput = {
   issuer?: Prisma.SortOrderInput | Prisma.SortOrder
   issuedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.CandidateCertificateCountOrderByAggregateInput
-  _avg?: Prisma.CandidateCertificateAvgOrderByAggregateInput
   _max?: Prisma.CandidateCertificateMaxOrderByAggregateInput
   _min?: Prisma.CandidateCertificateMinOrderByAggregateInput
-  _sum?: Prisma.CandidateCertificateSumOrderByAggregateInput
 }
 
 export type CandidateCertificateScalarWhereWithAggregatesInput = {
   AND?: Prisma.CandidateCertificateScalarWhereWithAggregatesInput | Prisma.CandidateCertificateScalarWhereWithAggregatesInput[]
   OR?: Prisma.CandidateCertificateScalarWhereWithAggregatesInput[]
   NOT?: Prisma.CandidateCertificateScalarWhereWithAggregatesInput | Prisma.CandidateCertificateScalarWhereWithAggregatesInput[]
-  id?: Prisma.IntWithAggregatesFilter<"CandidateCertificate"> | number
-  candidateId?: Prisma.IntWithAggregatesFilter<"CandidateCertificate"> | number
+  id?: Prisma.StringWithAggregatesFilter<"CandidateCertificate"> | string
+  candidateId?: Prisma.StringWithAggregatesFilter<"CandidateCertificate"> | string
   name?: Prisma.StringWithAggregatesFilter<"CandidateCertificate"> | string
   issuer?: Prisma.StringNullableWithAggregatesFilter<"CandidateCertificate"> | string | null
   issuedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CandidateCertificate"> | Date | string | null
 }
 
 export type CandidateCertificateCreateInput = {
+  id?: string
   name: string
   issuer?: string | null
   issuedAt?: Date | string | null
@@ -276,14 +237,15 @@ export type CandidateCertificateCreateInput = {
 }
 
 export type CandidateCertificateUncheckedCreateInput = {
-  id?: number
-  candidateId: number
+  id?: string
+  candidateId: string
   name: string
   issuer?: string | null
   issuedAt?: Date | string | null
 }
 
 export type CandidateCertificateUpdateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -291,30 +253,31 @@ export type CandidateCertificateUpdateInput = {
 }
 
 export type CandidateCertificateUncheckedUpdateInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  candidateId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  candidateId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type CandidateCertificateCreateManyInput = {
-  id?: number
-  candidateId: number
+  id?: string
+  candidateId: string
   name: string
   issuer?: string | null
   issuedAt?: Date | string | null
 }
 
 export type CandidateCertificateUpdateManyMutationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type CandidateCertificateUncheckedUpdateManyInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  candidateId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  candidateId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -338,11 +301,6 @@ export type CandidateCertificateCountOrderByAggregateInput = {
   issuedAt?: Prisma.SortOrder
 }
 
-export type CandidateCertificateAvgOrderByAggregateInput = {
-  id?: Prisma.SortOrder
-  candidateId?: Prisma.SortOrder
-}
-
 export type CandidateCertificateMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   candidateId?: Prisma.SortOrder
@@ -357,11 +315,6 @@ export type CandidateCertificateMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   issuer?: Prisma.SortOrder
   issuedAt?: Prisma.SortOrder
-}
-
-export type CandidateCertificateSumOrderByAggregateInput = {
-  id?: Prisma.SortOrder
-  candidateId?: Prisma.SortOrder
 }
 
 export type CandidateCertificateCreateNestedManyWithoutCandidateInput = {
@@ -407,13 +360,14 @@ export type CandidateCertificateUncheckedUpdateManyWithoutCandidateNestedInput =
 }
 
 export type CandidateCertificateCreateWithoutCandidateInput = {
+  id?: string
   name: string
   issuer?: string | null
   issuedAt?: Date | string | null
 }
 
 export type CandidateCertificateUncheckedCreateWithoutCandidateInput = {
-  id?: number
+  id?: string
   name: string
   issuer?: string | null
   issuedAt?: Date | string | null
@@ -449,35 +403,36 @@ export type CandidateCertificateScalarWhereInput = {
   AND?: Prisma.CandidateCertificateScalarWhereInput | Prisma.CandidateCertificateScalarWhereInput[]
   OR?: Prisma.CandidateCertificateScalarWhereInput[]
   NOT?: Prisma.CandidateCertificateScalarWhereInput | Prisma.CandidateCertificateScalarWhereInput[]
-  id?: Prisma.IntFilter<"CandidateCertificate"> | number
-  candidateId?: Prisma.IntFilter<"CandidateCertificate"> | number
+  id?: Prisma.StringFilter<"CandidateCertificate"> | string
+  candidateId?: Prisma.StringFilter<"CandidateCertificate"> | string
   name?: Prisma.StringFilter<"CandidateCertificate"> | string
   issuer?: Prisma.StringNullableFilter<"CandidateCertificate"> | string | null
   issuedAt?: Prisma.DateTimeNullableFilter<"CandidateCertificate"> | Date | string | null
 }
 
 export type CandidateCertificateCreateManyCandidateInput = {
-  id?: number
+  id?: string
   name: string
   issuer?: string | null
   issuedAt?: Date | string | null
 }
 
 export type CandidateCertificateUpdateWithoutCandidateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type CandidateCertificateUncheckedUpdateWithoutCandidateInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type CandidateCertificateUncheckedUpdateManyWithoutCandidateInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   issuer?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   issuedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -537,8 +492,8 @@ export type $CandidateCertificatePayload<ExtArgs extends runtime.Types.Extension
     candidate: Prisma.$UserPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
-    id: number
-    candidateId: number
+    id: string
+    candidateId: string
     name: string
     issuer: string | null
     issuedAt: Date | null
@@ -966,8 +921,8 @@ export interface Prisma__CandidateCertificateClient<T, Null = never, ExtArgs ext
  * Fields of the CandidateCertificate model
  */
 export interface CandidateCertificateFieldRefs {
-  readonly id: Prisma.FieldRef<"CandidateCertificate", 'Int'>
-  readonly candidateId: Prisma.FieldRef<"CandidateCertificate", 'Int'>
+  readonly id: Prisma.FieldRef<"CandidateCertificate", 'String'>
+  readonly candidateId: Prisma.FieldRef<"CandidateCertificate", 'String'>
   readonly name: Prisma.FieldRef<"CandidateCertificate", 'String'>
   readonly issuer: Prisma.FieldRef<"CandidateCertificate", 'String'>
   readonly issuedAt: Prisma.FieldRef<"CandidateCertificate", 'DateTime'>

@@ -20,37 +20,23 @@ export type AiAnalysisHistoryModel = runtime.Types.Result.DefaultSelection<Prism
 
 export type AggregateAiAnalysisHistory = {
   _count: AiAnalysisHistoryCountAggregateOutputType | null
-  _avg: AiAnalysisHistoryAvgAggregateOutputType | null
-  _sum: AiAnalysisHistorySumAggregateOutputType | null
   _min: AiAnalysisHistoryMinAggregateOutputType | null
   _max: AiAnalysisHistoryMaxAggregateOutputType | null
 }
 
-export type AiAnalysisHistoryAvgAggregateOutputType = {
-  id: number | null
-  targetId: number | null
-  createdBy: number | null
-}
-
-export type AiAnalysisHistorySumAggregateOutputType = {
-  id: number | null
-  targetId: number | null
-  createdBy: number | null
-}
-
 export type AiAnalysisHistoryMinAggregateOutputType = {
-  id: number | null
+  id: string | null
   targetType: $Enums.AiTargetType | null
-  targetId: number | null
-  createdBy: number | null
+  targetId: string | null
+  createdBy: string | null
   createdAt: Date | null
 }
 
 export type AiAnalysisHistoryMaxAggregateOutputType = {
-  id: number | null
+  id: string | null
   targetType: $Enums.AiTargetType | null
-  targetId: number | null
-  createdBy: number | null
+  targetId: string | null
+  createdBy: string | null
   createdAt: Date | null
 }
 
@@ -64,18 +50,6 @@ export type AiAnalysisHistoryCountAggregateOutputType = {
   _all: number
 }
 
-
-export type AiAnalysisHistoryAvgAggregateInputType = {
-  id?: true
-  targetId?: true
-  createdBy?: true
-}
-
-export type AiAnalysisHistorySumAggregateInputType = {
-  id?: true
-  targetId?: true
-  createdBy?: true
-}
 
 export type AiAnalysisHistoryMinAggregateInputType = {
   id?: true
@@ -141,18 +115,6 @@ export type AiAnalysisHistoryAggregateArgs<ExtArgs extends runtime.Types.Extensi
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
-   * Select which fields to average
-  **/
-  _avg?: AiAnalysisHistoryAvgAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
-   * Select which fields to sum
-  **/
-  _sum?: AiAnalysisHistorySumAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
    * Select which fields to find the minimum value
   **/
   _min?: AiAnalysisHistoryMinAggregateInputType
@@ -183,22 +145,18 @@ export type AiAnalysisHistoryGroupByArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   _count?: AiAnalysisHistoryCountAggregateInputType | true
-  _avg?: AiAnalysisHistoryAvgAggregateInputType
-  _sum?: AiAnalysisHistorySumAggregateInputType
   _min?: AiAnalysisHistoryMinAggregateInputType
   _max?: AiAnalysisHistoryMaxAggregateInputType
 }
 
 export type AiAnalysisHistoryGroupByOutputType = {
-  id: number
+  id: string
   targetType: $Enums.AiTargetType
-  targetId: number
+  targetId: string
   resultJson: runtime.JsonValue
-  createdBy: number
+  createdBy: string
   createdAt: Date
   _count: AiAnalysisHistoryCountAggregateOutputType | null
-  _avg: AiAnalysisHistoryAvgAggregateOutputType | null
-  _sum: AiAnalysisHistorySumAggregateOutputType | null
   _min: AiAnalysisHistoryMinAggregateOutputType | null
   _max: AiAnalysisHistoryMaxAggregateOutputType | null
 }
@@ -222,11 +180,11 @@ export type AiAnalysisHistoryWhereInput = {
   AND?: Prisma.AiAnalysisHistoryWhereInput | Prisma.AiAnalysisHistoryWhereInput[]
   OR?: Prisma.AiAnalysisHistoryWhereInput[]
   NOT?: Prisma.AiAnalysisHistoryWhereInput | Prisma.AiAnalysisHistoryWhereInput[]
-  id?: Prisma.IntFilter<"AiAnalysisHistory"> | number
+  id?: Prisma.StringFilter<"AiAnalysisHistory"> | string
   targetType?: Prisma.EnumAiTargetTypeFilter<"AiAnalysisHistory"> | $Enums.AiTargetType
-  targetId?: Prisma.IntFilter<"AiAnalysisHistory"> | number
+  targetId?: Prisma.StringFilter<"AiAnalysisHistory"> | string
   resultJson?: Prisma.JsonFilter<"AiAnalysisHistory">
-  createdBy?: Prisma.IntFilter<"AiAnalysisHistory"> | number
+  createdBy?: Prisma.StringFilter<"AiAnalysisHistory"> | string
   createdAt?: Prisma.DateTimeFilter<"AiAnalysisHistory"> | Date | string
   creator?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
@@ -242,14 +200,14 @@ export type AiAnalysisHistoryOrderByWithRelationInput = {
 }
 
 export type AiAnalysisHistoryWhereUniqueInput = Prisma.AtLeast<{
-  id?: number
+  id?: string
   AND?: Prisma.AiAnalysisHistoryWhereInput | Prisma.AiAnalysisHistoryWhereInput[]
   OR?: Prisma.AiAnalysisHistoryWhereInput[]
   NOT?: Prisma.AiAnalysisHistoryWhereInput | Prisma.AiAnalysisHistoryWhereInput[]
   targetType?: Prisma.EnumAiTargetTypeFilter<"AiAnalysisHistory"> | $Enums.AiTargetType
-  targetId?: Prisma.IntFilter<"AiAnalysisHistory"> | number
+  targetId?: Prisma.StringFilter<"AiAnalysisHistory"> | string
   resultJson?: Prisma.JsonFilter<"AiAnalysisHistory">
-  createdBy?: Prisma.IntFilter<"AiAnalysisHistory"> | number
+  createdBy?: Prisma.StringFilter<"AiAnalysisHistory"> | string
   createdAt?: Prisma.DateTimeFilter<"AiAnalysisHistory"> | Date | string
   creator?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "id">
@@ -262,80 +220,81 @@ export type AiAnalysisHistoryOrderByWithAggregationInput = {
   createdBy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.AiAnalysisHistoryCountOrderByAggregateInput
-  _avg?: Prisma.AiAnalysisHistoryAvgOrderByAggregateInput
   _max?: Prisma.AiAnalysisHistoryMaxOrderByAggregateInput
   _min?: Prisma.AiAnalysisHistoryMinOrderByAggregateInput
-  _sum?: Prisma.AiAnalysisHistorySumOrderByAggregateInput
 }
 
 export type AiAnalysisHistoryScalarWhereWithAggregatesInput = {
   AND?: Prisma.AiAnalysisHistoryScalarWhereWithAggregatesInput | Prisma.AiAnalysisHistoryScalarWhereWithAggregatesInput[]
   OR?: Prisma.AiAnalysisHistoryScalarWhereWithAggregatesInput[]
   NOT?: Prisma.AiAnalysisHistoryScalarWhereWithAggregatesInput | Prisma.AiAnalysisHistoryScalarWhereWithAggregatesInput[]
-  id?: Prisma.IntWithAggregatesFilter<"AiAnalysisHistory"> | number
+  id?: Prisma.StringWithAggregatesFilter<"AiAnalysisHistory"> | string
   targetType?: Prisma.EnumAiTargetTypeWithAggregatesFilter<"AiAnalysisHistory"> | $Enums.AiTargetType
-  targetId?: Prisma.IntWithAggregatesFilter<"AiAnalysisHistory"> | number
+  targetId?: Prisma.StringWithAggregatesFilter<"AiAnalysisHistory"> | string
   resultJson?: Prisma.JsonWithAggregatesFilter<"AiAnalysisHistory">
-  createdBy?: Prisma.IntWithAggregatesFilter<"AiAnalysisHistory"> | number
+  createdBy?: Prisma.StringWithAggregatesFilter<"AiAnalysisHistory"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"AiAnalysisHistory"> | Date | string
 }
 
 export type AiAnalysisHistoryCreateInput = {
+  id?: string
   targetType: $Enums.AiTargetType
-  targetId: number
+  targetId: string
   resultJson: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   creator: Prisma.UserCreateNestedOneWithoutAiAnalysisHistoriesInput
 }
 
 export type AiAnalysisHistoryUncheckedCreateInput = {
-  id?: number
+  id?: string
   targetType: $Enums.AiTargetType
-  targetId: number
+  targetId: string
   resultJson: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdBy: number
+  createdBy: string
   createdAt?: Date | string
 }
 
 export type AiAnalysisHistoryUpdateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   targetType?: Prisma.EnumAiTargetTypeFieldUpdateOperationsInput | $Enums.AiTargetType
-  targetId?: Prisma.IntFieldUpdateOperationsInput | number
+  targetId?: Prisma.StringFieldUpdateOperationsInput | string
   resultJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   creator?: Prisma.UserUpdateOneRequiredWithoutAiAnalysisHistoriesNestedInput
 }
 
 export type AiAnalysisHistoryUncheckedUpdateInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   targetType?: Prisma.EnumAiTargetTypeFieldUpdateOperationsInput | $Enums.AiTargetType
-  targetId?: Prisma.IntFieldUpdateOperationsInput | number
+  targetId?: Prisma.StringFieldUpdateOperationsInput | string
   resultJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdBy?: Prisma.IntFieldUpdateOperationsInput | number
+  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type AiAnalysisHistoryCreateManyInput = {
-  id?: number
+  id?: string
   targetType: $Enums.AiTargetType
-  targetId: number
+  targetId: string
   resultJson: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdBy: number
+  createdBy: string
   createdAt?: Date | string
 }
 
 export type AiAnalysisHistoryUpdateManyMutationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   targetType?: Prisma.EnumAiTargetTypeFieldUpdateOperationsInput | $Enums.AiTargetType
-  targetId?: Prisma.IntFieldUpdateOperationsInput | number
+  targetId?: Prisma.StringFieldUpdateOperationsInput | string
   resultJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type AiAnalysisHistoryUncheckedUpdateManyInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   targetType?: Prisma.EnumAiTargetTypeFieldUpdateOperationsInput | $Enums.AiTargetType
-  targetId?: Prisma.IntFieldUpdateOperationsInput | number
+  targetId?: Prisma.StringFieldUpdateOperationsInput | string
   resultJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
-  createdBy?: Prisma.IntFieldUpdateOperationsInput | number
+  createdBy?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -358,12 +317,6 @@ export type AiAnalysisHistoryCountOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
 }
 
-export type AiAnalysisHistoryAvgOrderByAggregateInput = {
-  id?: Prisma.SortOrder
-  targetId?: Prisma.SortOrder
-  createdBy?: Prisma.SortOrder
-}
-
 export type AiAnalysisHistoryMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   targetType?: Prisma.SortOrder
@@ -378,12 +331,6 @@ export type AiAnalysisHistoryMinOrderByAggregateInput = {
   targetId?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-}
-
-export type AiAnalysisHistorySumOrderByAggregateInput = {
-  id?: Prisma.SortOrder
-  targetId?: Prisma.SortOrder
-  createdBy?: Prisma.SortOrder
 }
 
 export type AiAnalysisHistoryCreateNestedManyWithoutCreatorInput = {
@@ -433,16 +380,17 @@ export type EnumAiTargetTypeFieldUpdateOperationsInput = {
 }
 
 export type AiAnalysisHistoryCreateWithoutCreatorInput = {
+  id?: string
   targetType: $Enums.AiTargetType
-  targetId: number
+  targetId: string
   resultJson: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
 export type AiAnalysisHistoryUncheckedCreateWithoutCreatorInput = {
-  id?: number
+  id?: string
   targetType: $Enums.AiTargetType
-  targetId: number
+  targetId: string
   resultJson: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
@@ -477,41 +425,42 @@ export type AiAnalysisHistoryScalarWhereInput = {
   AND?: Prisma.AiAnalysisHistoryScalarWhereInput | Prisma.AiAnalysisHistoryScalarWhereInput[]
   OR?: Prisma.AiAnalysisHistoryScalarWhereInput[]
   NOT?: Prisma.AiAnalysisHistoryScalarWhereInput | Prisma.AiAnalysisHistoryScalarWhereInput[]
-  id?: Prisma.IntFilter<"AiAnalysisHistory"> | number
+  id?: Prisma.StringFilter<"AiAnalysisHistory"> | string
   targetType?: Prisma.EnumAiTargetTypeFilter<"AiAnalysisHistory"> | $Enums.AiTargetType
-  targetId?: Prisma.IntFilter<"AiAnalysisHistory"> | number
+  targetId?: Prisma.StringFilter<"AiAnalysisHistory"> | string
   resultJson?: Prisma.JsonFilter<"AiAnalysisHistory">
-  createdBy?: Prisma.IntFilter<"AiAnalysisHistory"> | number
+  createdBy?: Prisma.StringFilter<"AiAnalysisHistory"> | string
   createdAt?: Prisma.DateTimeFilter<"AiAnalysisHistory"> | Date | string
 }
 
 export type AiAnalysisHistoryCreateManyCreatorInput = {
-  id?: number
+  id?: string
   targetType: $Enums.AiTargetType
-  targetId: number
+  targetId: string
   resultJson: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
 export type AiAnalysisHistoryUpdateWithoutCreatorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   targetType?: Prisma.EnumAiTargetTypeFieldUpdateOperationsInput | $Enums.AiTargetType
-  targetId?: Prisma.IntFieldUpdateOperationsInput | number
+  targetId?: Prisma.StringFieldUpdateOperationsInput | string
   resultJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type AiAnalysisHistoryUncheckedUpdateWithoutCreatorInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   targetType?: Prisma.EnumAiTargetTypeFieldUpdateOperationsInput | $Enums.AiTargetType
-  targetId?: Prisma.IntFieldUpdateOperationsInput | number
+  targetId?: Prisma.StringFieldUpdateOperationsInput | string
   resultJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type AiAnalysisHistoryUncheckedUpdateManyWithoutCreatorInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   targetType?: Prisma.EnumAiTargetTypeFieldUpdateOperationsInput | $Enums.AiTargetType
-  targetId?: Prisma.IntFieldUpdateOperationsInput | number
+  targetId?: Prisma.StringFieldUpdateOperationsInput | string
   resultJson?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -574,11 +523,11 @@ export type $AiAnalysisHistoryPayload<ExtArgs extends runtime.Types.Extensions.I
     creator: Prisma.$UserPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
-    id: number
+    id: string
     targetType: $Enums.AiTargetType
-    targetId: number
+    targetId: string
     resultJson: runtime.JsonValue
-    createdBy: number
+    createdBy: string
     createdAt: Date
   }, ExtArgs["result"]["aiAnalysisHistory"]>
   composites: {}
@@ -1004,11 +953,11 @@ export interface Prisma__AiAnalysisHistoryClient<T, Null = never, ExtArgs extend
  * Fields of the AiAnalysisHistory model
  */
 export interface AiAnalysisHistoryFieldRefs {
-  readonly id: Prisma.FieldRef<"AiAnalysisHistory", 'Int'>
+  readonly id: Prisma.FieldRef<"AiAnalysisHistory", 'String'>
   readonly targetType: Prisma.FieldRef<"AiAnalysisHistory", 'AiTargetType'>
-  readonly targetId: Prisma.FieldRef<"AiAnalysisHistory", 'Int'>
+  readonly targetId: Prisma.FieldRef<"AiAnalysisHistory", 'String'>
   readonly resultJson: Prisma.FieldRef<"AiAnalysisHistory", 'Json'>
-  readonly createdBy: Prisma.FieldRef<"AiAnalysisHistory", 'Int'>
+  readonly createdBy: Prisma.FieldRef<"AiAnalysisHistory", 'String'>
   readonly createdAt: Prisma.FieldRef<"AiAnalysisHistory", 'DateTime'>
 }
     

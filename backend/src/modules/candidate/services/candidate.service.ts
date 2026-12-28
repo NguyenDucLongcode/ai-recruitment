@@ -55,13 +55,13 @@ export class CandidateService {
 
   // ==================== Profile ====================
 
-  async getProfile(userId: number) {
+  async getProfile(userId: string) {
     return this.prisma.candidateProfile.findUnique({
       where: { userId },
     });
   }
 
-  async updateProfile(userId: number, dto: UpdateProfileDto) {
+  async updateProfile(userId: string, dto: UpdateProfileDto) {
     return this.prisma.candidateProfile.upsert({
       where: { userId },
       create: {
@@ -76,14 +76,14 @@ export class CandidateService {
 
   // ==================== Skills ====================
 
-  async getSkills(userId: number) {
+  async getSkills(userId: string) {
     return this.prisma.candidateSkill.findMany({
       where: { candidateId: userId },
       orderBy: { id: 'desc' },
     });
   }
 
-  async createSkill(userId: number, dto: CreateSkillDto) {
+  async createSkill(userId: string, dto: CreateSkillDto) {
     return this.prisma.candidateSkill.create({
       data: {
         candidateId: userId,
@@ -93,7 +93,7 @@ export class CandidateService {
     });
   }
 
-  async updateSkill(user: CurrentUserPayload, id: number, dto: UpdateSkillDto) {
+  async updateSkill(user: CurrentUserPayload, id: string, dto: UpdateSkillDto) {
     const skill = await this.prisma.candidateSkill.findUnique({
       where: { id },
     });
@@ -112,7 +112,7 @@ export class CandidateService {
     });
   }
 
-  async deleteSkill(user: CurrentUserPayload, id: number) {
+  async deleteSkill(user: CurrentUserPayload, id: string) {
     const skill = await this.prisma.candidateSkill.findUnique({
       where: { id },
     });
@@ -128,14 +128,14 @@ export class CandidateService {
 
   // ==================== Experiences ====================
 
-  async getExperiences(userId: number) {
+  async getExperiences(userId: string) {
     return this.prisma.candidateExperience.findMany({
       where: { candidateId: userId },
       orderBy: { startDate: 'desc' },
     });
   }
 
-  async createExperience(userId: number, dto: CreateExperienceDto) {
+  async createExperience(userId: string, dto: CreateExperienceDto) {
     return this.prisma.candidateExperience.create({
       data: {
         candidateId: userId,
@@ -150,7 +150,7 @@ export class CandidateService {
 
   async updateExperience(
     user: CurrentUserPayload,
-    id: number,
+    id: string,
     dto: UpdateExperienceDto,
   ) {
     const experience = await this.prisma.candidateExperience.findUnique({
@@ -174,7 +174,7 @@ export class CandidateService {
     });
   }
 
-  async deleteExperience(user: CurrentUserPayload, id: number) {
+  async deleteExperience(user: CurrentUserPayload, id: string) {
     const experience = await this.prisma.candidateExperience.findUnique({
       where: { id },
     });
@@ -190,14 +190,14 @@ export class CandidateService {
 
   // ==================== Educations ====================
 
-  async getEducations(userId: number) {
+  async getEducations(userId: string) {
     return this.prisma.candidateEducation.findMany({
       where: { candidateId: userId },
       orderBy: { startDate: 'desc' },
     });
   }
 
-  async createEducation(userId: number, dto: CreateEducationDto) {
+  async createEducation(userId: string, dto: CreateEducationDto) {
     return this.prisma.candidateEducation.create({
       data: {
         candidateId: userId,
@@ -212,7 +212,7 @@ export class CandidateService {
 
   async updateEducation(
     user: CurrentUserPayload,
-    id: number,
+    id: string,
     dto: UpdateEducationDto,
   ) {
     const education = await this.prisma.candidateEducation.findUnique({
@@ -236,7 +236,7 @@ export class CandidateService {
     });
   }
 
-  async deleteEducation(user: CurrentUserPayload, id: number) {
+  async deleteEducation(user: CurrentUserPayload, id: string) {
     const education = await this.prisma.candidateEducation.findUnique({
       where: { id },
     });
@@ -252,14 +252,14 @@ export class CandidateService {
 
   // ==================== Certificates ====================
 
-  async getCertificates(userId: number) {
+  async getCertificates(userId: string) {
     return this.prisma.candidateCertificate.findMany({
       where: { candidateId: userId },
       orderBy: { id: 'desc' },
     });
   }
 
-  async createCertificate(userId: number, dto: CreateCertificateDto) {
+  async createCertificate(userId: string, dto: CreateCertificateDto) {
     return this.prisma.candidateCertificate.create({
       data: {
         candidateId: userId,
@@ -272,7 +272,7 @@ export class CandidateService {
 
   async updateCertificate(
     user: CurrentUserPayload,
-    id: number,
+    id: string,
     dto: UpdateCertificateDto,
   ) {
     const certificate = await this.prisma.candidateCertificate.findUnique({
@@ -299,7 +299,7 @@ export class CandidateService {
     });
   }
 
-  async deleteCertificate(user: CurrentUserPayload, id: number) {
+  async deleteCertificate(user: CurrentUserPayload, id: string) {
     const certificate = await this.prisma.candidateCertificate.findUnique({
       where: { id },
     });
@@ -320,7 +320,7 @@ export class CandidateService {
 
   // ==================== CV Files ====================
 
-  async uploadCv(userId: number, file: Express.Multer.File) {
+  async uploadCv(userId: string, file: Express.Multer.File) {
     if (!file) {
       throw new BadRequestException('CV file is required');
     }
@@ -341,14 +341,14 @@ export class CandidateService {
     });
   }
 
-  async getCvs(userId: number) {
+  async getCvs(userId: string) {
     return this.prisma.cvFile.findMany({
       where: { candidateId: userId },
       orderBy: { uploadedAt: 'desc' },
     });
   }
 
-  async setDefaultCv(user: CurrentUserPayload, id: number) {
+  async setDefaultCv(user: CurrentUserPayload, id: string) {
     const cv = await this.prisma.cvFile.findUnique({ where: { id } });
     if (!cv) {
       throw new NotFoundException('CV file not found');
@@ -369,7 +369,7 @@ export class CandidateService {
     });
   }
 
-  async deleteCv(user: CurrentUserPayload, id: number) {
+  async deleteCv(user: CurrentUserPayload, id: string) {
     const cv = await this.prisma.cvFile.findUnique({ where: { id } });
     if (!cv) {
       throw new NotFoundException('CV file not found');
@@ -403,7 +403,7 @@ export class CandidateService {
     return { message: 'CV deleted successfully' };
   }
 
-  async downloadCv(user: CurrentUserPayload, id: number) {
+  async downloadCv(user: CurrentUserPayload, id: string) {
     const cv = await this.prisma.cvFile.findUnique({ where: { id } });
     if (!cv) {
       throw new NotFoundException('CV file not found');
@@ -423,7 +423,7 @@ export class CandidateService {
 
   // ==================== AI History ====================
 
-  async getAiHistory(userId: number) {
+  async getAiHistory(userId: string) {
     return this.prisma.aiAnalysisHistory.findMany({
       where: {
         targetType: AiTargetType.CV,

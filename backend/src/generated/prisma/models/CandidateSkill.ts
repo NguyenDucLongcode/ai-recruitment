@@ -20,32 +20,20 @@ export type CandidateSkillModel = runtime.Types.Result.DefaultSelection<Prisma.$
 
 export type AggregateCandidateSkill = {
   _count: CandidateSkillCountAggregateOutputType | null
-  _avg: CandidateSkillAvgAggregateOutputType | null
-  _sum: CandidateSkillSumAggregateOutputType | null
   _min: CandidateSkillMinAggregateOutputType | null
   _max: CandidateSkillMaxAggregateOutputType | null
 }
 
-export type CandidateSkillAvgAggregateOutputType = {
-  id: number | null
-  candidateId: number | null
-}
-
-export type CandidateSkillSumAggregateOutputType = {
-  id: number | null
-  candidateId: number | null
-}
-
 export type CandidateSkillMinAggregateOutputType = {
-  id: number | null
-  candidateId: number | null
+  id: string | null
+  candidateId: string | null
   name: string | null
   level: string | null
 }
 
 export type CandidateSkillMaxAggregateOutputType = {
-  id: number | null
-  candidateId: number | null
+  id: string | null
+  candidateId: string | null
   name: string | null
   level: string | null
 }
@@ -58,16 +46,6 @@ export type CandidateSkillCountAggregateOutputType = {
   _all: number
 }
 
-
-export type CandidateSkillAvgAggregateInputType = {
-  id?: true
-  candidateId?: true
-}
-
-export type CandidateSkillSumAggregateInputType = {
-  id?: true
-  candidateId?: true
-}
 
 export type CandidateSkillMinAggregateInputType = {
   id?: true
@@ -129,18 +107,6 @@ export type CandidateSkillAggregateArgs<ExtArgs extends runtime.Types.Extensions
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
-   * Select which fields to average
-  **/
-  _avg?: CandidateSkillAvgAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
-   * Select which fields to sum
-  **/
-  _sum?: CandidateSkillSumAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
    * Select which fields to find the minimum value
   **/
   _min?: CandidateSkillMinAggregateInputType
@@ -171,20 +137,16 @@ export type CandidateSkillGroupByArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   _count?: CandidateSkillCountAggregateInputType | true
-  _avg?: CandidateSkillAvgAggregateInputType
-  _sum?: CandidateSkillSumAggregateInputType
   _min?: CandidateSkillMinAggregateInputType
   _max?: CandidateSkillMaxAggregateInputType
 }
 
 export type CandidateSkillGroupByOutputType = {
-  id: number
-  candidateId: number
+  id: string
+  candidateId: string
   name: string
   level: string | null
   _count: CandidateSkillCountAggregateOutputType | null
-  _avg: CandidateSkillAvgAggregateOutputType | null
-  _sum: CandidateSkillSumAggregateOutputType | null
   _min: CandidateSkillMinAggregateOutputType | null
   _max: CandidateSkillMaxAggregateOutputType | null
 }
@@ -208,8 +170,8 @@ export type CandidateSkillWhereInput = {
   AND?: Prisma.CandidateSkillWhereInput | Prisma.CandidateSkillWhereInput[]
   OR?: Prisma.CandidateSkillWhereInput[]
   NOT?: Prisma.CandidateSkillWhereInput | Prisma.CandidateSkillWhereInput[]
-  id?: Prisma.IntFilter<"CandidateSkill"> | number
-  candidateId?: Prisma.IntFilter<"CandidateSkill"> | number
+  id?: Prisma.StringFilter<"CandidateSkill"> | string
+  candidateId?: Prisma.StringFilter<"CandidateSkill"> | string
   name?: Prisma.StringFilter<"CandidateSkill"> | string
   level?: Prisma.StringNullableFilter<"CandidateSkill"> | string | null
   candidate?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -224,11 +186,11 @@ export type CandidateSkillOrderByWithRelationInput = {
 }
 
 export type CandidateSkillWhereUniqueInput = Prisma.AtLeast<{
-  id?: number
+  id?: string
   AND?: Prisma.CandidateSkillWhereInput | Prisma.CandidateSkillWhereInput[]
   OR?: Prisma.CandidateSkillWhereInput[]
   NOT?: Prisma.CandidateSkillWhereInput | Prisma.CandidateSkillWhereInput[]
-  candidateId?: Prisma.IntFilter<"CandidateSkill"> | number
+  candidateId?: Prisma.StringFilter<"CandidateSkill"> | string
   name?: Prisma.StringFilter<"CandidateSkill"> | string
   level?: Prisma.StringNullableFilter<"CandidateSkill"> | string | null
   candidate?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -240,63 +202,64 @@ export type CandidateSkillOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   level?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.CandidateSkillCountOrderByAggregateInput
-  _avg?: Prisma.CandidateSkillAvgOrderByAggregateInput
   _max?: Prisma.CandidateSkillMaxOrderByAggregateInput
   _min?: Prisma.CandidateSkillMinOrderByAggregateInput
-  _sum?: Prisma.CandidateSkillSumOrderByAggregateInput
 }
 
 export type CandidateSkillScalarWhereWithAggregatesInput = {
   AND?: Prisma.CandidateSkillScalarWhereWithAggregatesInput | Prisma.CandidateSkillScalarWhereWithAggregatesInput[]
   OR?: Prisma.CandidateSkillScalarWhereWithAggregatesInput[]
   NOT?: Prisma.CandidateSkillScalarWhereWithAggregatesInput | Prisma.CandidateSkillScalarWhereWithAggregatesInput[]
-  id?: Prisma.IntWithAggregatesFilter<"CandidateSkill"> | number
-  candidateId?: Prisma.IntWithAggregatesFilter<"CandidateSkill"> | number
+  id?: Prisma.StringWithAggregatesFilter<"CandidateSkill"> | string
+  candidateId?: Prisma.StringWithAggregatesFilter<"CandidateSkill"> | string
   name?: Prisma.StringWithAggregatesFilter<"CandidateSkill"> | string
   level?: Prisma.StringNullableWithAggregatesFilter<"CandidateSkill"> | string | null
 }
 
 export type CandidateSkillCreateInput = {
+  id?: string
   name: string
   level?: string | null
   candidate: Prisma.UserCreateNestedOneWithoutCandidateSkillsInput
 }
 
 export type CandidateSkillUncheckedCreateInput = {
-  id?: number
-  candidateId: number
+  id?: string
+  candidateId: string
   name: string
   level?: string | null
 }
 
 export type CandidateSkillUpdateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   candidate?: Prisma.UserUpdateOneRequiredWithoutCandidateSkillsNestedInput
 }
 
 export type CandidateSkillUncheckedUpdateInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  candidateId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  candidateId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type CandidateSkillCreateManyInput = {
-  id?: number
-  candidateId: number
+  id?: string
+  candidateId: string
   name: string
   level?: string | null
 }
 
 export type CandidateSkillUpdateManyMutationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type CandidateSkillUncheckedUpdateManyInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  candidateId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  candidateId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -318,11 +281,6 @@ export type CandidateSkillCountOrderByAggregateInput = {
   level?: Prisma.SortOrder
 }
 
-export type CandidateSkillAvgOrderByAggregateInput = {
-  id?: Prisma.SortOrder
-  candidateId?: Prisma.SortOrder
-}
-
 export type CandidateSkillMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   candidateId?: Prisma.SortOrder
@@ -335,11 +293,6 @@ export type CandidateSkillMinOrderByAggregateInput = {
   candidateId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   level?: Prisma.SortOrder
-}
-
-export type CandidateSkillSumOrderByAggregateInput = {
-  id?: Prisma.SortOrder
-  candidateId?: Prisma.SortOrder
 }
 
 export type CandidateSkillCreateNestedManyWithoutCandidateInput = {
@@ -385,12 +338,13 @@ export type CandidateSkillUncheckedUpdateManyWithoutCandidateNestedInput = {
 }
 
 export type CandidateSkillCreateWithoutCandidateInput = {
+  id?: string
   name: string
   level?: string | null
 }
 
 export type CandidateSkillUncheckedCreateWithoutCandidateInput = {
-  id?: number
+  id?: string
   name: string
   level?: string | null
 }
@@ -425,31 +379,32 @@ export type CandidateSkillScalarWhereInput = {
   AND?: Prisma.CandidateSkillScalarWhereInput | Prisma.CandidateSkillScalarWhereInput[]
   OR?: Prisma.CandidateSkillScalarWhereInput[]
   NOT?: Prisma.CandidateSkillScalarWhereInput | Prisma.CandidateSkillScalarWhereInput[]
-  id?: Prisma.IntFilter<"CandidateSkill"> | number
-  candidateId?: Prisma.IntFilter<"CandidateSkill"> | number
+  id?: Prisma.StringFilter<"CandidateSkill"> | string
+  candidateId?: Prisma.StringFilter<"CandidateSkill"> | string
   name?: Prisma.StringFilter<"CandidateSkill"> | string
   level?: Prisma.StringNullableFilter<"CandidateSkill"> | string | null
 }
 
 export type CandidateSkillCreateManyCandidateInput = {
-  id?: number
+  id?: string
   name: string
   level?: string | null
 }
 
 export type CandidateSkillUpdateWithoutCandidateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type CandidateSkillUncheckedUpdateWithoutCandidateInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type CandidateSkillUncheckedUpdateManyWithoutCandidateInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
@@ -504,8 +459,8 @@ export type $CandidateSkillPayload<ExtArgs extends runtime.Types.Extensions.Inte
     candidate: Prisma.$UserPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
-    id: number
-    candidateId: number
+    id: string
+    candidateId: string
     name: string
     level: string | null
   }, ExtArgs["result"]["candidateSkill"]>
@@ -932,8 +887,8 @@ export interface Prisma__CandidateSkillClient<T, Null = never, ExtArgs extends r
  * Fields of the CandidateSkill model
  */
 export interface CandidateSkillFieldRefs {
-  readonly id: Prisma.FieldRef<"CandidateSkill", 'Int'>
-  readonly candidateId: Prisma.FieldRef<"CandidateSkill", 'Int'>
+  readonly id: Prisma.FieldRef<"CandidateSkill", 'String'>
+  readonly candidateId: Prisma.FieldRef<"CandidateSkill", 'String'>
   readonly name: Prisma.FieldRef<"CandidateSkill", 'String'>
   readonly level: Prisma.FieldRef<"CandidateSkill", 'String'>
 }

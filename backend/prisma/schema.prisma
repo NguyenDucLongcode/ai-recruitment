@@ -52,7 +52,7 @@ enum AiTargetType {
 }
 
 model User {
-  id                   Int        @id @default(autoincrement())
+  id                   String     @id @default(uuid())
   email                String     @unique
   passwordHash         String?    @map("password_hash")
   googleId             String?    @unique @map("google_id")
@@ -84,8 +84,8 @@ model User {
 }
 
 model CandidateProfile {
-  id        Int      @id @default(autoincrement())
-  userId    Int      @unique @map("user_id")
+  id        String   @id @default(uuid())
+  userId    String   @unique @map("user_id")
   fullName  String?  @map("full_name")
   phone     String?
   title     String?
@@ -99,8 +99,8 @@ model CandidateProfile {
 }
 
 model CvFile {
-  id          Int      @id @default(autoincrement())
-  candidateId Int      @map("candidate_id")
+  id          String   @id @default(uuid())
+  candidateId String   @map("candidate_id")
   fileName    String   @map("file_name")
   filePath    String   @map("file_path")
   isDefault   Boolean  @default(false) @map("is_default")
@@ -113,8 +113,8 @@ model CvFile {
 }
 
 model CandidateSkill {
-  id          Int     @id @default(autoincrement())
-  candidateId Int     @map("candidate_id")
+  id          String  @id @default(uuid())
+  candidateId String  @map("candidate_id")
   name        String
   level       String?
 
@@ -124,8 +124,8 @@ model CandidateSkill {
 }
 
 model CandidateExperience {
-  id          Int       @id @default(autoincrement())
-  candidateId Int       @map("candidate_id")
+  id          String    @id @default(uuid())
+  candidateId String    @map("candidate_id")
   companyName String    @map("company_name")
   position    String
   startDate   DateTime  @map("start_date")
@@ -138,8 +138,8 @@ model CandidateExperience {
 }
 
 model CandidateEducation {
-  id          Int       @id @default(autoincrement())
-  candidateId Int       @map("candidate_id")
+  id          String    @id @default(uuid())
+  candidateId String    @map("candidate_id")
   school      String
   degree      String
   major       String?
@@ -152,8 +152,8 @@ model CandidateEducation {
 }
 
 model CandidateCertificate {
-  id          Int       @id @default(autoincrement())
-  candidateId Int       @map("candidate_id")
+  id          String    @id @default(uuid())
+  candidateId String    @map("candidate_id")
   name        String
   issuer      String?
   issuedAt    DateTime? @map("issued_at")
@@ -164,7 +164,7 @@ model CandidateCertificate {
 }
 
 model Company {
-  id                 Int                       @id @default(autoincrement())
+  id                 String                    @id @default(uuid())
   name               String
   description        String?                   @db.Text
   logoUrl            String?                   @map("logo_url")
@@ -172,6 +172,7 @@ model Company {
   contactEmail       String?                   @map("contact_email")
   verificationStatus CompanyVerificationStatus @default(PENDING) @map("verification_status")
   rejectedReason     String?                   @map("rejected_reason")
+  isLocked           Boolean                   @default(false) @map("is_locked")
   createdAt          DateTime                  @default(now()) @map("created_at")
   updatedAt          DateTime                  @updatedAt @map("updated_at")
 
@@ -182,9 +183,9 @@ model Company {
 }
 
 model Recruiter {
-  id        Int      @id @default(autoincrement())
-  userId    Int      @unique @map("user_id")
-  companyId Int      @map("company_id")
+  id        String   @id @default(uuid())
+  userId    String   @unique @map("user_id")
+  companyId String   @map("company_id")
   createdAt DateTime @default(now()) @map("created_at")
 
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -194,8 +195,8 @@ model Recruiter {
 }
 
 model Job {
-  id                 Int       @id @default(autoincrement())
-  companyId          Int       @map("company_id")
+  id                 String    @id @default(uuid())
+  companyId          String    @map("company_id")
   title              String
   description        String    @db.Text
   location           String
@@ -206,7 +207,7 @@ model Job {
   deadline           DateTime?
   status             JobStatus @default(DRAFT)
   rejectReason       String?   @map("reject_reason")
-  createdBy          Int       @map("created_by")
+  createdBy          String    @map("created_by")
   createdAt          DateTime  @default(now()) @map("created_at")
   updatedAt          DateTime  @updatedAt @map("updated_at")
 
@@ -222,8 +223,8 @@ model Job {
 }
 
 model JobSkill {
-  id         Int     @id @default(autoincrement())
-  jobId      Int     @map("job_id")
+  id         String  @id @default(uuid())
+  jobId      String  @map("job_id")
   name       String
   isRequired Boolean @default(true) @map("is_required")
 
@@ -233,10 +234,10 @@ model JobSkill {
 }
 
 model Application {
-  id          Int               @id @default(autoincrement())
-  jobId       Int               @map("job_id")
-  candidateId Int               @map("candidate_id")
-  cvId        Int               @map("cv_id")
+  id          String            @id @default(uuid())
+  jobId       String            @map("job_id")
+  candidateId String            @map("candidate_id")
+  cvId        String            @map("cv_id")
   coverLetter String?           @map("cover_letter") @db.Text
   status      ApplicationStatus @default(SUBMITTED)
   createdAt   DateTime          @default(now()) @map("created_at")
@@ -257,11 +258,11 @@ model Application {
 }
 
 model ApplicationStatusHistory {
-  id            Int                @id @default(autoincrement())
-  applicationId Int                @map("application_id")
+  id            String             @id @default(uuid())
+  applicationId String             @map("application_id")
   oldStatus     ApplicationStatus? @map("old_status")
   newStatus     ApplicationStatus  @map("new_status")
-  changedBy     Int                @map("changed_by")
+  changedBy     String             @map("changed_by")
   changedAt     DateTime           @default(now()) @map("changed_at")
 
   application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
@@ -272,9 +273,9 @@ model ApplicationStatusHistory {
 }
 
 model InternalNote {
-  id            Int      @id @default(autoincrement())
-  applicationId Int      @map("application_id")
-  recruiterId   Int      @map("recruiter_id")
+  id            String   @id @default(uuid())
+  applicationId String   @map("application_id")
+  recruiterId   String   @map("recruiter_id")
   content       String   @db.Text
   createdAt     DateTime @default(now()) @map("created_at")
 
@@ -285,8 +286,8 @@ model InternalNote {
 }
 
 model Interview {
-  id            Int      @id @default(autoincrement())
-  applicationId Int      @map("application_id")
+  id            String   @id @default(uuid())
+  applicationId String   @map("application_id")
   scheduledAt   DateTime @map("scheduled_at")
   location      String?
   note          String?  @db.Text
@@ -298,11 +299,11 @@ model Interview {
 }
 
 model AiAnalysisHistory {
-  id         Int          @id @default(autoincrement())
+  id         String       @id @default(uuid())
   targetType AiTargetType @map("target_type")
-  targetId   Int          @map("target_id")
+  targetId   String       @map("target_id")
   resultJson Json         @map("result_json")
-  createdBy  Int          @map("created_by")
+  createdBy  String       @map("created_by")
   createdAt  DateTime     @default(now()) @map("created_at")
 
   creator User @relation("AiAnalysisCreatedBy", fields: [createdBy], references: [id])
@@ -312,8 +313,8 @@ model AiAnalysisHistory {
 }
 
 model Notification {
-  id        Int      @id @default(autoincrement())
-  userId    Int      @map("user_id")
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
   title     String
   content   String   @db.Text
   isRead    Boolean  @default(false) @map("is_read")
@@ -326,8 +327,8 @@ model Notification {
 }
 
 model RefreshToken {
-  id        Int       @id @default(autoincrement())
-  userId    Int       @map("user_id")
+  id        String    @id @default(uuid())
+  userId    String    @map("user_id")
   token     String    @unique
   expiresAt DateTime  @map("expires_at")
   revokedAt DateTime? @map("revoked_at")

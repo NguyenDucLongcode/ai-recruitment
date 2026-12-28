@@ -20,25 +20,13 @@ export type InterviewModel = runtime.Types.Result.DefaultSelection<Prisma.$Inter
 
 export type AggregateInterview = {
   _count: InterviewCountAggregateOutputType | null
-  _avg: InterviewAvgAggregateOutputType | null
-  _sum: InterviewSumAggregateOutputType | null
   _min: InterviewMinAggregateOutputType | null
   _max: InterviewMaxAggregateOutputType | null
 }
 
-export type InterviewAvgAggregateOutputType = {
-  id: number | null
-  applicationId: number | null
-}
-
-export type InterviewSumAggregateOutputType = {
-  id: number | null
-  applicationId: number | null
-}
-
 export type InterviewMinAggregateOutputType = {
-  id: number | null
-  applicationId: number | null
+  id: string | null
+  applicationId: string | null
   scheduledAt: Date | null
   location: string | null
   note: string | null
@@ -46,8 +34,8 @@ export type InterviewMinAggregateOutputType = {
 }
 
 export type InterviewMaxAggregateOutputType = {
-  id: number | null
-  applicationId: number | null
+  id: string | null
+  applicationId: string | null
   scheduledAt: Date | null
   location: string | null
   note: string | null
@@ -64,16 +52,6 @@ export type InterviewCountAggregateOutputType = {
   _all: number
 }
 
-
-export type InterviewAvgAggregateInputType = {
-  id?: true
-  applicationId?: true
-}
-
-export type InterviewSumAggregateInputType = {
-  id?: true
-  applicationId?: true
-}
 
 export type InterviewMinAggregateInputType = {
   id?: true
@@ -141,18 +119,6 @@ export type InterviewAggregateArgs<ExtArgs extends runtime.Types.Extensions.Inte
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
-   * Select which fields to average
-  **/
-  _avg?: InterviewAvgAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
-   * Select which fields to sum
-  **/
-  _sum?: InterviewSumAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
    * Select which fields to find the minimum value
   **/
   _min?: InterviewMinAggregateInputType
@@ -183,22 +149,18 @@ export type InterviewGroupByArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   _count?: InterviewCountAggregateInputType | true
-  _avg?: InterviewAvgAggregateInputType
-  _sum?: InterviewSumAggregateInputType
   _min?: InterviewMinAggregateInputType
   _max?: InterviewMaxAggregateInputType
 }
 
 export type InterviewGroupByOutputType = {
-  id: number
-  applicationId: number
+  id: string
+  applicationId: string
   scheduledAt: Date
   location: string | null
   note: string | null
   createdAt: Date
   _count: InterviewCountAggregateOutputType | null
-  _avg: InterviewAvgAggregateOutputType | null
-  _sum: InterviewSumAggregateOutputType | null
   _min: InterviewMinAggregateOutputType | null
   _max: InterviewMaxAggregateOutputType | null
 }
@@ -222,8 +184,8 @@ export type InterviewWhereInput = {
   AND?: Prisma.InterviewWhereInput | Prisma.InterviewWhereInput[]
   OR?: Prisma.InterviewWhereInput[]
   NOT?: Prisma.InterviewWhereInput | Prisma.InterviewWhereInput[]
-  id?: Prisma.IntFilter<"Interview"> | number
-  applicationId?: Prisma.IntFilter<"Interview"> | number
+  id?: Prisma.StringFilter<"Interview"> | string
+  applicationId?: Prisma.StringFilter<"Interview"> | string
   scheduledAt?: Prisma.DateTimeFilter<"Interview"> | Date | string
   location?: Prisma.StringNullableFilter<"Interview"> | string | null
   note?: Prisma.StringNullableFilter<"Interview"> | string | null
@@ -242,11 +204,11 @@ export type InterviewOrderByWithRelationInput = {
 }
 
 export type InterviewWhereUniqueInput = Prisma.AtLeast<{
-  id?: number
+  id?: string
   AND?: Prisma.InterviewWhereInput | Prisma.InterviewWhereInput[]
   OR?: Prisma.InterviewWhereInput[]
   NOT?: Prisma.InterviewWhereInput | Prisma.InterviewWhereInput[]
-  applicationId?: Prisma.IntFilter<"Interview"> | number
+  applicationId?: Prisma.StringFilter<"Interview"> | string
   scheduledAt?: Prisma.DateTimeFilter<"Interview"> | Date | string
   location?: Prisma.StringNullableFilter<"Interview"> | string | null
   note?: Prisma.StringNullableFilter<"Interview"> | string | null
@@ -262,18 +224,16 @@ export type InterviewOrderByWithAggregationInput = {
   note?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.InterviewCountOrderByAggregateInput
-  _avg?: Prisma.InterviewAvgOrderByAggregateInput
   _max?: Prisma.InterviewMaxOrderByAggregateInput
   _min?: Prisma.InterviewMinOrderByAggregateInput
-  _sum?: Prisma.InterviewSumOrderByAggregateInput
 }
 
 export type InterviewScalarWhereWithAggregatesInput = {
   AND?: Prisma.InterviewScalarWhereWithAggregatesInput | Prisma.InterviewScalarWhereWithAggregatesInput[]
   OR?: Prisma.InterviewScalarWhereWithAggregatesInput[]
   NOT?: Prisma.InterviewScalarWhereWithAggregatesInput | Prisma.InterviewScalarWhereWithAggregatesInput[]
-  id?: Prisma.IntWithAggregatesFilter<"Interview"> | number
-  applicationId?: Prisma.IntWithAggregatesFilter<"Interview"> | number
+  id?: Prisma.StringWithAggregatesFilter<"Interview"> | string
+  applicationId?: Prisma.StringWithAggregatesFilter<"Interview"> | string
   scheduledAt?: Prisma.DateTimeWithAggregatesFilter<"Interview"> | Date | string
   location?: Prisma.StringNullableWithAggregatesFilter<"Interview"> | string | null
   note?: Prisma.StringNullableWithAggregatesFilter<"Interview"> | string | null
@@ -281,6 +241,7 @@ export type InterviewScalarWhereWithAggregatesInput = {
 }
 
 export type InterviewCreateInput = {
+  id?: string
   scheduledAt: Date | string
   location?: string | null
   note?: string | null
@@ -289,8 +250,8 @@ export type InterviewCreateInput = {
 }
 
 export type InterviewUncheckedCreateInput = {
-  id?: number
-  applicationId: number
+  id?: string
+  applicationId: string
   scheduledAt: Date | string
   location?: string | null
   note?: string | null
@@ -298,6 +259,7 @@ export type InterviewUncheckedCreateInput = {
 }
 
 export type InterviewUpdateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   scheduledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -306,8 +268,8 @@ export type InterviewUpdateInput = {
 }
 
 export type InterviewUncheckedUpdateInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  applicationId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  applicationId?: Prisma.StringFieldUpdateOperationsInput | string
   scheduledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -315,8 +277,8 @@ export type InterviewUncheckedUpdateInput = {
 }
 
 export type InterviewCreateManyInput = {
-  id?: number
-  applicationId: number
+  id?: string
+  applicationId: string
   scheduledAt: Date | string
   location?: string | null
   note?: string | null
@@ -324,6 +286,7 @@ export type InterviewCreateManyInput = {
 }
 
 export type InterviewUpdateManyMutationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   scheduledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -331,8 +294,8 @@ export type InterviewUpdateManyMutationInput = {
 }
 
 export type InterviewUncheckedUpdateManyInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  applicationId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  applicationId?: Prisma.StringFieldUpdateOperationsInput | string
   scheduledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -358,11 +321,6 @@ export type InterviewCountOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
 }
 
-export type InterviewAvgOrderByAggregateInput = {
-  id?: Prisma.SortOrder
-  applicationId?: Prisma.SortOrder
-}
-
 export type InterviewMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   applicationId?: Prisma.SortOrder
@@ -379,11 +337,6 @@ export type InterviewMinOrderByAggregateInput = {
   location?: Prisma.SortOrder
   note?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-}
-
-export type InterviewSumOrderByAggregateInput = {
-  id?: Prisma.SortOrder
-  applicationId?: Prisma.SortOrder
 }
 
 export type InterviewCreateNestedManyWithoutApplicationInput = {
@@ -429,6 +382,7 @@ export type InterviewUncheckedUpdateManyWithoutApplicationNestedInput = {
 }
 
 export type InterviewCreateWithoutApplicationInput = {
+  id?: string
   scheduledAt: Date | string
   location?: string | null
   note?: string | null
@@ -436,7 +390,7 @@ export type InterviewCreateWithoutApplicationInput = {
 }
 
 export type InterviewUncheckedCreateWithoutApplicationInput = {
-  id?: number
+  id?: string
   scheduledAt: Date | string
   location?: string | null
   note?: string | null
@@ -473,8 +427,8 @@ export type InterviewScalarWhereInput = {
   AND?: Prisma.InterviewScalarWhereInput | Prisma.InterviewScalarWhereInput[]
   OR?: Prisma.InterviewScalarWhereInput[]
   NOT?: Prisma.InterviewScalarWhereInput | Prisma.InterviewScalarWhereInput[]
-  id?: Prisma.IntFilter<"Interview"> | number
-  applicationId?: Prisma.IntFilter<"Interview"> | number
+  id?: Prisma.StringFilter<"Interview"> | string
+  applicationId?: Prisma.StringFilter<"Interview"> | string
   scheduledAt?: Prisma.DateTimeFilter<"Interview"> | Date | string
   location?: Prisma.StringNullableFilter<"Interview"> | string | null
   note?: Prisma.StringNullableFilter<"Interview"> | string | null
@@ -482,7 +436,7 @@ export type InterviewScalarWhereInput = {
 }
 
 export type InterviewCreateManyApplicationInput = {
-  id?: number
+  id?: string
   scheduledAt: Date | string
   location?: string | null
   note?: string | null
@@ -490,6 +444,7 @@ export type InterviewCreateManyApplicationInput = {
 }
 
 export type InterviewUpdateWithoutApplicationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   scheduledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -497,7 +452,7 @@ export type InterviewUpdateWithoutApplicationInput = {
 }
 
 export type InterviewUncheckedUpdateWithoutApplicationInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   scheduledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -505,7 +460,7 @@ export type InterviewUncheckedUpdateWithoutApplicationInput = {
 }
 
 export type InterviewUncheckedUpdateManyWithoutApplicationInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   scheduledAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   location?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -570,8 +525,8 @@ export type $InterviewPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     application: Prisma.$ApplicationPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
-    id: number
-    applicationId: number
+    id: string
+    applicationId: string
     scheduledAt: Date
     location: string | null
     note: string | null
@@ -1000,8 +955,8 @@ export interface Prisma__InterviewClient<T, Null = never, ExtArgs extends runtim
  * Fields of the Interview model
  */
 export interface InterviewFieldRefs {
-  readonly id: Prisma.FieldRef<"Interview", 'Int'>
-  readonly applicationId: Prisma.FieldRef<"Interview", 'Int'>
+  readonly id: Prisma.FieldRef<"Interview", 'String'>
+  readonly applicationId: Prisma.FieldRef<"Interview", 'String'>
   readonly scheduledAt: Prisma.FieldRef<"Interview", 'DateTime'>
   readonly location: Prisma.FieldRef<"Interview", 'String'>
   readonly note: Prisma.FieldRef<"Interview", 'String'>

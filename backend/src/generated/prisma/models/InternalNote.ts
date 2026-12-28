@@ -20,36 +20,22 @@ export type InternalNoteModel = runtime.Types.Result.DefaultSelection<Prisma.$In
 
 export type AggregateInternalNote = {
   _count: InternalNoteCountAggregateOutputType | null
-  _avg: InternalNoteAvgAggregateOutputType | null
-  _sum: InternalNoteSumAggregateOutputType | null
   _min: InternalNoteMinAggregateOutputType | null
   _max: InternalNoteMaxAggregateOutputType | null
 }
 
-export type InternalNoteAvgAggregateOutputType = {
-  id: number | null
-  applicationId: number | null
-  recruiterId: number | null
-}
-
-export type InternalNoteSumAggregateOutputType = {
-  id: number | null
-  applicationId: number | null
-  recruiterId: number | null
-}
-
 export type InternalNoteMinAggregateOutputType = {
-  id: number | null
-  applicationId: number | null
-  recruiterId: number | null
+  id: string | null
+  applicationId: string | null
+  recruiterId: string | null
   content: string | null
   createdAt: Date | null
 }
 
 export type InternalNoteMaxAggregateOutputType = {
-  id: number | null
-  applicationId: number | null
-  recruiterId: number | null
+  id: string | null
+  applicationId: string | null
+  recruiterId: string | null
   content: string | null
   createdAt: Date | null
 }
@@ -63,18 +49,6 @@ export type InternalNoteCountAggregateOutputType = {
   _all: number
 }
 
-
-export type InternalNoteAvgAggregateInputType = {
-  id?: true
-  applicationId?: true
-  recruiterId?: true
-}
-
-export type InternalNoteSumAggregateInputType = {
-  id?: true
-  applicationId?: true
-  recruiterId?: true
-}
 
 export type InternalNoteMinAggregateInputType = {
   id?: true
@@ -139,18 +113,6 @@ export type InternalNoteAggregateArgs<ExtArgs extends runtime.Types.Extensions.I
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
-   * Select which fields to average
-  **/
-  _avg?: InternalNoteAvgAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
-   * Select which fields to sum
-  **/
-  _sum?: InternalNoteSumAggregateInputType
-  /**
-   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-   * 
    * Select which fields to find the minimum value
   **/
   _min?: InternalNoteMinAggregateInputType
@@ -181,21 +143,17 @@ export type InternalNoteGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   _count?: InternalNoteCountAggregateInputType | true
-  _avg?: InternalNoteAvgAggregateInputType
-  _sum?: InternalNoteSumAggregateInputType
   _min?: InternalNoteMinAggregateInputType
   _max?: InternalNoteMaxAggregateInputType
 }
 
 export type InternalNoteGroupByOutputType = {
-  id: number
-  applicationId: number
-  recruiterId: number
+  id: string
+  applicationId: string
+  recruiterId: string
   content: string
   createdAt: Date
   _count: InternalNoteCountAggregateOutputType | null
-  _avg: InternalNoteAvgAggregateOutputType | null
-  _sum: InternalNoteSumAggregateOutputType | null
   _min: InternalNoteMinAggregateOutputType | null
   _max: InternalNoteMaxAggregateOutputType | null
 }
@@ -219,9 +177,9 @@ export type InternalNoteWhereInput = {
   AND?: Prisma.InternalNoteWhereInput | Prisma.InternalNoteWhereInput[]
   OR?: Prisma.InternalNoteWhereInput[]
   NOT?: Prisma.InternalNoteWhereInput | Prisma.InternalNoteWhereInput[]
-  id?: Prisma.IntFilter<"InternalNote"> | number
-  applicationId?: Prisma.IntFilter<"InternalNote"> | number
-  recruiterId?: Prisma.IntFilter<"InternalNote"> | number
+  id?: Prisma.StringFilter<"InternalNote"> | string
+  applicationId?: Prisma.StringFilter<"InternalNote"> | string
+  recruiterId?: Prisma.StringFilter<"InternalNote"> | string
   content?: Prisma.StringFilter<"InternalNote"> | string
   createdAt?: Prisma.DateTimeFilter<"InternalNote"> | Date | string
   application?: Prisma.XOR<Prisma.ApplicationScalarRelationFilter, Prisma.ApplicationWhereInput>
@@ -239,12 +197,12 @@ export type InternalNoteOrderByWithRelationInput = {
 }
 
 export type InternalNoteWhereUniqueInput = Prisma.AtLeast<{
-  id?: number
+  id?: string
   AND?: Prisma.InternalNoteWhereInput | Prisma.InternalNoteWhereInput[]
   OR?: Prisma.InternalNoteWhereInput[]
   NOT?: Prisma.InternalNoteWhereInput | Prisma.InternalNoteWhereInput[]
-  applicationId?: Prisma.IntFilter<"InternalNote"> | number
-  recruiterId?: Prisma.IntFilter<"InternalNote"> | number
+  applicationId?: Prisma.StringFilter<"InternalNote"> | string
+  recruiterId?: Prisma.StringFilter<"InternalNote"> | string
   content?: Prisma.StringFilter<"InternalNote"> | string
   createdAt?: Prisma.DateTimeFilter<"InternalNote"> | Date | string
   application?: Prisma.XOR<Prisma.ApplicationScalarRelationFilter, Prisma.ApplicationWhereInput>
@@ -258,24 +216,23 @@ export type InternalNoteOrderByWithAggregationInput = {
   content?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.InternalNoteCountOrderByAggregateInput
-  _avg?: Prisma.InternalNoteAvgOrderByAggregateInput
   _max?: Prisma.InternalNoteMaxOrderByAggregateInput
   _min?: Prisma.InternalNoteMinOrderByAggregateInput
-  _sum?: Prisma.InternalNoteSumOrderByAggregateInput
 }
 
 export type InternalNoteScalarWhereWithAggregatesInput = {
   AND?: Prisma.InternalNoteScalarWhereWithAggregatesInput | Prisma.InternalNoteScalarWhereWithAggregatesInput[]
   OR?: Prisma.InternalNoteScalarWhereWithAggregatesInput[]
   NOT?: Prisma.InternalNoteScalarWhereWithAggregatesInput | Prisma.InternalNoteScalarWhereWithAggregatesInput[]
-  id?: Prisma.IntWithAggregatesFilter<"InternalNote"> | number
-  applicationId?: Prisma.IntWithAggregatesFilter<"InternalNote"> | number
-  recruiterId?: Prisma.IntWithAggregatesFilter<"InternalNote"> | number
+  id?: Prisma.StringWithAggregatesFilter<"InternalNote"> | string
+  applicationId?: Prisma.StringWithAggregatesFilter<"InternalNote"> | string
+  recruiterId?: Prisma.StringWithAggregatesFilter<"InternalNote"> | string
   content?: Prisma.StringWithAggregatesFilter<"InternalNote"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"InternalNote"> | Date | string
 }
 
 export type InternalNoteCreateInput = {
+  id?: string
   content: string
   createdAt?: Date | string
   application: Prisma.ApplicationCreateNestedOneWithoutInternalNotesInput
@@ -283,14 +240,15 @@ export type InternalNoteCreateInput = {
 }
 
 export type InternalNoteUncheckedCreateInput = {
-  id?: number
-  applicationId: number
-  recruiterId: number
+  id?: string
+  applicationId: string
+  recruiterId: string
   content: string
   createdAt?: Date | string
 }
 
 export type InternalNoteUpdateInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   application?: Prisma.ApplicationUpdateOneRequiredWithoutInternalNotesNestedInput
@@ -298,30 +256,31 @@ export type InternalNoteUpdateInput = {
 }
 
 export type InternalNoteUncheckedUpdateInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  applicationId?: Prisma.IntFieldUpdateOperationsInput | number
-  recruiterId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  applicationId?: Prisma.StringFieldUpdateOperationsInput | string
+  recruiterId?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type InternalNoteCreateManyInput = {
-  id?: number
-  applicationId: number
-  recruiterId: number
+  id?: string
+  applicationId: string
+  recruiterId: string
   content: string
   createdAt?: Date | string
 }
 
 export type InternalNoteUpdateManyMutationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type InternalNoteUncheckedUpdateManyInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  applicationId?: Prisma.IntFieldUpdateOperationsInput | number
-  recruiterId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  applicationId?: Prisma.StringFieldUpdateOperationsInput | string
+  recruiterId?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -344,12 +303,6 @@ export type InternalNoteCountOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
 }
 
-export type InternalNoteAvgOrderByAggregateInput = {
-  id?: Prisma.SortOrder
-  applicationId?: Prisma.SortOrder
-  recruiterId?: Prisma.SortOrder
-}
-
 export type InternalNoteMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   applicationId?: Prisma.SortOrder
@@ -364,12 +317,6 @@ export type InternalNoteMinOrderByAggregateInput = {
   recruiterId?: Prisma.SortOrder
   content?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-}
-
-export type InternalNoteSumOrderByAggregateInput = {
-  id?: Prisma.SortOrder
-  applicationId?: Prisma.SortOrder
-  recruiterId?: Prisma.SortOrder
 }
 
 export type InternalNoteCreateNestedManyWithoutRecruiterInput = {
@@ -457,14 +404,15 @@ export type InternalNoteUncheckedUpdateManyWithoutApplicationNestedInput = {
 }
 
 export type InternalNoteCreateWithoutRecruiterInput = {
+  id?: string
   content: string
   createdAt?: Date | string
   application: Prisma.ApplicationCreateNestedOneWithoutInternalNotesInput
 }
 
 export type InternalNoteUncheckedCreateWithoutRecruiterInput = {
-  id?: number
-  applicationId: number
+  id?: string
+  applicationId: string
   content: string
   createdAt?: Date | string
 }
@@ -499,22 +447,23 @@ export type InternalNoteScalarWhereInput = {
   AND?: Prisma.InternalNoteScalarWhereInput | Prisma.InternalNoteScalarWhereInput[]
   OR?: Prisma.InternalNoteScalarWhereInput[]
   NOT?: Prisma.InternalNoteScalarWhereInput | Prisma.InternalNoteScalarWhereInput[]
-  id?: Prisma.IntFilter<"InternalNote"> | number
-  applicationId?: Prisma.IntFilter<"InternalNote"> | number
-  recruiterId?: Prisma.IntFilter<"InternalNote"> | number
+  id?: Prisma.StringFilter<"InternalNote"> | string
+  applicationId?: Prisma.StringFilter<"InternalNote"> | string
+  recruiterId?: Prisma.StringFilter<"InternalNote"> | string
   content?: Prisma.StringFilter<"InternalNote"> | string
   createdAt?: Prisma.DateTimeFilter<"InternalNote"> | Date | string
 }
 
 export type InternalNoteCreateWithoutApplicationInput = {
+  id?: string
   content: string
   createdAt?: Date | string
   recruiter: Prisma.UserCreateNestedOneWithoutInternalNotesInput
 }
 
 export type InternalNoteUncheckedCreateWithoutApplicationInput = {
-  id?: number
-  recruiterId: number
+  id?: string
+  recruiterId: string
   content: string
   createdAt?: Date | string
 }
@@ -546,55 +495,57 @@ export type InternalNoteUpdateManyWithWhereWithoutApplicationInput = {
 }
 
 export type InternalNoteCreateManyRecruiterInput = {
-  id?: number
-  applicationId: number
+  id?: string
+  applicationId: string
   content: string
   createdAt?: Date | string
 }
 
 export type InternalNoteUpdateWithoutRecruiterInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   application?: Prisma.ApplicationUpdateOneRequiredWithoutInternalNotesNestedInput
 }
 
 export type InternalNoteUncheckedUpdateWithoutRecruiterInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  applicationId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  applicationId?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type InternalNoteUncheckedUpdateManyWithoutRecruiterInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  applicationId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  applicationId?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type InternalNoteCreateManyApplicationInput = {
-  id?: number
-  recruiterId: number
+  id?: string
+  recruiterId: string
   content: string
   createdAt?: Date | string
 }
 
 export type InternalNoteUpdateWithoutApplicationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recruiter?: Prisma.UserUpdateOneRequiredWithoutInternalNotesNestedInput
 }
 
 export type InternalNoteUncheckedUpdateWithoutApplicationInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  recruiterId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  recruiterId?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type InternalNoteUncheckedUpdateManyWithoutApplicationInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  recruiterId?: Prisma.IntFieldUpdateOperationsInput | number
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  recruiterId?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -660,9 +611,9 @@ export type $InternalNotePayload<ExtArgs extends runtime.Types.Extensions.Intern
     recruiter: Prisma.$UserPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
-    id: number
-    applicationId: number
-    recruiterId: number
+    id: string
+    applicationId: string
+    recruiterId: string
     content: string
     createdAt: Date
   }, ExtArgs["result"]["internalNote"]>
@@ -1090,9 +1041,9 @@ export interface Prisma__InternalNoteClient<T, Null = never, ExtArgs extends run
  * Fields of the InternalNote model
  */
 export interface InternalNoteFieldRefs {
-  readonly id: Prisma.FieldRef<"InternalNote", 'Int'>
-  readonly applicationId: Prisma.FieldRef<"InternalNote", 'Int'>
-  readonly recruiterId: Prisma.FieldRef<"InternalNote", 'Int'>
+  readonly id: Prisma.FieldRef<"InternalNote", 'String'>
+  readonly applicationId: Prisma.FieldRef<"InternalNote", 'String'>
+  readonly recruiterId: Prisma.FieldRef<"InternalNote", 'String'>
   readonly content: Prisma.FieldRef<"InternalNote", 'String'>
   readonly createdAt: Prisma.FieldRef<"InternalNote", 'DateTime'>
 }

@@ -29,7 +29,7 @@ export class JobService {
 
   private async assertJobAccess(
     user: CurrentUserPayload,
-    jobId: number,
+    jobId: string,
     action: Action,
   ) {
     const job = await this.prisma.job.findUnique({
@@ -64,7 +64,7 @@ export class JobService {
     return job;
   }
 
-  private async getRecruiterCompanyId(userId: number): Promise<number> {
+  private async getRecruiterCompanyId(userId: string): Promise<string> {
     const recruiter = await this.prisma.recruiter.findUnique({
       where: { userId },
     });
@@ -140,6 +140,7 @@ export class JobService {
 
     const where: Prisma.JobWhereInput = {
       status: JobStatus.APPROVED,
+      company: { isLocked: false },
       AND: andConditions,
     };
 
@@ -174,12 +175,13 @@ export class JobService {
     };
   }
 
-  async findPublicJobById(id: number) {
+  async findPublicJobById(id: string) {
     const now = new Date();
     const job = await this.prisma.job.findFirst({
       where: {
         id,
         status: JobStatus.APPROVED,
+        company: { isLocked: false },
         OR: [{ deadline: null }, { deadline: { gt: now } }],
       },
       include: {
@@ -205,7 +207,7 @@ export class JobService {
 
   // ==================== Recruiter ====================
 
-  async createJob(userId: number, dto: CreateJobDto) {
+  async createJob(userId: string, dto: CreateJobDto) {
     const companyId = await this.getRecruiterCompanyId(userId);
 
     return this.prisma.job.create({
@@ -238,7 +240,7 @@ export class JobService {
     });
   }
 
-  async findMyJobs(userId: number, filter: JobFilterDto) {
+  async findMyJobs(userId: string, filter: JobFilterDto) {
     const companyId = await this.getRecruiterCompanyId(userId);
     const page = filter.page ?? 1;
     const limit = filter.limit ?? 10;
@@ -281,11 +283,11 @@ export class JobService {
     };
   }
 
-  async findMyJobById(user: CurrentUserPayload, id: number) {
+  async findMyJobById(user: CurrentUserPayload, id: string) {
     return this.assertJobAccess(user, id, Action.Read);
   }
 
-  async updateJob(user: CurrentUserPayload, id: number, dto: UpdateJobDto) {
+  async updateJob(user: CurrentUserPayload, id: string, dto: UpdateJobDto) {
     const job = await this.assertJobAccess(user, id, Action.Update);
 
     const editableStatuses: JobStatus[] = [
@@ -340,7 +342,7 @@ export class JobService {
     });
   }
 
-  async submitJob(user: CurrentUserPayload, id: number) {
+  async submitJob(user: CurrentUserPayload, id: string) {
     const job = await this.assertJobAccess(user, id, Action.Update);
 
     if (job.status !== JobStatus.DRAFT) {
@@ -357,7 +359,7 @@ export class JobService {
     });
   }
 
-  async archiveJob(user: CurrentUserPayload, id: number) {
+  async archiveJob(user: CurrentUserPayload, id: string) {
     await this.assertJobAccess(user, id, Action.Update);
 
     return this.prisma.job.update({
@@ -367,7 +369,7 @@ export class JobService {
     });
   }
 
-  async deleteJob(user: CurrentUserPayload, id: number) {
+  async deleteJob(user: CurrentUserPayload, id: string) {
     await this.assertJobAccess(user, id, Action.Delete);
 
     await this.prisma.job.update({
@@ -431,7 +433,7 @@ export class JobService {
     };
   }
 
-  async approveJob(id: number) {
+  async approveJob(id: string) {
     const job = await this.prisma.job.findUnique({ where: { id } });
     if (!job) {
       throw new NotFoundException('Job not found');
@@ -451,7 +453,7 @@ export class JobService {
     });
   }
 
-  async rejectJob(id: number, dto: RejectJobDto) {
+  async rejectJob(id: string, dto: RejectJobDto) {
     const job = await this.prisma.job.findUnique({ where: { id } });
     if (!job) {
       throw new NotFoundException('Job not found');

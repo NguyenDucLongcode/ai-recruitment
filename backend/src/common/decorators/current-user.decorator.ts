@@ -2,7 +2,7 @@ import { createParamDecorator, ExecutionContext } from '@nestjs/common';
 import { Role } from '../../generated/prisma/enums';
 
 export interface CurrentUserPayload {
-  userId: number;
+  userId: string;
   email: string;
   role: Role;
   jti?: string;
