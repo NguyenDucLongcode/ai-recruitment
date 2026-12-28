@@ -1,0 +1,49 @@
+name: ai_recruitment_docker_compose
+
+services:
+  # ================= Database =================
+  postgres:
+    image: postgres:15-alpine
+    container_name: ai_recruitment_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456
+      POSTGRES_DB: ai_recruitment
+    ports:
+      - "5433:5432"
+    volumes:
+      - ai_recruitment_postgres_data:/var/lib/postgresql/data
+    networks:
+      - ai_recruitment_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ================= Cache =================
+  redis:
+    image: redis:7-alpine
+    container_name: ai_recruitment_redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - ai_recruitment_redis_data:/data
+    networks:
+      - ai_recruitment_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  ai_recruitment_postgres_data:
+  ai_recruitment_redis_data:
+
+networks:
+  ai_recruitment_net:
+    driver: bridge
