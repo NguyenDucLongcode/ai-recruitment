@@ -40,6 +40,51 @@ services:
       timeout: 5s
       retries: 5
 
+  # ================= Backend =================
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: ai_recruitment_backend
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:123456@postgres:5432/ai_recruitment?schema=public
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      PORT: 8080
+      NODE_ENV: production
+      JWT_ACCESS_SECRET: your-access-secret
+      JWT_REFRESH_SECRET: your-refresh-secret
+      JWT_ACCESS_EXPIRES: 15m
+      JWT_REFRESH_EXPIRES: 7d
+      AI_PROVIDER: ollama
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      OLLAMA_MODEL: qwen3:4b-instruct
+      CORS_ORIGIN: http://localhost:3000
+      FRONTEND_URL: http://localhost:3000
+      GOOGLE_CLIENT_ID: your-google-client-id
+      GOOGLE_CLIENT_SECRET: your-google-client-secret
+      GOOGLE_CALLBACK_URL: http://localhost:8080/api/auth/google/callback
+      SMTP_HOST: smtp.gmail.com
+      SMTP_PORT: 587
+      SMTP_USER: your-smtp-user@gmail.com
+      SMTP_PASS: your-smtp-app-password
+      SMTP_FROM_EMAIL: your-smtp-user@gmail.com
+      SMTP_FROM_NAME: AI Recruitment Platform
+    ports:
+      - "8080:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ../backend/uploads:/app/uploads
+    networks:
+      - ai_recruitment_net
+
 volumes:
   ai_recruitment_postgres_data:
   ai_recruitment_redis_data:
