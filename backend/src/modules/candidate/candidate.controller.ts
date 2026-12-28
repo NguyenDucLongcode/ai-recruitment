@@ -53,6 +53,9 @@ const CV_UPLOAD_DIR = 'uploads/cv';
 const ALLOWED_CV_EXTENSIONS = ['.pdf', '.docx'];
 const MAX_CV_SIZE_BYTES = 10 * 1024 * 1024;
 
+/**
+ * Controller quản lý hồ sơ, kỹ năng, kinh nghiệm, học vấn, chứng chỉ và CV của ứng viên (/api/candidate).
+ */
 @ApiTags('Candidate')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -259,6 +262,7 @@ export class CandidateController {
     },
   })
   @ApiOperation({ summary: 'Upload CV file (.pdf or .docx, max 10MB)' })
+  // Cấu hình Multer lưu đĩa vào uploads/cv/, đặt tên randomUUID + extension gốc và giới hạn 10MB
   @UseInterceptors(
     FileInterceptor('file', {
       storage: diskStorage({

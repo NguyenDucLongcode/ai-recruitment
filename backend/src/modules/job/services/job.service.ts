@@ -18,6 +18,9 @@ import { JobFilterDto } from '../dto/job-filter.dto';
 import { RejectJobDto } from '../dto/reject-job.dto';
 import { UpdateJobDto } from '../dto/update-job.dto';
 
+/**
+ * Service quản lý tin tuyển dụng (Job), bộ lọc public, luồng duyệt và cron tự động hết hạn.
+ */
 @Injectable()
 export class JobService {
   private readonly logger = new Logger(JobService.name);
@@ -27,6 +30,7 @@ export class JobService {
     private readonly caslAbilityFactory: CaslAbilityFactory,
   ) {}
 
+  /** Kiểm tra quyền thao tác trên Job qua CASL; chặn recruiter ngoài công ty truy cập hoặc sửa job. */
   private async assertJobAccess(
     user: CurrentUserPayload,
     jobId: string,
@@ -80,6 +84,7 @@ export class JobService {
 
   // ==================== Public ====================
 
+  /** Tìm kiếm và lọc tin tuyển dụng công khai: chỉ trả job APPROVED, chưa hết hạn và công ty không bị khóa. */
   async findPublicJobs(filter: JobFilterDto) {
     const page = filter.page ?? 1;
     const limit = filter.limit ?? 10;
@@ -175,6 +180,7 @@ export class JobService {
     };
   }
 
+  /** Xem chi tiết job công khai; trả 404 nếu chưa APPROVED, quá hạn hoặc công ty bị khóa để không lộ tin nội bộ. */
   async findPublicJobById(id: string) {
     const now = new Date();
     const job = await this.prisma.job.findFirst({
@@ -207,6 +213,7 @@ export class JobService {
 
   // ==================== Recruiter ====================
 
+  /** Tạo tin tuyển dụng mới với trạng thái DRAFT và danh sách kỹ năng (JobSkill) đi kèm. */
   async createJob(userId: string, dto: CreateJobDto) {
     const companyId = await this.getRecruiterCompanyId(userId);
 
@@ -287,6 +294,10 @@ export class JobService {
     return this.assertJobAccess(user, id, Action.Read);
   }
 
+  /**
+   * Cập nhật tin tuyển dụng và đồng bộ lại JobSkill trong transaction.
+   * Nếu job đang APPROVED, tự động đưa về DRAFT để bắt buộc Admin duyệt lại sau khi sửa nội dung.
+   */
   async updateJob(user: CurrentUserPayload, id: string, dto: UpdateJobDto) {
     const job = await this.assertJobAccess(user, id, Action.Update);
 
@@ -342,6 +353,7 @@ export class JobService {
     });
   }
 
+  /** Gửi duyệt tin tuyển dụng (DRAFT -> PENDING); ném 400 nếu không ở trạng thái DRAFT. */
   async submitJob(user: CurrentUserPayload, id: string) {
     const job = await this.assertJobAccess(user, id, Action.Update);
 
@@ -433,6 +445,7 @@ export class JobService {
     };
   }
 
+  /** Admin duyệt tin PENDING -> APPROVED. */
   async approveJob(id: string) {
     const job = await this.prisma.job.findUnique({ where: { id } });
     if (!job) {
@@ -453,6 +466,7 @@ export class JobService {
     });
   }
 
+  /** Admin từ chối tin PENDING -> REJECTED kèm rejectReason. */
   async rejectJob(id: string, dto: RejectJobDto) {
     const job = await this.prisma.job.findUnique({ where: { id } });
     if (!job) {
@@ -475,6 +489,7 @@ export class JobService {
 
   // ==================== Cron ====================
 
+  /** Cron job chạy mỗi giờ để chuyển các tin APPROVED đã quá deadline sang trạng thái EXPIRED. */
   @Cron(CronExpression.EVERY_HOUR)
   async expireJobs(): Promise<void> {
     const result = await this.prisma.job.updateMany({

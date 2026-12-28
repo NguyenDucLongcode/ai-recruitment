@@ -23,6 +23,9 @@ import { VerifyEmailDto } from '../dto/verify-email.dto';
 import { JwtPayload } from '../strategies/jwt.strategy';
 import { MailService } from './mail.service';
 
+/**
+ * Service xử lý nghiệp vụ xác thực: đăng ký, đăng nhập, refresh token rotation, blacklist và mật khẩu.
+ */
 @Injectable()
 export class AuthService {
   private readonly saltRounds = 10;
@@ -37,6 +40,7 @@ export class AuthService {
     private readonly redisService: RedisService,
   ) {}
 
+  /** Ký Access Token JWT ngắn hạn (mặc định 15m) kèm jti duy nhất để hỗ trợ blacklist khi logout. */
   async signAccessToken(user: Pick<User, 'id' | 'email' | 'role'>): Promise<string> {
     const accessSecret =
       this.configService.getOrThrow<string>('JWT_ACCESS_SECRET');
@@ -57,6 +61,7 @@ export class AuthService {
     });
   }
 
+  /** Ký Refresh Token JWT dài hạn (7d) và lưu bản ghi vào bảng refresh_tokens để quản lý thu hồi. */
   async signRefreshToken(user: Pick<User, 'id'>): Promise<string> {
     const refreshSecret =
       this.configService.getOrThrow<string>('JWT_REFRESH_SECRET');
@@ -84,6 +89,7 @@ export class AuthService {
     return refreshToken;
   }
 
+  /** Đưa jti của Access Token vào Redis blacklist với TTL bằng thời gian sống còn lại. */
   async blacklistAccessToken(jti: string, ttlSeconds: number): Promise<void> {
     if (ttlSeconds > 0) {
       await this.redisService.setValue(
@@ -94,7 +100,12 @@ export class AuthService {
     }
   }
 
+  /**
+   * Đăng ký tài khoản mới (chỉ CANDIDATE hoặc RECRUITER), băm mật khẩu bcrypt và gửi token xác thực email.
+   * Ném 400 nếu role không hợp lệ, 409 nếu email đã tồn tại.
+   */
   async register(dto: RegisterDto) {
+    // Chặn tự đăng ký vai trò ADMIN qua API công khai
     if (dto.role !== Role.CANDIDATE && dto.role !== Role.RECRUITER) {
       throw new BadRequestException('Role must be CANDIDATE or RECRUITER');
     }
@@ -102,6 +113,7 @@ export class AuthService {
     const existingUser = await this.prisma.user.findUnique({
       where: { email: dto.email },
     });
+    // Chặn đăng ký trùng email
     if (existingUser) {
       throw new ConflictException('Email already registered');
     }
@@ -130,6 +142,7 @@ export class AuthService {
     return user;
   }
 
+  /** Xác thực email bằng emailVerifyToken; ném 400 nếu token không tồn tại. */
   async verifyEmail(dto: VerifyEmailDto) {
     const user = await this.prisma.user.findFirst({
       where: { emailVerifyToken: dto.token },
@@ -149,6 +162,10 @@ export class AuthService {
     return { message: 'Email verified successfully' };
   }
 
+  /**
+   * Đăng nhập bằng email/mật khẩu: trả về accessToken, refreshToken và thông tin user.
+   * Ném 401 nếu sai thông tin đăng nhập, 403 nếu tài khoản đang bị khóa (LOCKED).
+   */
   async login(dto: LoginDto) {
     const user = await this.prisma.user.findUnique({
       where: { email: dto.email },
@@ -165,6 +182,7 @@ export class AuthService {
       throw new UnauthorizedException('Invalid email or password');
     }
 
+    // Chặn tài khoản đã bị Admin khóa đăng nhập
     if (user.status === UserStatus.LOCKED) {
       throw new ForbiddenException('Account is locked');
     }
@@ -185,6 +203,7 @@ export class AuthService {
     };
   }
 
+  /** Cấp cặp token cho người dùng đăng nhập thành công qua Google OAuth2; ném 403 nếu bị khóa. */
   async loginWithOAuthUser(user: User) {
     if (user.status === UserStatus.LOCKED) {
       throw new ForbiddenException('Account is locked');
@@ -198,6 +217,10 @@ export class AuthService {
     return { accessToken, refreshToken };
   }
 
+  /**
+   * Làm mới Access Token bằng refresh_token từ cookie theo cơ chế rotation (thu hồi token cũ, cấp token mới).
+   * Ném 401 nếu token thiếu, hết hạn hoặc đã bị thu hồi; 403 nếu user bị khóa.
+   */
   async refresh(refreshToken?: string) {
     if (!refreshToken) {
       throw new UnauthorizedException('Missing refresh token');
@@ -269,6 +292,7 @@ export class AuthService {
     };
   }
 
+  /** Sinh token đặt lại mật khẩu (hiệu lực 15 phút) và gửi email nếu tài khoản tồn tại. */
   async forgotPassword(dto: ForgotPasswordDto) {
     const user = await this.prisma.user.findUnique({
       where: { email: dto.email },
@@ -299,6 +323,7 @@ export class AuthService {
     };
   }
 
+  /** Đặt lại mật khẩu mới bằng reset token và thu hồi toàn bộ refresh token cũ để buộc đăng nhập lại. */
   async resetPassword(dto: ResetPasswordDto) {
     const user = await this.prisma.user.findFirst({
       where: {
@@ -330,6 +355,7 @@ export class AuthService {
     return { message: 'Password reset successfully' };
   }
 
+  /** Đổi mật khẩu cho người dùng đang đăng nhập và thu hồi toàn bộ refresh token hiện có. */
   async changePassword(userId: string, dto: ChangePasswordDto) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
@@ -364,6 +390,7 @@ export class AuthService {
     return { message: 'Password changed successfully' };
   }
 
+  /** Trả về thông tin cơ bản của người dùng hiện tại (không bao gồm mật khẩu). */
   async me(userId: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
@@ -384,6 +411,7 @@ export class AuthService {
     return user;
   }
 
+  /** Đăng xuất: thu hồi refresh_token trong DB và đưa jti của access token vào Redis blacklist. */
   async logout(
     userId: string,
     jti?: string,

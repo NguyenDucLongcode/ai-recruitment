@@ -30,6 +30,9 @@ import { RejectJobDto } from './dto/reject-job.dto';
 import { UpdateJobDto } from './dto/update-job.dto';
 import { JobService } from './services/job.service';
 
+/**
+ * Controller quản lý tin tuyển dụng cho Public, Recruiter và Admin (/api/jobs).
+ */
 @ApiTags('Jobs')
 @Controller('jobs')
 export class JobController {

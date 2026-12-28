@@ -14,6 +14,9 @@ export interface JwtPayload {
   exp?: number;
 }
 
+/**
+ * Chiến lược xác thực Access Token JWT từ header Bearer và kiểm tra danh sách đen (blacklist) trên Redis.
+ */
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(
@@ -27,8 +30,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
+  /** Kiểm tra jti trong Redis blacklist (dùng khi logout); nếu hợp lệ trả thông tin user gắn vào request. */
   async validate(payload: JwtPayload): Promise<CurrentUserPayload> {
     if (payload.jti) {
+      // Dùng Redis blacklist giúp vô hiệu hóa access token tức thì mà không cần truy vấn DB mỗi request
       const isBlacklisted = await this.redisService.getValue(
         `blacklist:access:${payload.jti}`,
       );

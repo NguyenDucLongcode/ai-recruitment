@@ -9,6 +9,9 @@ interface OllamaChatResponse {
   };
 }
 
+/**
+ * Client giao tiếp với Ollama local API (/api/chat) ở chế độ trả JSON và timeout 120s.
+ */
 @Injectable()
 export class OllamaAiClient implements AiClient {
   private readonly baseUrl: string;
@@ -16,6 +19,7 @@ export class OllamaAiClient implements AiClient {
   private readonly timeoutMs = 120_000;
 
   constructor(private readonly configService: ConfigService) {
+    // Ràng buộc cấu hình chỉ dùng Ollama thật, không sử dụng mock
     const provider = this.configService.get<string>('AI_PROVIDER');
     if (provider !== 'ollama') {
       throw new Error(
@@ -30,6 +34,7 @@ export class OllamaAiClient implements AiClient {
       this.configService.get<string>('OLLAMA_MODEL') ?? 'qwen3:4b';
   }
 
+  /** Gửi prompt tới Ollama /api/chat với format: 'json' và AbortController timeout 120s (model 4B trên CPU có thể chậm lần đầu). */
   async chat(prompt: string, systemPrompt?: string): Promise<string> {
     const messages: Array<{ role: 'system' | 'user'; content: string }> = [];
     if (systemPrompt) {

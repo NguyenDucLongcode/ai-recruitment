@@ -6,10 +6,14 @@ import {
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { QueryNotificationDto } from './dto/query-notification.dto';
 
+/**
+ * Service quản lý thông báo người dùng (tạo nội bộ từ các module khác, liệt kê và đánh dấu đã đọc).
+ */
 @Injectable()
 export class NotificationService {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Tạo một thông báo mới cho user chỉ định. */
   async create(userId: string, title: string, content: string) {
     return this.prisma.notification.create({
       data: {
@@ -59,6 +63,7 @@ export class NotificationService {
     };
   }
 
+  /** Đánh dấu một thông báo là đã đọc; ném 403 nếu thông báo thuộc về user khác. */
   async markAsRead(userId: string, id: string) {
     const notification = await this.prisma.notification.findUnique({
       where: { id },
@@ -80,6 +85,7 @@ export class NotificationService {
     });
   }
 
+  /** Đánh dấu tất cả thông báo chưa đọc của user hiện tại thành đã đọc. */
   async markAllAsRead(userId: string) {
     const result = await this.prisma.notification.updateMany({
       where: { userId, isRead: false },

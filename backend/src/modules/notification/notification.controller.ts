@@ -16,6 +16,9 @@ import { JwtAuthGuard } from '../../core/guards/jwt-auth.guard';
 import { QueryNotificationDto } from './dto/query-notification.dto';
 import { NotificationService } from './notification.service';
 
+/**
+ * Controller quản lý thông báo cá nhân của người dùng đang đăng nhập (/api/notifications).
+ */
 @ApiTags('Notifications')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)

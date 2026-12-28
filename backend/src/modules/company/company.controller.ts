@@ -49,6 +49,9 @@ const LOGO_UPLOAD_DIR = 'uploads/company-logo';
 const ALLOWED_LOGO_EXTENSIONS = ['.png', '.jpg', '.jpeg'];
 const MAX_LOGO_SIZE_BYTES = 2 * 1024 * 1024;
 
+/**
+ * Controller quản lý doanh nghiệp: xem public (VERIFIED), đăng ký/cập nhật/recruiter và xác thực bởi Admin (/api/companies).
+ */
 @ApiTags('Companies')
 @Controller('companies')
 export class CompanyController {

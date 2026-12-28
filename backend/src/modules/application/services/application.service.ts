@@ -19,6 +19,9 @@ import { CreateInterviewDto } from '../dto/create-interview.dto';
 import { CreateNoteDto } from '../dto/create-note.dto';
 import { UpdateApplicationStatusDto } from '../dto/update-status.dto';
 
+/**
+ * Service quản lý quy trình ứng tuyển, lịch sử trạng thái, ghi chú nội bộ (chỉ Recruiter xem) và lịch phỏng vấn.
+ */
 @Injectable()
 export class ApplicationService {
   constructor(
@@ -27,6 +30,7 @@ export class ApplicationService {
     private readonly notificationService: NotificationService,
   ) {}
 
+  /** Kiểm tra quyền truy cập đơn ứng tuyển qua CASL (chủ đơn Candidate hoặc Recruiter của công ty). */
   private async assertApplicationAccess(
     user: CurrentUserPayload,
     applicationId: string,
@@ -69,6 +73,13 @@ export class ApplicationService {
 
   // ==================== Candidate ====================
 
+  /**
+   * Ứng viên nộp đơn ứng tuyển vào tin tuyển dụng:
+   * - Chặn nếu job chưa APPROVED hoặc đã quá hạn (400)
+   * - Chặn ứng tuyển trùng bằng cặp unique (jobId, candidateId) (409)
+   * - Chặn nếu cvId không thuộc về ứng viên hiện tại (403)
+   * - Lưu snapshot cvId, ghi ApplicationStatusHistory và thông báo cho các recruiter của công ty.
+   */
   async apply(userId: string, dto: CreateApplicationDto) {
     const now = new Date();
     const job = await this.prisma.job.findUnique({
@@ -207,6 +218,7 @@ export class ApplicationService {
     };
   }
 
+  /** Xem chi tiết đơn ứng tuyển của Candidate; tuyệt đối không trả internalNotes của Recruiter. */
   async findMyApplicationById(user: CurrentUserPayload, id: string) {
     await this.assertApplicationAccess(user, id, Action.Read);
 
@@ -243,6 +255,7 @@ export class ApplicationService {
     });
   }
 
+  /** Rút đơn ứng tuyển: chỉ cho phép khi trạng thái còn SUBMITTED hoặc REVIEWING; ghi lịch sử và báo recruiter. */
   async withdraw(user: CurrentUserPayload, id: string) {
     const application = await this.assertApplicationAccess(
       user,
@@ -290,6 +303,7 @@ export class ApplicationService {
 
   // ==================== Recruiter ====================
 
+  /** Recruiter xem danh sách ứng viên của một job thuộc công ty mình; chặn recruiter công ty khác (403). */
   async findApplicationsByJob(
     user: CurrentUserPayload,
     jobId: string,
@@ -368,6 +382,7 @@ export class ApplicationService {
     };
   }
 
+  /** Recruiter xem chi tiết đơn ứng tuyển (gồm hồ sơ, CV, lịch sử trạng thái, ghi chú nội bộ và phỏng vấn). */
   async findApplicationDetailForRecruiter(
     user: CurrentUserPayload,
     id: string,
@@ -415,6 +430,10 @@ export class ApplicationService {
     });
   }
 
+  /**
+   * Recruiter cập nhật trạng thái đơn ứng tuyển (không cho phép đổi về SUBMITTED hoặc WITHDRAWN).
+   * Ghi ApplicationStatusHistory và gửi thông báo cho ứng viên.
+   */
   async updateStatus(
     user: CurrentUserPayload,
     id: string,
@@ -472,6 +491,7 @@ export class ApplicationService {
     return updated;
   }
 
+  /** Tạo ghi chú nội bộ cho đơn ứng tuyển (chỉ recruiter cùng công ty xem được). */
   async createNote(user: CurrentUserPayload, id: string, dto: CreateNoteDto) {
     await this.assertApplicationAccess(user, id, Action.Update);
 
@@ -503,6 +523,7 @@ export class ApplicationService {
     });
   }
 
+  /** Đặt lịch phỏng vấn mới cho ứng viên và gửi thông báo qua NotificationService. */
   async createInterview(
     user: CurrentUserPayload,
     id: string,

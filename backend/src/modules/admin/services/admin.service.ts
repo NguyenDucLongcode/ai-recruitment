@@ -27,6 +27,9 @@ const SAFE_USER_SELECT = {
   updatedAt: true,
 } satisfies Prisma.UserSelect;
 
+/**
+ * Service quản trị hệ thống: quản lý user, doanh nghiệp, kiểm duyệt job và thống kê dashboard.
+ */
 @Injectable()
 export class AdminService {
   constructor(private readonly prisma: PrismaService) {}
@@ -96,6 +99,7 @@ export class AdminService {
     return user;
   }
 
+  /** Khóa tài khoản người dùng; chặn Admin tự khóa chính tài khoản của mình (400). */
   async lockUser(adminId: string, id: string) {
     if (id === adminId) {
       throw new BadRequestException('Cannot lock your own account');
@@ -198,6 +202,7 @@ export class AdminService {
     });
   }
 
+  /** Khóa doanh nghiệp vi phạm (isLocked = true), khiến các tin tuyển dụng của công ty bị ẩn khỏi public. */
   async lockCompany(id: string) {
     const company = await this.prisma.company.findUnique({ where: { id } });
     if (!company) {
@@ -299,6 +304,7 @@ export class AdminService {
     });
   }
 
+  /** Ẩn tin tuyển dụng đang APPROVED bằng cách chuyển trạng thái sang ARCHIVED. */
   async hideJob(id: string) {
     const job = await this.prisma.job.findUnique({ where: { id } });
     if (!job) {
@@ -317,6 +323,7 @@ export class AdminService {
 
   // ==================== Dashboard ====================
 
+  /** Tổng hợp số liệu Dashboard cho Admin bằng groupBy (theo status, AiTargetType) và thống kê 30 ngày gần nhất. */
   async getDashboard() {
     const now = new Date();
     const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);

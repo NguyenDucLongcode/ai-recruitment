@@ -31,6 +31,9 @@ import { AuthService } from './services/auth.service';
 const REFRESH_COOKIE_NAME = 'refresh_token';
 const REFRESH_COOKIE_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
 
+/**
+ * Controller cung cấp các endpoint xác thực, quản lý phiên đăng nhập và Google OAuth2 (/api/auth).
+ */
 @ApiTags('Auth')
 @Controller('auth')
 export class AuthController {
@@ -39,6 +42,7 @@ export class AuthController {
     private readonly configService: ConfigService,
   ) {}
 
+  /** Cấu hình cookie refresh_token: httpOnly chống XSS đọc từ JS, path giới hạn trong /api/auth. */
   private getRefreshCookieOptions(): CookieOptions {
     return {
       httpOnly: true,
@@ -67,6 +71,7 @@ export class AuthController {
   @ApiOperation({
     summary: 'Login, receive access token in body and refresh token cookie',
   })
+  /** Đăng nhập: trả accessToken trong body và gắn refreshToken vào cookie httpOnly. */
   async login(
     @Body() dto: LoginDto,
     @Res({ passthrough: true }) res: Response,
@@ -89,6 +94,7 @@ export class AuthController {
   @ApiOperation({
     summary: 'Rotate refresh token from httpOnly cookie and return access token',
   })
+  /** Đọc refresh_token từ cookie, thực hiện rotation và cập nhật cookie mới. */
   async refresh(
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
@@ -148,6 +154,7 @@ export class AuthController {
   @ApiOperation({
     summary: 'Logout, revoke refresh cookie, and blacklist access token',
   })
+  /** Đăng xuất: thu hồi refresh cookie, blacklist jti của access token trên Redis và xóa cookie. */
   async logout(
     @CurrentUser() user: CurrentUserPayload,
     @Req() req: Request,
@@ -176,6 +183,7 @@ export class AuthController {
   @Get('google/callback')
   @UseGuards(AuthGuard('google'))
   @ApiOperation({ summary: 'Google OAuth2 callback' })
+  /** Nhận kết quả từ Google OAuth2, set cookie refresh_token và redirect về FRONTEND_URL kèm accessToken. */
   async googleCallback(
     @Req() req: Request & { user?: User },
     @Res() res: Response,

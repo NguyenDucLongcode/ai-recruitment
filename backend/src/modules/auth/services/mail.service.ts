@@ -2,6 +2,9 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import nodemailer, { Transporter } from 'nodemailer';
 
+/**
+ * Service gửi email giao dịch qua SMTP (Nodemailer) cho xác thực tài khoản và đặt lại mật khẩu.
+ */
 @Injectable()
 export class MailService {
   private readonly logger = new Logger(MailService.name);
@@ -24,6 +27,7 @@ export class MailService {
     this.frontendUrl =
       this.configService.get<string>('FRONTEND_URL') ?? 'http://localhost:3000';
 
+    // Khởi tạo Nodemailer transporter dùng STARTTLS (cổng 587)
     this.transporter = nodemailer.createTransport({
       host,
       port,
@@ -32,6 +36,7 @@ export class MailService {
     });
   }
 
+  /** Gửi email kèm đường dẫn xác thực tài khoản; chỉ log warning nếu lỗi SMTP để không chặn luồng đăng ký. */
   async sendVerifyEmail(email: string, token: string): Promise<void> {
     const verifyUrl = `${this.frontendUrl}/verify-email?token=${token}`;
     try {
@@ -47,6 +52,7 @@ export class MailService {
         `,
       });
     } catch (error) {
+      // Không throw lỗi để tránh làm gián đoạn quá trình đăng ký nếu SMTP tạm thời lỗi
       this.logger.warn(
         `Failed to send verification email to ${email}: ${
           error instanceof Error ? error.message : String(error)
@@ -55,6 +61,7 @@ export class MailService {
     }
   }
 
+  /** Gửi email chứa liên kết đặt lại mật khẩu (hiệu lực 15 phút); chỉ log warning nếu lỗi SMTP. */
   async sendResetPasswordEmail(email: string, token: string): Promise<void> {
     const resetUrl = `${this.frontendUrl}/reset-password?token=${token}`;
     try {
@@ -78,6 +85,7 @@ export class MailService {
     }
   }
 
+  /** Alias giữ tương thích cho hàm gửi email đặt lại mật khẩu. */
   async sendResetPassword(email: string, token: string): Promise<void> {
     return this.sendResetPasswordEmail(email, token);
   }

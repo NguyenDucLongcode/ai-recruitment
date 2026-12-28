@@ -28,6 +28,9 @@ type OwnedSubjectName =
   | 'CandidateEducation'
   | 'CandidateCertificate';
 
+/**
+ * Service quản lý hồ sơ, kỹ năng, kinh nghiệm, học vấn, chứng chỉ, CV và lịch sử AI của ứng viên.
+ */
 @Injectable()
 export class CandidateService {
   constructor(
@@ -35,6 +38,7 @@ export class CandidateService {
     private readonly caslAbilityFactory: CaslAbilityFactory,
   ) {}
 
+  /** Kiểm tra quyền sở hữu tài nguyên bằng CASL; ném 403 nếu bản ghi không thuộc ứng viên hiện tại. */
   private assertOwnership<T extends Record<string, unknown>>(
     user: CurrentUserPayload,
     action: Action,
@@ -55,12 +59,14 @@ export class CandidateService {
 
   // ==================== Profile ====================
 
+  /** Lấy hồ sơ CandidateProfile của ứng viên hiện tại (trả null nếu chưa tạo). */
   async getProfile(userId: string) {
     return this.prisma.candidateProfile.findUnique({
       where: { userId },
     });
   }
 
+  /** Tạo mới hoặc cập nhật CandidateProfile theo userId. */
   async updateProfile(userId: string, dto: UpdateProfileDto) {
     return this.prisma.candidateProfile.upsert({
       where: { userId },
@@ -93,6 +99,7 @@ export class CandidateService {
     });
   }
 
+  /** Cập nhật kỹ năng; kiểm tra ownership qua CASL trước khi sửa. */
   async updateSkill(user: CurrentUserPayload, id: string, dto: UpdateSkillDto) {
     const skill = await this.prisma.candidateSkill.findUnique({
       where: { id },
@@ -112,6 +119,7 @@ export class CandidateService {
     });
   }
 
+  /** Xóa kỹ năng; kiểm tra ownership qua CASL trước khi xóa. */
   async deleteSkill(user: CurrentUserPayload, id: string) {
     const skill = await this.prisma.candidateSkill.findUnique({
       where: { id },
@@ -320,6 +328,7 @@ export class CandidateService {
 
   // ==================== CV Files ====================
 
+  /** Lưu thông tin file CV đã upload lên đĩa; tự động đặt mặc định nếu đây là CV đầu tiên. */
   async uploadCv(userId: string, file: Express.Multer.File) {
     if (!file) {
       throw new BadRequestException('CV file is required');
@@ -348,6 +357,7 @@ export class CandidateService {
     });
   }
 
+  /** Đặt CV chỉ định làm mặc định và bỏ cờ mặc định của các CV khác trong cùng transaction. */
   async setDefaultCv(user: CurrentUserPayload, id: string) {
     const cv = await this.prisma.cvFile.findUnique({ where: { id } });
     if (!cv) {
@@ -369,6 +379,7 @@ export class CandidateService {
     });
   }
 
+  /** Xóa bản ghi CV và file vật lý; nếu xóa CV mặc định thì chuyển mặc định sang CV mới nhất còn lại. */
   async deleteCv(user: CurrentUserPayload, id: string) {
     const cv = await this.prisma.cvFile.findUnique({ where: { id } });
     if (!cv) {
@@ -403,6 +414,7 @@ export class CandidateService {
     return { message: 'CV deleted successfully' };
   }
 
+  /** Kiểm tra quyền CASL (chủ sở hữu hoặc ADMIN) và mở luồng đọc file CV để tải về. */
   async downloadCv(user: CurrentUserPayload, id: string) {
     const cv = await this.prisma.cvFile.findUnique({ where: { id } });
     if (!cv) {
@@ -423,6 +435,7 @@ export class CandidateService {
 
   // ==================== AI History ====================
 
+  /** Lấy lịch sử phân tích AI của các CV thuộc ứng viên hiện tại, sắp xếp mới nhất trước. */
   async getAiHistory(userId: string) {
     return this.prisma.aiAnalysisHistory.findMany({
       where: {

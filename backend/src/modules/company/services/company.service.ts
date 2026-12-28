@@ -22,6 +22,9 @@ import { QueryCompanyDto } from '../dto/query-company.dto';
 import { RejectCompanyDto } from '../dto/reject-company.dto';
 import { UpdateCompanyDto } from '../dto/update-company.dto';
 
+/**
+ * Service quản lý doanh nghiệp, thành viên recruiter và luồng xác thực doanh nghiệp.
+ */
 @Injectable()
 export class CompanyService {
   constructor(
@@ -29,6 +32,7 @@ export class CompanyService {
     private readonly caslAbilityFactory: CaslAbilityFactory,
   ) {}
 
+  /** Kiểm tra công ty tồn tại và quyền thao tác của user qua CASL (recruiter thuộc công ty hoặc ADMIN). */
   private async assertCompanyAccess(
     user: CurrentUserPayload,
     companyId: string,
@@ -63,6 +67,7 @@ export class CompanyService {
 
   // ==================== Public ====================
 
+  /** Lấy danh sách công ty đã VERIFIED cho trang public (phân trang, tìm kiếm theo tên). */
   async findPublicCompanies(query: QueryCompanyDto) {
     const page = query.page ?? 1;
     const limit = query.limit ?? 10;
@@ -118,6 +123,7 @@ export class CompanyService {
 
   // ==================== Recruiter ====================
 
+  /** Đăng ký công ty mới (trạng thái PENDING) và gắn recruiter hiện tại vào bảng recruiters; ném 409 nếu đã thuộc công ty khác. */
   async createCompany(userId: string, dto: CreateCompanyDto) {
     const existingRecruiter = await this.prisma.recruiter.findUnique({
       where: { userId },
@@ -176,6 +182,7 @@ export class CompanyService {
     });
   }
 
+  /** Upload logo mới và xóa file logo cũ trên đĩa nếu có; tự xóa file mới nếu kiểm tra quyền thất bại. */
   async uploadLogo(
     user: CurrentUserPayload,
     id: string,
@@ -227,6 +234,7 @@ export class CompanyService {
     });
   }
 
+  /** Thêm một tài khoản RECRUITER khác vào công ty theo email; ném 400 nếu sai vai trò hoặc 409 nếu đã thuộc công ty khác. */
   async inviteRecruiter(
     user: CurrentUserPayload,
     companyId: string,
@@ -270,6 +278,7 @@ export class CompanyService {
     });
   }
 
+  /** Xóa recruiter khỏi công ty; chặn xóa nếu đây là recruiter cuối cùng của công ty. */
   async removeRecruiter(
     user: CurrentUserPayload,
     companyId: string,
@@ -347,6 +356,7 @@ export class CompanyService {
     };
   }
 
+  /** Admin xác thực công ty (VERIFIED) và xóa lý do từ chối cũ. */
   async verifyCompany(id: string) {
     const company = await this.prisma.company.findUnique({ where: { id } });
     if (!company) {
@@ -362,6 +372,7 @@ export class CompanyService {
     });
   }
 
+  /** Admin từ chối công ty (REJECTED) kèm lý do. */
   async rejectCompany(id: string, dto: RejectCompanyDto) {
     const company = await this.prisma.company.findUnique({ where: { id } });
     if (!company) {

@@ -28,6 +28,7 @@ import { AnalyzeCvDto } from '../dto/analyze-cv.dto';
 import { MatchCvJobDto } from '../dto/match-cv-job.dto';
 import { RankingQueryDto } from '../dto/ranking-query.dto';
 
+// Bộ quy tắc kiểm soát AI bắt buộc đưa vào mọi systemPrompt để tránh thiên kiến và bịa thông tin
 const COMMON_AI_CONTROL_RULES =
   'Không sử dụng giới tính, tuổi, dân tộc, tôn giáo làm tiêu chí. ' +
   'Không tự tạo kinh nghiệm hoặc kỹ năng không có trong CV/hồ sơ. ' +
@@ -36,6 +37,10 @@ const COMMON_AI_CONTROL_RULES =
   'Phân biệt rõ thông tin có trong CV và thông tin suy luận (ghi vào needManualCheck nếu cần kiểm tra thủ công). ' +
   'Chỉ trả JSON hợp lệ, không thêm text ngoài JSON.';
 
+/**
+ * Service xử lý các tác vụ AI (phân tích/đánh giá CV, gợi ý việc, phân tích JD, matching và xếp hạng).
+ * Mọi kết quả chỉ mang tính tham khảo, lưu vào AiAnalysisHistory và không tự động đổi Application.status.
+ */
 @Injectable()
 export class AiService {
   private readonly logger = new Logger(AiService.name);
@@ -48,6 +53,7 @@ export class AiService {
     private readonly redisService: RedisService,
   ) {}
 
+  /** Loại bỏ markdown code fence (nếu có) và parse JSON; ném 502 nếu AI trả về chuỗi không hợp lệ. */
   private parseAiJson<T = Record<string, unknown>>(raw: string): T {
     let cleaned = raw.trim();
     const fenceMatch = cleaned.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
@@ -62,6 +68,7 @@ export class AiService {
     }
   }
 
+  /** Trích xuất plain text từ file .pdf (pdf-parse) hoặc .docx (mammoth); ném 400 nếu file rỗng/lỗi. */
   async extractTextFromFile(filePath: string): Promise<string> {
     if (!filePath || !existsSync(filePath)) {
       throw new BadRequestException('Cannot extract text from file');
@@ -151,6 +158,7 @@ export class AiService {
 
   // ==================== Candidate AI ====================
 
+  /** AI-CAN-01: Phân tích cấu trúc CV (skills, experiences, educations, certificates) và lưu lịch sử. */
   async analyzeCv(
     user: CurrentUserPayload,
     cvId: string,
@@ -186,6 +194,7 @@ export class AiService {
     return parsed;
   }
 
+  /** AI-CAN-02: Chấm điểm chất lượng CV (0-100) kèm điểm mạnh, điểm cần cải thiện và lưu lịch sử. */
   async evaluateCv(user: CurrentUserPayload, cvId: string) {
     const cv = await this.assertCvAccess(user, cvId);
     const cvText = await this.extractTextFromFile(cv.filePath);
@@ -213,6 +222,7 @@ export class AiService {
     return parsed;
   }
 
+  /** AI-CAN-03: Đối chiếu kỹ năng/kinh nghiệm của Candidate với top 20 job APPROVED còn hạn để gợi ý việc làm. */
   async suggestJobs(user: CurrentUserPayload) {
     const [skills, experiences, jobs] = await Promise.all([
       this.prisma.candidateSkill.findMany({
@@ -304,6 +314,7 @@ export class AiService {
 
   // ==================== Recruiter AI ====================
 
+  /** AI-REC-01: Phân tích mô tả công việc (JD) thành danh sách kỹ năng yêu cầu/ưu tiên và lưu lịch sử. */
   async parseJob(user: CurrentUserPayload, jobId: string) {
     const job = await this.assertJobAccess(user, jobId);
 
@@ -385,6 +396,7 @@ export class AiService {
     }>(raw);
   }
 
+  /** AI-REC-02: So sánh và chấm điểm mức độ phù hợp giữa CV và JD (lưu AiAnalysisHistory, không đổi status đơn). */
   async matchCvJob(user: CurrentUserPayload, dto: MatchCvJobDto) {
     const job = await this.assertJobAccess(user, dto.jobId);
     const cv = await this.prisma.cvFile.findUnique({ where: { id: dto.cvId } });
@@ -421,6 +433,10 @@ export class AiService {
     return parsed;
   }
 
+  /**
+   * AI-REC-03: Xếp hạng ứng viên (trừ WITHDRAWN) của một job theo điểm matching hoặc ngày nộp.
+   * Dùng Redis cache theo key `ai:ranking:{jobId}:{cvId}` (TTL 1h) để tránh gọi lại LLM; lỗi Redis sẽ được bỏ qua.
+   */
   async getMatchRanking(user: CurrentUserPayload, query: RankingQueryDto) {
     const job = await this.assertJobAccess(user, query.jobId);
 

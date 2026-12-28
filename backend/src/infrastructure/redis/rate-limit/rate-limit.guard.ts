@@ -10,6 +10,9 @@ import { Request } from 'express';
 import { RedisService } from '../redis.service';
 import { RATE_LIMIT_KEY, RateLimitOptions } from './rate-limit.decorator';
 
+/**
+ * Guard giới hạn tần suất request toàn cục dựa trên Redis (INCR + EXPIRE theo IP và route).
+ */
 @Injectable()
 export class RateLimitGuard implements CanActivate {
   constructor(
@@ -18,6 +21,7 @@ export class RateLimitGuard implements CanActivate {
     private readonly reflector: Reflector,
   ) {}
 
+  /** Tăng bộ đếm theo key `rate-limit:{ip}:{route}` và ném 429 nếu vượt THROTTLE_LIMIT trong THROTTLE_TTL giây. */
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<Request>();
 
@@ -38,6 +42,7 @@ export class RateLimitGuard implements CanActivate {
     const key = `rate-limit:${ip}:${route}`;
 
     const count = await this.redis.incr(key);
+    // Chỉ đặt TTL ở lần request đầu tiên để giữ cố định cửa sổ thời gian
     if (count === 1) {
       await this.redis.expire(key, ttl);
     }

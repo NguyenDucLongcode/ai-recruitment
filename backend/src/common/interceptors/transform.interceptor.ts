@@ -14,10 +14,14 @@ export interface TransformResponse<T> {
   timestamp: string;
 }
 
+/**
+ * Interceptor toàn cục chuẩn hóa dữ liệu trả về thành { success: true, data, timestamp }.
+ */
 @Injectable()
 export class TransformInterceptor<T>
   implements NestInterceptor<T, TransformResponse<T> | StreamableFile>
 {
+  /** Bọc response JSON; giữ nguyên StreamableFile để không làm hỏng luồng tải file nhị phân. */
   intercept(
     _context: ExecutionContext,
     next: CallHandler<T>,

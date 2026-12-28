@@ -27,6 +27,9 @@ import { MatchCvJobDto } from './dto/match-cv-job.dto';
 import { RankingQueryDto } from './dto/ranking-query.dto';
 import { AiService } from './services/ai.service';
 
+/**
+ * Controller cung cấp các endpoint AI cho Candidate (phân tích/đánh giá CV, gợi ý việc) và Recruiter (parse JD, matching, ranking).
+ */
 @ApiTags('AI')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)

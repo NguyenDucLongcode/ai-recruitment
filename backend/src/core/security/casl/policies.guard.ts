@@ -9,6 +9,9 @@ import { CurrentUserPayload } from '../../../common/decorators/current-user.deco
 import { CaslAbilityFactory } from './casl-ability.factory';
 import { CHECK_POLICIES_KEY, PolicyHandler } from './check-policies.decorator';
 
+/**
+ * Guard thực thi phân quyền chi tiết CASL theo metadata @CheckPolicies (chạy sau JwtAuthGuard).
+ */
 @Injectable()
 export class PoliciesGuard implements CanActivate {
   constructor(
@@ -16,6 +19,7 @@ export class PoliciesGuard implements CanActivate {
     private readonly caslAbilityFactory: CaslAbilityFactory,
   ) {}
 
+  /** Đọc policy handlers từ Reflector, tạo Ability theo user hiện tại và ném 403 nếu có bất kỳ policy nào trả false. */
   canActivate(context: ExecutionContext): boolean {
     const policyHandlers =
       this.reflector.getAllAndOverride<PolicyHandler[]>(CHECK_POLICIES_KEY, [
@@ -32,6 +36,7 @@ export class PoliciesGuard implements CanActivate {
       .getRequest<{ user?: CurrentUserPayload }>();
     const user = request.user;
 
+    // Chặn nếu request chưa qua JwtAuthGuard gắn user
     if (!user) {
       throw new ForbiddenException('Missing authenticated user');
     }

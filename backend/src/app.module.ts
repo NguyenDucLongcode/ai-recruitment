@@ -18,6 +18,9 @@ import { JobModule } from './modules/job/job.module';
 import { NotificationModule } from './modules/notification/notification.module';
 import { MonitoringModule } from './monitoring/monitoring.module';
 
+/**
+ * Module gốc của ứng dụng: kết nối hạ tầng (Prisma, Redis, CASL, Schedule) và các module nghiệp vụ.
+ */
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -40,6 +43,7 @@ import { MonitoringModule } from './monitoring/monitoring.module';
     AdminModule,
   ],
   providers: [
+    // Áp dụng giới hạn tần suất (rate limit) trên toàn bộ endpoint qua Redis
     {
       provide: APP_GUARD,
       useClass: RateLimitGuard,
@@ -47,6 +51,7 @@ import { MonitoringModule } from './monitoring/monitoring.module';
   ],
 })
 export class AppModule implements NestModule {
+  /** Gắn middleware ghi log HTTP cho mọi route. */
   configure(consumer: MiddlewareConsumer): void {
     consumer.apply(LoggerMiddleware).forRoutes('{*splat}');
   }

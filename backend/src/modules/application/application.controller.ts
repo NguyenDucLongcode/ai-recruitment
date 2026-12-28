@@ -30,6 +30,9 @@ import { CreateNoteDto } from './dto/create-note.dto';
 import { UpdateApplicationStatusDto } from './dto/update-status.dto';
 import { ApplicationService } from './services/application.service';
 
+/**
+ * Controller quản lý đơn ứng tuyển cho Candidate và Recruiter (/api/applications).
+ */
 @ApiTags('Applications')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)

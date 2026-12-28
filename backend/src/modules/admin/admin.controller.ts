@@ -23,6 +23,9 @@ import { RejectReasonDto } from './dto/reject-company.dto';
 import { UserFilterDto } from './dto/user-filter.dto';
 import { AdminService } from './services/admin.service';
 
+/**
+ * Controller dành riêng cho Admin (@Roles(Role.ADMIN), ParseUUIDPipe) quản lý người dùng, công ty, job và dashboard (/api/admin).
+ */
 @ApiTags('Admin')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)

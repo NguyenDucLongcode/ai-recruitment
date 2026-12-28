@@ -5,6 +5,9 @@ import { Profile, Strategy, VerifyCallback } from 'passport-google-oauth20';
 import { Role, UserStatus } from '../../../generated/prisma/enums';
 import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
 
+/**
+ * Chiến lược đăng nhập qua Google OAuth2: liên kết tài khoản theo googleId/email hoặc tạo mới vai trò CANDIDATE.
+ */
 @Injectable()
 export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
   constructor(
@@ -19,6 +22,7 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
     });
   }
 
+  /** Xác thực hồ sơ Google trả về; tìm hoặc tạo user CANDIDATE mới nếu chưa tồn tại. */
   async validate(
     _accessToken: string,
     _refreshToken: string,
@@ -29,6 +33,7 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
       const email = profile.emails?.[0]?.value;
       const googleId = profile.id;
 
+      // Chặn nếu tài khoản Google không chia sẻ email
       if (!email) {
         return done(
           new UnauthorizedException('Google account did not provide an email'),
@@ -46,6 +51,7 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
         });
 
         if (user) {
+          // Liên kết googleId nếu email đã đăng ký từ trước
           user = await this.prisma.user.update({
             where: { id: user.id },
             data: {
@@ -54,6 +60,7 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
             },
           });
         } else {
+          // Tự động tạo tài khoản CANDIDATE đã xác thực email cho lần đăng nhập Google đầu tiên
           user = await this.prisma.user.create({
             data: {
               email,
