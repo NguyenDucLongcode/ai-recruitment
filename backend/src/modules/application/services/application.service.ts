@@ -105,6 +105,18 @@ export class ApplicationService {
       );
     }
 
+    const cv = await this.prisma.cvFile.findUnique({
+      where: { id: dto.cvId },
+    });
+
+    if (!cv) {
+      throw new BadRequestException('Không tìm thấy file CV');
+    }
+
+    if (cv.candidateId !== userId) {
+      throw new ForbiddenException('Bạn không có quyền sử dụng CV này');
+    }
+
     const existing = await this.prisma.application.findUnique({
       where: {
         jobId_candidateId: {
@@ -114,44 +126,55 @@ export class ApplicationService {
       },
     });
 
-    if (existing) {
-      throw new ConflictException('You have already applied for this job');
+    if (existing && existing.status !== ApplicationStatus.WITHDRAWN) {
+      throw new ConflictException('Bạn đã ứng tuyển công việc này rồi');
     }
 
-    const cv = await this.prisma.cvFile.findUnique({
-      where: { id: dto.cvId },
-    });
+    // Nếu trước đó ứng viên đã rút đơn (WITHDRAWN), cho phép nộp lại bằng cách cập nhật bản ghi cũ và ghi lịch sử WITHDRAWN -> SUBMITTED
+    const application = existing
+      ? await this.prisma.$transaction(async (tx) => {
+          const updated = await tx.application.update({
+            where: { id: existing.id },
+            data: {
+              status: ApplicationStatus.SUBMITTED,
+              cvId: dto.cvId,
+              coverLetter: dto.coverLetter,
+            },
+          });
 
-    if (!cv) {
-      throw new BadRequestException('CV file not found');
-    }
+          await tx.applicationStatusHistory.create({
+            data: {
+              applicationId: existing.id,
+              oldStatus: ApplicationStatus.WITHDRAWN,
+              newStatus: ApplicationStatus.SUBMITTED,
+              changedBy: userId,
+            },
+          });
 
-    if (cv.candidateId !== userId) {
-      throw new ForbiddenException('You do not own this CV file');
-    }
+          return updated;
+        })
+      : await this.prisma.$transaction(async (tx) => {
+          const created = await tx.application.create({
+            data: {
+              jobId: dto.jobId,
+              candidateId: userId,
+              cvId: dto.cvId,
+              coverLetter: dto.coverLetter,
+              status: ApplicationStatus.SUBMITTED,
+            },
+          });
 
-    const application = await this.prisma.$transaction(async (tx) => {
-      const created = await tx.application.create({
-        data: {
-          jobId: dto.jobId,
-          candidateId: userId,
-          cvId: dto.cvId,
-          coverLetter: dto.coverLetter,
-          status: ApplicationStatus.SUBMITTED,
-        },
-      });
+          await tx.applicationStatusHistory.create({
+            data: {
+              applicationId: created.id,
+              oldStatus: null,
+              newStatus: ApplicationStatus.SUBMITTED,
+              changedBy: userId,
+            },
+          });
 
-      await tx.applicationStatusHistory.create({
-        data: {
-          applicationId: created.id,
-          oldStatus: null,
-          newStatus: ApplicationStatus.SUBMITTED,
-          changedBy: userId,
-        },
-      });
-
-      return created;
-    });
+          return created;
+        });
 
     await this.notificationService.createMany(
       job.company.recruiters.map((r) => ({

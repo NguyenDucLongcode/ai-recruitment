@@ -71,6 +71,7 @@ model User {
   candidateExperiences     CandidateExperience[]
   candidateEducations      CandidateEducation[]
   candidateCertificates    CandidateCertificate[]
+  candidateProjects        CandidateProject[]
   recruiter                Recruiter?
   createdJobs              Job[]                      @relation("JobCreatedBy")
   applications             Application[]              @relation("CandidateApplications")
@@ -161,6 +162,25 @@ model CandidateCertificate {
   candidate User @relation(fields: [candidateId], references: [id], onDelete: Cascade)
 
   @@map("candidate_certificates")
+}
+
+model CandidateProject {
+  id           String   @id @default(uuid())
+  candidateId  String   @map("candidate_id")
+  name         String
+  role         String?
+  description  String?  @db.Text
+  technologies String?
+  link         String?
+  startDate    String?  @map("start_date")
+  endDate      String?  @map("end_date")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  candidate User @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@index([candidateId])
+  @@map("candidate_projects")
 }
 
 model Company {

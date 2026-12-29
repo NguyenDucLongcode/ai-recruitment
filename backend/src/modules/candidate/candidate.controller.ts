@@ -41,11 +41,13 @@ import { Role } from '../../generated/prisma/enums';
 import { CreateCertificateDto } from './dto/create-certificate.dto';
 import { CreateEducationDto } from './dto/create-education.dto';
 import { CreateExperienceDto } from './dto/create-experience.dto';
+import { CreateProjectDto } from './dto/create-project.dto';
 import { CreateSkillDto } from './dto/create-skill.dto';
 import { UpdateCertificateDto } from './dto/update-certificate.dto';
 import { UpdateEducationDto } from './dto/update-education.dto';
 import { UpdateExperienceDto } from './dto/update-experience.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
+import { UpdateProjectDto } from './dto/update-project.dto';
 import { UpdateSkillDto } from './dto/update-skill.dto';
 import { CandidateService } from './services/candidate.service';
 
@@ -245,6 +247,46 @@ export class CandidateController {
     return this.candidateService.deleteCertificate(user, id);
   }
 
+  // ==================== Projects ====================
+
+  @Get('projects')
+  @ApiOperation({ summary: 'List candidate projects' })
+  getProjects(@CurrentUser() user: CurrentUserPayload) {
+    return this.candidateService.getProjects(user.userId);
+  }
+
+  @Post('projects')
+  @ApiOperation({ summary: 'Add a personal project' })
+  createProject(
+    @CurrentUser() user: CurrentUserPayload,
+    @Body() dto: CreateProjectDto,
+  ) {
+    return this.candidateService.createProject(user.userId, dto);
+  }
+
+  @Put('projects/:id')
+  @UseGuards(PoliciesGuard)
+  @CheckPolicies((ability) => ability.can(Action.Update, 'CandidateProject'))
+  @ApiOperation({ summary: 'Update a personal project' })
+  updateProject(
+    @CurrentUser() user: CurrentUserPayload,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateProjectDto,
+  ) {
+    return this.candidateService.updateProject(user, id, dto);
+  }
+
+  @Delete('projects/:id')
+  @UseGuards(PoliciesGuard)
+  @CheckPolicies((ability) => ability.can(Action.Delete, 'CandidateProject'))
+  @ApiOperation({ summary: 'Delete a personal project' })
+  deleteProject(
+    @CurrentUser() user: CurrentUserPayload,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.candidateService.deleteProject(user, id);
+  }
+
   // ==================== CV Files ====================
 
   @Post('cvs')
@@ -340,9 +382,11 @@ export class CandidateController {
         ? 'application/pdf'
         : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
+    // Dùng cả filename ASCII fallback và filename* UTF-8 theo RFC 5987 để trình duyệt tải đúng tên tiếng Việt
+    const asciiFallback = `cv${ext || '.pdf'}`;
     res.set({
       'Content-Type': contentType,
-      'Content-Disposition': `attachment; filename="${encodeURIComponent(cv.fileName)}"`,
+      'Content-Disposition': `attachment; filename="${asciiFallback}"; filename*=UTF-8''${encodeURIComponent(cv.fileName)}`,
     });
 
     return new StreamableFile(stream);

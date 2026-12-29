@@ -10,7 +10,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import {
   CurrentUser,
   type CurrentUserPayload,
@@ -29,6 +29,7 @@ import { AiService } from './services/ai.service';
 
 /**
  * Controller cung cấp các endpoint AI cho Candidate (phân tích/đánh giá CV, gợi ý việc) và Recruiter (parse JD, matching, ranking).
+ * Kết quả AI luôn trả bằng tiếng Việt cố định theo yêu cầu đồ án.
  */
 @ApiTags('AI')
 @ApiBearerAuth()
@@ -68,9 +69,13 @@ export class AiController {
 
   @Get('jobs/suggest')
   @Roles(Role.CANDIDATE)
+  @ApiQuery({ name: 'cvId', required: false, type: String })
   @ApiOperation({ summary: 'Suggest matching jobs for candidate (AI-CAN-03)' })
-  suggestJobs(@CurrentUser() user: CurrentUserPayload) {
-    return this.aiService.suggestJobs(user);
+  suggestJobs(
+    @CurrentUser() user: CurrentUserPayload,
+    @Query('cvId', new ParseUUIDPipe({ optional: true })) cvId?: string,
+  ) {
+    return this.aiService.suggestJobs(user, cvId);
   }
 
   // ==================== Recruiter AI ====================

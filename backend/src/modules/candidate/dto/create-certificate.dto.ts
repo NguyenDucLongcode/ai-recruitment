@@ -1,10 +1,11 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsDateString, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString, Matches } from 'class-validator';
+import { CERT_DATE_REGEX } from '../../../common/validators/date-range.validator';
 
 export class CreateCertificateDto {
   @ApiProperty({ example: 'AWS Certified Solutions Architect' })
   @IsString()
-  @IsNotEmpty()
+  @IsNotEmpty({ message: 'Vui lòng nhập tên chứng chỉ' })
   name: string;
 
   @ApiPropertyOptional({ example: 'Amazon Web Services' })
@@ -12,8 +13,11 @@ export class CreateCertificateDto {
   @IsString()
   issuer?: string;
 
-  @ApiPropertyOptional({ example: '2024-03-15T00:00:00.000Z' })
+  @ApiPropertyOptional({ example: '2024-03-15' })
   @IsOptional()
-  @IsDateString()
+  @IsString()
+  @Matches(CERT_DATE_REGEX, {
+    message: 'Ngày cấp phải đúng định dạng YYYY-MM hoặc YYYY-MM-DD',
+  })
   issuedAt?: string;
 }

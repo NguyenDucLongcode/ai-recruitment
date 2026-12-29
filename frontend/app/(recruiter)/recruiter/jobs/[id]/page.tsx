@@ -1,0 +1,371 @@
+'use client';
+
+import {
+  Archive,
+  ArrowLeft,
+  Loader2,
+  Plus,
+  Send,
+  Trash2,
+  Users,
+} from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { Badge } from '@/components/ui/badge';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Textarea } from '@/components/ui/textarea';
+import { ROUTES } from '@/lib/constants/routes';
+import {
+  useArchiveJob,
+  useMyJobDetail,
+  useSubmitJob,
+  useUpdateJob,
+} from '@/lib/hooks/use-job';
+
+const EMPLOYMENT_KEYS = [
+  'FULL_TIME',
+  'PART_TIME',
+  'INTERNSHIP',
+  'REMOTE',
+  'CONTRACT',
+] as const;
+
+/**
+ * Trang chi tiết & chỉnh sửa tin tuyển dụng của Recruiter (/recruiter/jobs/[id]):
+ * - DRAFT / REJECTED: cho phép Sửa và Gửi duyệt (submit).
+ * - APPROVED: cho phép Sửa (tự chuyển về DRAFT để duyệt lại), Lưu trữ và xem ứng viên.
+ * - PENDING / ARCHIVED / EXPIRED: chế độ xem.
+ */
+export default function RecruiterJobDetailPage() {
+  const params = useParams<{ id: string }>();
+  const jobId = params.id;
+
+  const t = useTranslations('recruiter');
+  const tJob = useTranslations('job');
+  const tStatus = useTranslations('status.job');
+  const tCommon = useTranslations('common');
+
+  const { data: job, isLoading } = useMyJobDetail(jobId);
+  const updateJob = useUpdateJob();
+  const submitJob = useSubmitJob();
+  const archiveJob = useArchiveJob();
+
+  const [title, setTitle] = useState('');
+  const [location, setLocation] = useState('');
+  const [employmentType, setEmploymentType] = useState('FULL_TIME');
+  const [salaryMin, setSalaryMin] = useState('');
+  const [salaryMax, setSalaryMax] = useState('');
+  const [experienceRequired, setExperienceRequired] = useState('');
+  const [deadline, setDeadline] = useState('');
+  const [description, setDescription] = useState('');
+  const [skills, setSkills] = useState<Array<{ name: string; isRequired: boolean }>>([]);
+
+  useEffect(() => {
+    if (!job) return;
+    setTitle(job.title ?? '');
+    setLocation(job.location ?? '');
+    setEmploymentType(job.employmentType ?? 'FULL_TIME');
+    setSalaryMin(job.salaryMin != null ? String(job.salaryMin) : '');
+    setSalaryMax(job.salaryMax != null ? String(job.salaryMax) : '');
+    setExperienceRequired(
+      job.experienceRequired != null ? String(job.experienceRequired) : '',
+    );
+    setDeadline(job.deadline ? job.deadline.slice(0, 10) : '');
+    setDescription(job.description ?? '');
+    setSkills(
+      (job.skills ?? []).map((s) => ({
+        name: s.name,
+        isRequired: s.isRequired,
+      })),
+    );
+  }, [job]);
+
+  if (isLoading) {
+    return <Skeleton className="h-64 w-full rounded-xl" />;
+  }
+
+  if (!job) {
+    return (
+      <Card className="p-8 text-center text-sm text-muted-foreground">
+        {tJob('notFound')}
+      </Card>
+    );
+  }
+
+  const canEdit =
+    job.status === 'DRAFT' ||
+    job.status === 'REJECTED' ||
+    job.status === 'APPROVED';
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    const validSkills = skills
+      .filter((s) => s.name.trim())
+      .map((s) => ({ name: s.name.trim(), isRequired: s.isRequired }));
+
+    updateJob.mutate({
+      id: job.id,
+      payload: {
+        title: title.trim(),
+        location: location.trim(),
+        employmentType,
+        salaryMin: salaryMin ? Number(salaryMin) : undefined,
+        salaryMax: salaryMax ? Number(salaryMax) : undefined,
+        experienceRequired: experienceRequired
+          ? Number(experienceRequired)
+          : undefined,
+        deadline: deadline ? new Date(deadline).toISOString() : undefined,
+        description: description.trim(),
+        skills: validSkills,
+      },
+    });
+  };
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link
+          href={ROUTES.RECRUITER.JOBS}
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          {tCommon('back')}
+        </Link>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="outline">{tStatus(job.status)}</Badge>
+
+          {(job.status === 'DRAFT' || job.status === 'REJECTED') && (
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={submitJob.isPending}
+              onClick={() => submitJob.mutate(job.id)}
+            >
+              <Send className="mr-1.5 h-3.5 w-3.5" />
+              {t('submitForApproval')}
+            </Button>
+          )}
+
+          {job.status !== 'ARCHIVED' && (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={archiveJob.isPending}
+              onClick={() => archiveJob.mutate(job.id)}
+            >
+              <Archive className="mr-1.5 h-3.5 w-3.5" />
+              {t('archiveJob')}
+            </Button>
+          )}
+
+          <Link
+            href={`${ROUTES.RECRUITER.JOBS}/${job.id}/applications`}
+            className={buttonVariants({ size: 'sm', className: 'gap-1.5' })}
+          >
+            <Users className="h-3.5 w-3.5" />
+            {t('viewApplications')}
+          </Link>
+        </div>
+      </div>
+
+      {job.status === 'APPROVED' && (
+        <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+          {t('editApprovedWarning')}
+        </div>
+      )}
+
+      {job.status === 'REJECTED' && job.rejectReason && (
+        <div className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-200">
+          {t('rejectedReason', { reason: job.rejectReason })}
+        </div>
+      )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">{job.title}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSave} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label>{t('jobTitleLabel')}</Label>
+              <Input
+                required
+                disabled={!canEdit}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label>{t('jobLocationLabel')}</Label>
+                <Input
+                  required
+                  disabled={!canEdit}
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label>{t('jobTypeLabel')}</Label>
+                <select
+                  disabled={!canEdit}
+                  className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
+                  value={employmentType}
+                  onChange={(e) => setEmploymentType(e.target.value)}
+                >
+                  {EMPLOYMENT_KEYS.map((key) => (
+                    <option key={key} value={key}>
+                      {tJob(`employmentTypes.${key}`)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="space-y-1.5">
+                <Label>{t('jobSalaryMin')}</Label>
+                <Input
+                  type="number"
+                  disabled={!canEdit}
+                  value={salaryMin}
+                  onChange={(e) => setSalaryMin(e.target.value)}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label>{t('jobSalaryMax')}</Label>
+                <Input
+                  type="number"
+                  disabled={!canEdit}
+                  value={salaryMax}
+                  onChange={(e) => setSalaryMax(e.target.value)}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label>{t('jobExpLabel')}</Label>
+                <Input
+                  type="number"
+                  disabled={!canEdit}
+                  value={experienceRequired}
+                  onChange={(e) => setExperienceRequired(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label>{t('jobDeadlineLabel')}</Label>
+              <Input
+                type="date"
+                disabled={!canEdit}
+                value={deadline}
+                onChange={(e) => setDeadline(e.target.value)}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label>{t('jobDescLabel')}</Label>
+              <Textarea
+                required
+                disabled={!canEdit}
+                rows={6}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label>{t('jobSkillsLabel')}</Label>
+                {canEdit && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      setSkills((prev) => [
+                        ...prev,
+                        { name: '', isRequired: true },
+                      ])
+                    }
+                  >
+                    <Plus className="mr-1 h-3.5 w-3.5" />
+                    {t('addSkillRow')}
+                  </Button>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                {skills.map((skill, idx) => (
+                  <div key={idx} className="flex items-center gap-2">
+                    <Input
+                      disabled={!canEdit}
+                      value={skill.name}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setSkills((prev) =>
+                          prev.map((item, i) =>
+                            i === idx ? { ...item, name: val } : item,
+                          ),
+                        );
+                      }}
+                    />
+                    <label className="flex shrink-0 items-center gap-1.5 text-xs">
+                      <input
+                        type="checkbox"
+                        disabled={!canEdit}
+                        checked={skill.isRequired}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setSkills((prev) =>
+                            prev.map((item, i) =>
+                              i === idx
+                                ? { ...item, isRequired: checked }
+                                : item,
+                            ),
+                          );
+                        }}
+                      />
+                      <span>{t('requiredSkill')}</span>
+                    </label>
+                    {canEdit && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        className="text-destructive"
+                        onClick={() =>
+                          setSkills((prev) => prev.filter((_, i) => i !== idx))
+                        }
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {canEdit && (
+              <div className="flex justify-end pt-2">
+                <Button type="submit" disabled={updateJob.isPending}>
+                  {updateJob.isPending && (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  )}
+                  {tCommon('save')}
+                </Button>
+              </div>
+            )}
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

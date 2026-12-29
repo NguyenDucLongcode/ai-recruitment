@@ -75,6 +75,11 @@ export type CandidateEducation = Prisma.CandidateEducationModel
  */
 export type CandidateCertificate = Prisma.CandidateCertificateModel
 /**
+ * Model CandidateProject
+ * 
+ */
+export type CandidateProject = Prisma.CandidateProjectModel
+/**
  * Model Company
  * 
  */

@@ -28,8 +28,9 @@ import { AnalyzeCvDto } from '../dto/analyze-cv.dto';
 import { MatchCvJobDto } from '../dto/match-cv-job.dto';
 import { RankingQueryDto } from '../dto/ranking-query.dto';
 
-// Bộ quy tắc kiểm soát AI bắt buộc đưa vào mọi systemPrompt để tránh thiên kiến và bịa thông tin
+// Bộ quy tắc kiểm soát AI bắt buộc đưa vào mọi systemPrompt: cố định trả bằng tiếng Việt theo yêu cầu đồ án
 const COMMON_AI_CONTROL_RULES =
+  'Luôn trả lời bằng tiếng Việt. ' +
   'Không sử dụng giới tính, tuổi, dân tộc, tôn giáo làm tiêu chí. ' +
   'Không tự tạo kinh nghiệm hoặc kỹ năng không có trong CV/hồ sơ. ' +
   'Luôn trả giải thích rõ ràng (explanation/reason). ' +
@@ -45,6 +46,7 @@ const COMMON_AI_CONTROL_RULES =
 export class AiService {
   private readonly logger = new Logger(AiService.name);
   private readonly rankingCacheTtlSeconds = 3600;
+  private readonly suggestCacheTtlSeconds = 3600;
 
   constructor(
     @Inject(AI_CLIENT) private readonly aiClient: AiClient,
@@ -64,14 +66,14 @@ export class AiService {
     try {
       return JSON.parse(cleaned) as T;
     } catch {
-      throw new BadGatewayException('AI returned invalid JSON');
+      throw new BadGatewayException('AI trả về định dạng JSON không hợp lệ');
     }
   }
 
   /** Trích xuất plain text từ file .pdf (pdf-parse) hoặc .docx (mammoth); ném 400 nếu file rỗng/lỗi. */
   async extractTextFromFile(filePath: string): Promise<string> {
     if (!filePath || !existsSync(filePath)) {
-      throw new BadRequestException('Cannot extract text from file');
+      throw new BadRequestException('Không thể trích xuất nội dung từ file');
     }
 
     const ext = extname(filePath).toLowerCase();
@@ -90,26 +92,26 @@ export class AiService {
         const result = await mammoth.extractRawText({ path: filePath });
         text = result.value ?? '';
       } else {
-        throw new BadRequestException('Cannot extract text from file');
+        throw new BadRequestException('Không thể trích xuất nội dung từ file');
       }
 
       const trimmed = text.trim();
       if (!trimmed) {
-        throw new BadRequestException('Cannot extract text from file');
+        throw new BadRequestException('Không thể trích xuất nội dung từ file');
       }
       return trimmed;
     } catch (error) {
       if (error instanceof BadRequestException) {
         throw error;
       }
-      throw new BadRequestException('Cannot extract text from file');
+      throw new BadRequestException('Không thể trích xuất nội dung từ file');
     }
   }
 
   private async assertCvAccess(user: CurrentUserPayload, cvId: string) {
     const cv = await this.prisma.cvFile.findUnique({ where: { id: cvId } });
     if (!cv) {
-      throw new NotFoundException('CV file not found');
+      throw new NotFoundException('Không tìm thấy file CV');
     }
 
     const ability = this.caslAbilityFactory.createForUser({
@@ -117,9 +119,7 @@ export class AiService {
       role: user.role,
     });
     if (!ability.can(Action.Read, subject('CvFile', cv as never))) {
-      throw new ForbiddenException(
-        'You do not have permission to access this CV',
-      );
+      throw new ForbiddenException('Bạn không có quyền truy cập CV này');
     }
 
     return cv;
@@ -140,7 +140,7 @@ export class AiService {
       },
     });
     if (!job) {
-      throw new NotFoundException('Job not found');
+      throw new NotFoundException('Không tìm thấy tin tuyển dụng');
     }
 
     const ability = this.caslAbilityFactory.createForUser({
@@ -149,7 +149,7 @@ export class AiService {
     });
     if (!ability.can(Action.Read, subject('Job', job as never))) {
       throw new ForbiddenException(
-        'You do not have permission to access this job',
+        'Bạn không có quyền truy cập tin tuyển dụng này',
       );
     }
 
@@ -158,7 +158,10 @@ export class AiService {
 
   // ==================== Candidate AI ====================
 
-  /** AI-CAN-01: Phân tích cấu trúc CV (skills, experiences, educations, certificates) và lưu lịch sử. */
+  /**
+   * AI-CAN-01: Phân tích cấu trúc CV (summary, skills, experiences, educations, certificates),
+   * lưu AiAnalysisHistory và đối chiếu lệch kỹ năng với CandidateSkill (profileMismatch) ở mức cảnh báo.
+   */
   async analyzeCv(
     user: CurrentUserPayload,
     cvId: string,
@@ -167,17 +170,27 @@ export class AiService {
     const cv = await this.assertCvAccess(user, cvId);
     const cvText = await this.extractTextFromFile(cv.filePath);
 
-    const systemPrompt = `Bạn là AI phân tích CV. ${COMMON_AI_CONTROL_RULES}`;
+    const systemPrompt =
+      'Bạn là AI phân tích CV. ' +
+      'Phân biệt rõ phần PROFILE/SUMMARY (mục tiêu nghề nghiệp, tóm tắt bản thân) với WORK EXPERIENCE (kinh nghiệm làm việc thực tế tại công ty). ' +
+      'Tuyệt đối không đưa đoạn PROFILE/SUMMARY vào mảng experiences; đưa đoạn tóm tắt đó vào trường summary. ' +
+      COMMON_AI_CONTROL_RULES;
+
     const focusNote = dto?.focus ? `\nLưu ý tập trung: ${dto.focus}` : '';
     const userPrompt =
       `Phân tích CV sau và trả JSON với cấu trúc: ` +
-      `{ "skills": string[], "experiences": [{ "company": string, "position": string, "startDate": string, "endDate": string, "description": string }], ` +
+      `{ "summary": string, "skills": string[], "experiences": [{ "company": string, "position": string, "startDate": string, "endDate": string, "description": string }], ` +
       `"educations": [{ "school": string, "degree": string, "major": string, "startDate": string, "endDate": string }], ` +
       `"certificates": string[], "missingInfo": string[], "needManualCheck": string[], "explanation": string }.` +
       `${focusNote}\n\nCV:\n${cvText}`;
 
     const raw = await this.aiClient.chat(userPrompt, systemPrompt);
-    const parsed = this.parseAiJson<Record<string, unknown>>(raw);
+    const parsed = this.parseAiJson<{
+      summary?: string;
+      skills?: string[];
+      experiences?: unknown[];
+      [key: string]: unknown;
+    }>(raw);
 
     await this.prisma.aiAnalysisHistory.create({
       data: {
@@ -191,7 +204,48 @@ export class AiService {
       },
     });
 
-    return parsed;
+    // Đối chiếu kỹ năng trích xuất từ CV với CandidateSkill trong hồ sơ (mức 2: chỉ cảnh báo, không tự ghi DB)
+    const profileSkills = await this.prisma.candidateSkill.findMany({
+      where: { candidateId: user.userId },
+      select: { name: true },
+    });
+
+    const cvSkillsRaw = Array.isArray(parsed.skills) ? parsed.skills : [];
+    const cvSkillMap = new Map<string, string>();
+    for (const s of cvSkillsRaw) {
+      if (typeof s === 'string' && s.trim()) {
+        cvSkillMap.set(s.trim().toLowerCase(), s.trim());
+      }
+    }
+
+    const profileSkillMap = new Map<string, string>();
+    for (const s of profileSkills) {
+      if (s.name.trim()) {
+        profileSkillMap.set(s.name.trim().toLowerCase(), s.name.trim());
+      }
+    }
+
+    const missingInProfile: string[] = [];
+    for (const [norm, original] of cvSkillMap.entries()) {
+      if (!profileSkillMap.has(norm)) {
+        missingInProfile.push(original);
+      }
+    }
+
+    const extraInProfile: string[] = [];
+    for (const [norm, original] of profileSkillMap.entries()) {
+      if (!cvSkillMap.has(norm)) {
+        extraInProfile.push(original);
+      }
+    }
+
+    return {
+      ...parsed,
+      profileMismatch: {
+        missingInProfile,
+        extraInProfile,
+      },
+    };
   }
 
   /** AI-CAN-02: Chấm điểm chất lượng CV (0-100) kèm điểm mạnh, điểm cần cải thiện và lưu lịch sử. */
@@ -222,41 +276,109 @@ export class AiService {
     return parsed;
   }
 
-  /** AI-CAN-03: Đối chiếu kỹ năng/kinh nghiệm của Candidate với top 20 job APPROVED còn hạn để gợi ý việc làm. */
-  async suggestJobs(user: CurrentUserPayload) {
-    const [skills, experiences, jobs] = await Promise.all([
-      this.prisma.candidateSkill.findMany({
-        where: { candidateId: user.userId },
-      }),
-      this.prisma.candidateExperience.findMany({
-        where: { candidateId: user.userId },
-      }),
-      this.prisma.job.findMany({
+  /**
+   * AI-CAN-03: Gợi ý việc làm phù hợp cho Candidate:
+   * - Nếu truyền cvId: tận dụng AiAnalysisHistory mới nhất của CV đó (hoặc chạy analyzeCv ngầm nếu chưa có).
+   * - Nếu không truyền cvId: dùng CandidateSkill + CandidateExperience trong hồ sơ.
+   * - Enrich kết quả từ DB (jobTitle, companyName, location, salaryMin, salaryMax, employmentType).
+   * - Cache kết quả đã enrich vào Redis TTL 3600s theo key `ai:suggest:${candidateId}:${cvId ?? 'profile'}`.
+   */
+  async suggestJobs(user: CurrentUserPayload, cvId?: string) {
+    const cacheKey = `ai:suggest:${user.userId}:${cvId ?? 'profile'}`;
+
+    // Kiểm tra quyền truy cập CV trước khi đọc cache nếu có cvId
+    if (cvId) {
+      await this.assertCvAccess(user, cvId);
+    }
+
+    try {
+      const cached = await this.redisService.getValue(cacheKey);
+      if (cached) {
+        return JSON.parse(cached) as Record<string, unknown>;
+      }
+    } catch (err) {
+      this.logger.warn(
+        `Redis read error for ${cacheKey}: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
+
+    let candidateSummary: Record<string, unknown>;
+
+    if (cvId) {
+      // Tìm lịch sử analyze mới nhất của CV này
+      const histories = await this.prisma.aiAnalysisHistory.findMany({
         where: {
-          status: JobStatus.APPROVED,
-          OR: [{ deadline: null }, { deadline: { gt: new Date() } }],
+          targetType: AiTargetType.CV,
+          targetId: cvId,
+          createdBy: user.userId,
         },
-        take: 20,
         orderBy: { createdAt: 'desc' },
-        include: {
-          skills: true,
-          company: { select: { id: true, name: true } },
-        },
-      }),
-    ]);
+        take: 10,
+      });
+
+      const latestAnalyze = histories.find(
+        (h) =>
+          typeof h.resultJson === 'object' &&
+          h.resultJson !== null &&
+          (h.resultJson as Record<string, unknown>).type === 'analyze',
+      );
+
+      if (latestAnalyze) {
+        const json = latestAnalyze.resultJson as Record<string, unknown>;
+        candidateSummary = {
+          source: 'cv_analysis',
+          skills: json.skills ?? [],
+          experiences: json.experiences ?? [],
+        };
+      } else {
+        // Chưa có lịch sử analyze -> tự động chạy analyzeCv ngầm trước
+        const analyzed = await this.analyzeCv(user, cvId);
+        candidateSummary = {
+          source: 'cv_analysis',
+          skills: analyzed.skills ?? [],
+          experiences: analyzed.experiences ?? [],
+        };
+      }
+    } else {
+      const [skills, experiences] = await Promise.all([
+        this.prisma.candidateSkill.findMany({
+          where: { candidateId: user.userId },
+        }),
+        this.prisma.candidateExperience.findMany({
+          where: { candidateId: user.userId },
+        }),
+      ]);
+
+      candidateSummary = {
+        source: 'candidate_profile',
+        skills: skills.map((s) => ({ name: s.name, level: s.level })),
+        experiences: experiences.map((e) => ({
+          companyName: e.companyName,
+          position: e.position,
+          description: e.description,
+        })),
+      };
+    }
+
+    const jobs = await this.prisma.job.findMany({
+      where: {
+        status: JobStatus.APPROVED,
+        company: { isLocked: false },
+        OR: [{ deadline: null }, { deadline: { gt: new Date() } }],
+      },
+      take: 20,
+      orderBy: { createdAt: 'desc' },
+      include: {
+        skills: true,
+        company: { select: { id: true, name: true } },
+      },
+    });
 
     if (jobs.length === 0) {
       return { suggestions: [] };
     }
 
-    const candidateSummary = {
-      skills: skills.map((s) => ({ name: s.name, level: s.level })),
-      experiences: experiences.map((e) => ({
-        companyName: e.companyName,
-        position: e.position,
-        description: e.description,
-      })),
-    };
+    const jobMap = new Map(jobs.map((j) => [j.id, j]));
 
     const jobSummaries = jobs.map((j) => ({
       jobId: j.id,
@@ -271,7 +393,7 @@ export class AiService {
     const systemPrompt = `Bạn là AI gợi ý việc làm phù hợp cho ứng viên. ${COMMON_AI_CONTROL_RULES}`;
     const userPrompt =
       `So sánh hồ sơ ứng viên với danh sách công việc sau và trả JSON với cấu trúc: ` +
-      `{ "suggestions": [{ "jobId": number, "similarity": number (0-100), "matchedSkills": string[], "missingSkills": string[], "reason": string }], "needManualCheck": string[], "explanation": string }.\n\n` +
+      `{ "suggestions": [{ "jobId": string, "similarity": number (0-100), "matchedSkills": string[], "missingSkills": string[], "reason": string }], "needManualCheck": string[], "explanation": string }.\n\n` +
       `Hồ sơ ứng viên:\n${JSON.stringify(candidateSummary)}\n\nDanh sách công việc:\n${JSON.stringify(jobSummaries)}`;
 
     const raw = await this.aiClient.chat(userPrompt, systemPrompt);
@@ -286,28 +408,54 @@ export class AiService {
       [key: string]: unknown;
     }>(raw);
 
-    const suggestions = Array.isArray(parsed.suggestions)
-      ? [...parsed.suggestions].sort(
-          (a, b) => (b.similarity ?? 0) - (a.similarity ?? 0),
-        )
-      : [];
+    const enrichedSuggestions = (Array.isArray(parsed.suggestions)
+      ? [...parsed.suggestions]
+      : []
+    )
+      .filter((item) => jobMap.has(item.jobId))
+      .sort((a, b) => (b.similarity ?? 0) - (a.similarity ?? 0))
+      .map((item) => {
+        const job = jobMap.get(item.jobId)!;
+        return {
+          ...item,
+          jobTitle: job.title,
+          companyName: job.company.name,
+          location: job.location,
+          salaryMin: job.salaryMin,
+          salaryMax: job.salaryMax,
+          employmentType: job.employmentType,
+        };
+      });
 
     const result = {
       ...parsed,
-      suggestions,
+      suggestions: enrichedSuggestions,
     };
 
     await this.prisma.aiAnalysisHistory.create({
       data: {
         targetType: AiTargetType.MATCH,
-        targetId: user.userId,
+        targetId: cvId ?? user.userId,
         resultJson: {
           type: 'suggest_jobs',
+          cvId: cvId ?? null,
           ...result,
         } as Prisma.InputJsonValue,
         createdBy: user.userId,
       },
     });
+
+    try {
+      await this.redisService.setValue(
+        cacheKey,
+        JSON.stringify(result),
+        this.suggestCacheTtlSeconds,
+      );
+    } catch (err) {
+      this.logger.warn(
+        `Redis write error for ${cacheKey}: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
 
     return result;
   }
@@ -401,7 +549,7 @@ export class AiService {
     const job = await this.assertJobAccess(user, dto.jobId);
     const cv = await this.prisma.cvFile.findUnique({ where: { id: dto.cvId } });
     if (!cv) {
-      throw new NotFoundException('CV file not found');
+      throw new NotFoundException('Không tìm thấy file CV');
     }
 
     const cvText = await this.extractTextFromFile(cv.filePath);
@@ -447,6 +595,14 @@ export class AiService {
       },
       include: {
         cvFile: true,
+        candidate: {
+          select: {
+            email: true,
+            candidateProfile: {
+              select: { fullName: true },
+            },
+          },
+        },
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -454,10 +610,16 @@ export class AiService {
     const rankedResults: Array<{
       applicationId: string;
       candidateId: string;
+      candidateEmail: string;
+      candidateName: string | null;
       cvId: string;
+      cvFileName: string;
+      status: ApplicationStatus;
+      appliedAt: Date;
       overallScore: number;
       matchedSkills: string[];
       missingSkills: string[];
+      explanation?: string;
       createdAt: Date;
     }> = [];
 
@@ -481,41 +643,58 @@ export class AiService {
       }
 
       if (!matchResult) {
-        const cvText = await this.extractTextFromFile(app.cvFile.filePath);
-        const freshResult = await this.runMatchInternal(job, cvText);
-        matchResult = freshResult;
-
-        await this.prisma.aiAnalysisHistory.create({
-          data: {
-            targetType: AiTargetType.MATCH,
-            targetId: app.id,
-            resultJson: {
-              jobId: query.jobId,
-              cvId: app.cvId,
-              applicationId: app.id,
-              ...freshResult,
-            } as Prisma.InputJsonValue,
-            createdBy: user.userId,
-          },
-        });
-
         try {
-          await this.redisService.setValue(
-            cacheKey,
-            JSON.stringify(freshResult),
-            this.rankingCacheTtlSeconds,
-          );
+          const cvText = await this.extractTextFromFile(app.cvFile.filePath);
+          const freshResult = await this.runMatchInternal(job, cvText);
+          matchResult = freshResult;
+
+          await this.prisma.aiAnalysisHistory.create({
+            data: {
+              targetType: AiTargetType.MATCH,
+              targetId: app.id,
+              resultJson: {
+                jobId: query.jobId,
+                cvId: app.cvId,
+                applicationId: app.id,
+                ...freshResult,
+              } as Prisma.InputJsonValue,
+              createdBy: user.userId,
+            },
+          });
+
+          try {
+            await this.redisService.setValue(
+              cacheKey,
+              JSON.stringify(freshResult),
+              this.rankingCacheTtlSeconds,
+            );
+          } catch (err) {
+            this.logger.warn(
+              `Redis write error for ${cacheKey}: ${err instanceof Error ? err.message : String(err)}`,
+            );
+          }
         } catch (err) {
+          // Nếu 1 CV bị lỗi đọc file (vd file seed không tồn tại trên đĩa), không làm sập toàn bộ danh sách ranking
           this.logger.warn(
-            `Redis write error for ${cacheKey}: ${err instanceof Error ? err.message : String(err)}`,
+            `Skip ranking AI for application ${app.id}: ${err instanceof Error ? err.message : String(err)}`,
           );
+          matchResult = {
+            overallScore: 0,
+            matchedSkills: [],
+            missingSkills: [],
+          };
         }
       }
 
       rankedResults.push({
         applicationId: app.id,
         candidateId: app.candidateId,
+        candidateEmail: app.candidate.email,
+        candidateName: app.candidate.candidateProfile?.fullName ?? null,
         cvId: app.cvId,
+        cvFileName: app.cvFile.fileName,
+        status: app.status,
+        appliedAt: app.createdAt,
         overallScore: Number(matchResult.overallScore ?? 0),
         matchedSkills: Array.isArray(matchResult.matchedSkills)
           ? matchResult.matchedSkills
@@ -523,6 +702,8 @@ export class AiService {
         missingSkills: Array.isArray(matchResult.missingSkills)
           ? matchResult.missingSkills
           : [],
+        explanation:
+          (matchResult as { explanation?: string }).explanation ?? undefined,
         createdAt: app.createdAt,
       });
     }

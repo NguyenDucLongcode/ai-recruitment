@@ -7,6 +7,7 @@ import {
   CandidateEducation,
   CandidateExperience,
   CandidateProfile,
+  CandidateProject,
   CandidateSkill,
   Company,
   CvFile,
@@ -28,6 +29,7 @@ export type AppSubjects =
       CandidateExperience: CandidateExperience;
       CandidateEducation: CandidateEducation;
       CandidateCertificate: CandidateCertificate;
+      CandidateProject: CandidateProject;
     }>
   | 'all';
 
@@ -59,6 +61,7 @@ export class CaslAbilityFactory {
       can(Action.Manage, 'CandidateExperience', { candidateId: user.id });
       can(Action.Manage, 'CandidateEducation', { candidateId: user.id });
       can(Action.Manage, 'CandidateCertificate', { candidateId: user.id });
+      can(Action.Manage, 'CandidateProject', { candidateId: user.id });
       can(Action.Read, 'Job');
       // Candidate chỉ tạo/đọc/rút (update) đơn ứng tuyển của chính mình
       can(Action.Create, 'Application', { candidateId: user.id });

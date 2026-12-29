@@ -3,6 +3,7 @@ import {
   BadRequestException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { createReadStream, existsSync, promises as fsPromises } from 'fs';
@@ -11,14 +12,17 @@ import { Action } from '../../../core/security/casl/action.enum';
 import { CaslAbilityFactory } from '../../../core/security/casl/casl-ability.factory';
 import { AiTargetType } from '../../../generated/prisma/enums';
 import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
+import { RedisService } from '../../../infrastructure/redis/redis.service';
 import { CreateCertificateDto } from '../dto/create-certificate.dto';
 import { CreateEducationDto } from '../dto/create-education.dto';
 import { CreateExperienceDto } from '../dto/create-experience.dto';
+import { CreateProjectDto } from '../dto/create-project.dto';
 import { CreateSkillDto } from '../dto/create-skill.dto';
 import { UpdateCertificateDto } from '../dto/update-certificate.dto';
 import { UpdateEducationDto } from '../dto/update-education.dto';
 import { UpdateExperienceDto } from '../dto/update-experience.dto';
 import { UpdateProfileDto } from '../dto/update-profile.dto';
+import { UpdateProjectDto } from '../dto/update-project.dto';
 import { UpdateSkillDto } from '../dto/update-skill.dto';
 
 type OwnedSubjectName =
@@ -26,16 +30,44 @@ type OwnedSubjectName =
   | 'CandidateSkill'
   | 'CandidateExperience'
   | 'CandidateEducation'
-  | 'CandidateCertificate';
+  | 'CandidateCertificate'
+  | 'CandidateProject';
 
 /**
- * Service quản lý hồ sơ, kỹ năng, kinh nghiệm, học vấn, chứng chỉ, CV và lịch sử AI của ứng viên.
+ * Chuẩn hóa tên file UTF-8 để khắc phục lỗi mojibake do Multer/busboy mặc định decode originalname theo latin1.
+ */
+function normalizeUtf8Filename(originalname: string): string {
+  // Nếu chuỗi đã chứa ký tự Unicode ngoài bảng Latin-1 (> 0xFF) thì đã là UTF-8 chuẩn
+  if (/[^\u0000-\u00ff]/.test(originalname)) {
+    return originalname;
+  }
+  const decoded = Buffer.from(originalname, 'latin1').toString('utf8');
+  // Chỉ dùng kết quả decode khi không chứa ký tự lỗi thay thế (U+FFFD) và khác chuỗi gốc
+  if (!decoded.includes('\uFFFD') && decoded !== originalname) {
+    return decoded;
+  }
+  return originalname;
+}
+
+/** Chuyển chuỗi YYYY-MM (hoặc YYYY-MM-DD) sang Date UTC hợp lệ. */
+function parseFlexibleDate(value: string): Date {
+  if (/^\d{4}-\d{2}$/.test(value)) {
+    return new Date(`${value}-01T00:00:00.000Z`);
+  }
+  return new Date(value);
+}
+
+/**
+ * Service quản lý hồ sơ, kỹ năng, kinh nghiệm, học vấn, chứng chỉ, dự án, CV và lịch sử AI của ứng viên.
  */
 @Injectable()
 export class CandidateService {
+  private readonly logger = new Logger(CandidateService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly caslAbilityFactory: CaslAbilityFactory,
+    private readonly redisService: RedisService,
   ) {}
 
   /** Kiểm tra quyền sở hữu tài nguyên bằng CASL; ném 403 nếu bản ghi không thuộc ứng viên hiện tại. */
@@ -52,7 +84,23 @@ export class CandidateService {
 
     if (!ability.can(action, subject(subjectName, record as never))) {
       throw new ForbiddenException(
-        'You do not have permission to access this resource',
+        'Bạn không có quyền truy cập tài nguyên này',
+      );
+    }
+  }
+
+  /** Xóa toàn bộ cache gợi ý việc làm AI của candidate khi danh sách CV thay đổi. */
+  private async invalidateSuggestCache(userId: string): Promise<void> {
+    try {
+      const keys = await this.redisService.keys(`ai:suggest:${userId}:*`);
+      if (keys.length > 0) {
+        await this.redisService.del(...keys);
+      }
+    } catch (err) {
+      this.logger.warn(
+        `Không thể xóa cache suggest cho user ${userId}: ${
+          err instanceof Error ? err.message : String(err)
+        }`,
       );
     }
   }
@@ -105,7 +153,7 @@ export class CandidateService {
       where: { id },
     });
     if (!skill) {
-      throw new NotFoundException('Skill not found');
+      throw new NotFoundException('Không tìm thấy kỹ năng');
     }
 
     this.assertOwnership(user, Action.Update, 'CandidateSkill', skill);
@@ -125,13 +173,13 @@ export class CandidateService {
       where: { id },
     });
     if (!skill) {
-      throw new NotFoundException('Skill not found');
+      throw new NotFoundException('Không tìm thấy kỹ năng');
     }
 
     this.assertOwnership(user, Action.Delete, 'CandidateSkill', skill);
 
     await this.prisma.candidateSkill.delete({ where: { id } });
-    return { message: 'Skill deleted successfully' };
+    return { message: 'Đã xóa kỹ năng thành công' };
   }
 
   // ==================== Experiences ====================
@@ -149,8 +197,8 @@ export class CandidateService {
         candidateId: userId,
         companyName: dto.companyName,
         position: dto.position,
-        startDate: new Date(dto.startDate),
-        endDate: dto.endDate ? new Date(dto.endDate) : undefined,
+        startDate: parseFlexibleDate(dto.startDate),
+        endDate: dto.endDate ? parseFlexibleDate(dto.endDate) : undefined,
         description: dto.description,
       },
     });
@@ -165,18 +213,30 @@ export class CandidateService {
       where: { id },
     });
     if (!experience) {
-      throw new NotFoundException('Experience not found');
+      throw new NotFoundException('Không tìm thấy kinh nghiệm làm việc');
     }
 
     this.assertOwnership(user, Action.Update, 'CandidateExperience', experience);
+
+    const nextStart = dto.startDate
+      ? parseFlexibleDate(dto.startDate)
+      : experience.startDate;
+    const nextEnd = dto.endDate
+      ? parseFlexibleDate(dto.endDate)
+      : experience.endDate;
+
+    // Kiểm tra lại ràng buộc ngày khi chỉ cập nhật 1 trong 2 trường startDate/endDate
+    if (nextEnd && nextEnd <= nextStart) {
+      throw new BadRequestException('Tháng kết thúc phải sau tháng bắt đầu');
+    }
 
     return this.prisma.candidateExperience.update({
       where: { id },
       data: {
         companyName: dto.companyName,
         position: dto.position,
-        startDate: dto.startDate ? new Date(dto.startDate) : undefined,
-        endDate: dto.endDate ? new Date(dto.endDate) : undefined,
+        startDate: dto.startDate ? parseFlexibleDate(dto.startDate) : undefined,
+        endDate: dto.endDate ? parseFlexibleDate(dto.endDate) : undefined,
         description: dto.description,
       },
     });
@@ -187,13 +247,13 @@ export class CandidateService {
       where: { id },
     });
     if (!experience) {
-      throw new NotFoundException('Experience not found');
+      throw new NotFoundException('Không tìm thấy kinh nghiệm làm việc');
     }
 
     this.assertOwnership(user, Action.Delete, 'CandidateExperience', experience);
 
     await this.prisma.candidateExperience.delete({ where: { id } });
-    return { message: 'Experience deleted successfully' };
+    return { message: 'Đã xóa kinh nghiệm thành công' };
   }
 
   // ==================== Educations ====================
@@ -212,8 +272,8 @@ export class CandidateService {
         school: dto.school,
         degree: dto.degree,
         major: dto.major,
-        startDate: new Date(dto.startDate),
-        endDate: dto.endDate ? new Date(dto.endDate) : undefined,
+        startDate: parseFlexibleDate(dto.startDate),
+        endDate: dto.endDate ? parseFlexibleDate(dto.endDate) : undefined,
       },
     });
   }
@@ -227,10 +287,21 @@ export class CandidateService {
       where: { id },
     });
     if (!education) {
-      throw new NotFoundException('Education not found');
+      throw new NotFoundException('Không tìm thấy thông tin học vấn');
     }
 
     this.assertOwnership(user, Action.Update, 'CandidateEducation', education);
+
+    const nextStart = dto.startDate
+      ? parseFlexibleDate(dto.startDate)
+      : education.startDate;
+    const nextEnd = dto.endDate
+      ? parseFlexibleDate(dto.endDate)
+      : education.endDate;
+
+    if (nextEnd && nextEnd <= nextStart) {
+      throw new BadRequestException('Tháng kết thúc phải sau tháng bắt đầu');
+    }
 
     return this.prisma.candidateEducation.update({
       where: { id },
@@ -238,8 +309,8 @@ export class CandidateService {
         school: dto.school,
         degree: dto.degree,
         major: dto.major,
-        startDate: dto.startDate ? new Date(dto.startDate) : undefined,
-        endDate: dto.endDate ? new Date(dto.endDate) : undefined,
+        startDate: dto.startDate ? parseFlexibleDate(dto.startDate) : undefined,
+        endDate: dto.endDate ? parseFlexibleDate(dto.endDate) : undefined,
       },
     });
   }
@@ -249,13 +320,13 @@ export class CandidateService {
       where: { id },
     });
     if (!education) {
-      throw new NotFoundException('Education not found');
+      throw new NotFoundException('Không tìm thấy thông tin học vấn');
     }
 
     this.assertOwnership(user, Action.Delete, 'CandidateEducation', education);
 
     await this.prisma.candidateEducation.delete({ where: { id } });
-    return { message: 'Education deleted successfully' };
+    return { message: 'Đã xóa thông tin học vấn thành công' };
   }
 
   // ==================== Certificates ====================
@@ -273,7 +344,7 @@ export class CandidateService {
         candidateId: userId,
         name: dto.name,
         issuer: dto.issuer,
-        issuedAt: dto.issuedAt ? new Date(dto.issuedAt) : undefined,
+        issuedAt: dto.issuedAt ? parseFlexibleDate(dto.issuedAt) : undefined,
       },
     });
   }
@@ -287,7 +358,7 @@ export class CandidateService {
       where: { id },
     });
     if (!certificate) {
-      throw new NotFoundException('Certificate not found');
+      throw new NotFoundException('Không tìm thấy chứng chỉ');
     }
 
     this.assertOwnership(
@@ -302,7 +373,7 @@ export class CandidateService {
       data: {
         name: dto.name,
         issuer: dto.issuer,
-        issuedAt: dto.issuedAt ? new Date(dto.issuedAt) : undefined,
+        issuedAt: dto.issuedAt ? parseFlexibleDate(dto.issuedAt) : undefined,
       },
     });
   }
@@ -312,7 +383,7 @@ export class CandidateService {
       where: { id },
     });
     if (!certificate) {
-      throw new NotFoundException('Certificate not found');
+      throw new NotFoundException('Không tìm thấy chứng chỉ');
     }
 
     this.assertOwnership(
@@ -323,18 +394,96 @@ export class CandidateService {
     );
 
     await this.prisma.candidateCertificate.delete({ where: { id } });
-    return { message: 'Certificate deleted successfully' };
+    return { message: 'Đã xóa chứng chỉ thành công' };
+  }
+
+  // ==================== Projects ====================
+
+  /** Lấy danh sách dự án cá nhân của ứng viên hiện tại. */
+  async getProjects(userId: string) {
+    return this.prisma.candidateProject.findMany({
+      where: { candidateId: userId },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  /** Thêm mới dự án cá nhân cho ứng viên hiện tại. */
+  async createProject(userId: string, dto: CreateProjectDto) {
+    return this.prisma.candidateProject.create({
+      data: {
+        candidateId: userId,
+        name: dto.name,
+        role: dto.role,
+        description: dto.description,
+        technologies: dto.technologies,
+        link: dto.link,
+        startDate: dto.startDate,
+        endDate: dto.endDate,
+      },
+    });
+  }
+
+  /** Cập nhật dự án cá nhân; kiểm tra ownership qua CASL và tính hợp lệ ngày tháng. */
+  async updateProject(
+    user: CurrentUserPayload,
+    id: string,
+    dto: UpdateProjectDto,
+  ) {
+    const project = await this.prisma.candidateProject.findUnique({
+      where: { id },
+    });
+    if (!project) {
+      throw new NotFoundException('Không tìm thấy dự án');
+    }
+
+    this.assertOwnership(user, Action.Update, 'CandidateProject', project);
+
+    const nextStart = dto.startDate ?? project.startDate;
+    const nextEnd = dto.endDate ?? project.endDate;
+    if (nextStart && nextEnd && nextEnd <= nextStart) {
+      throw new BadRequestException('Tháng kết thúc phải sau tháng bắt đầu');
+    }
+
+    return this.prisma.candidateProject.update({
+      where: { id },
+      data: {
+        name: dto.name,
+        role: dto.role,
+        description: dto.description,
+        technologies: dto.technologies,
+        link: dto.link,
+        startDate: dto.startDate,
+        endDate: dto.endDate,
+      },
+    });
+  }
+
+  /** Xóa dự án cá nhân; kiểm tra ownership qua CASL. */
+  async deleteProject(user: CurrentUserPayload, id: string) {
+    const project = await this.prisma.candidateProject.findUnique({
+      where: { id },
+    });
+    if (!project) {
+      throw new NotFoundException('Không tìm thấy dự án');
+    }
+
+    this.assertOwnership(user, Action.Delete, 'CandidateProject', project);
+
+    await this.prisma.candidateProject.delete({ where: { id } });
+    return { message: 'Đã xóa dự án thành công' };
   }
 
   // ==================== CV Files ====================
 
-  /** Lưu thông tin file CV đã upload lên đĩa; tự động đặt mặc định nếu đây là CV đầu tiên. */
+  /** Lưu thông tin file CV đã upload lên đĩa (chuẩn hóa tên UTF-8); tự động đặt mặc định nếu đây là CV đầu tiên. */
   async uploadCv(userId: string, file: Express.Multer.File) {
     if (!file) {
-      throw new BadRequestException('CV file is required');
+      throw new BadRequestException('Vui lòng chọn file CV');
     }
 
-    return this.prisma.$transaction(async (tx) => {
+    const normalizedFileName = normalizeUtf8Filename(file.originalname);
+
+    const created = await this.prisma.$transaction(async (tx) => {
       const existingCount = await tx.cvFile.count({
         where: { candidateId: userId },
       });
@@ -342,12 +491,15 @@ export class CandidateService {
       return tx.cvFile.create({
         data: {
           candidateId: userId,
-          fileName: file.originalname,
+          fileName: normalizedFileName,
           filePath: file.path,
           isDefault: existingCount === 0,
         },
       });
     });
+
+    await this.invalidateSuggestCache(userId);
+    return created;
   }
 
   async getCvs(userId: string) {
@@ -361,7 +513,7 @@ export class CandidateService {
   async setDefaultCv(user: CurrentUserPayload, id: string) {
     const cv = await this.prisma.cvFile.findUnique({ where: { id } });
     if (!cv) {
-      throw new NotFoundException('CV file not found');
+      throw new NotFoundException('Không tìm thấy file CV');
     }
 
     this.assertOwnership(user, Action.Update, 'CvFile', cv);
@@ -383,7 +535,7 @@ export class CandidateService {
   async deleteCv(user: CurrentUserPayload, id: string) {
     const cv = await this.prisma.cvFile.findUnique({ where: { id } });
     if (!cv) {
-      throw new NotFoundException('CV file not found');
+      throw new NotFoundException('Không tìm thấy file CV');
     }
 
     this.assertOwnership(user, Action.Delete, 'CvFile', cv);
@@ -408,23 +560,25 @@ export class CandidateService {
     try {
       await fsPromises.unlink(cv.filePath);
     } catch {
-      // Ignore if file already missing on disk
+      // Bỏ qua nếu file vật lý không còn trên đĩa
     }
 
-    return { message: 'CV deleted successfully' };
+    await this.invalidateSuggestCache(cv.candidateId);
+
+    return { message: 'Đã xóa CV thành công' };
   }
 
   /** Kiểm tra quyền CASL (chủ sở hữu hoặc ADMIN) và mở luồng đọc file CV để tải về. */
   async downloadCv(user: CurrentUserPayload, id: string) {
     const cv = await this.prisma.cvFile.findUnique({ where: { id } });
     if (!cv) {
-      throw new NotFoundException('CV file not found');
+      throw new NotFoundException('Không tìm thấy file CV');
     }
 
     this.assertOwnership(user, Action.Read, 'CvFile', cv);
 
     if (!existsSync(cv.filePath)) {
-      throw new NotFoundException('CV file not found on disk');
+      throw new NotFoundException('Không tìm thấy file CV trên hệ thống');
     }
 
     return {

@@ -244,6 +244,7 @@ export type UserWhereInput = {
   candidateExperiences?: Prisma.CandidateExperienceListRelationFilter
   candidateEducations?: Prisma.CandidateEducationListRelationFilter
   candidateCertificates?: Prisma.CandidateCertificateListRelationFilter
+  candidateProjects?: Prisma.CandidateProjectListRelationFilter
   recruiter?: Prisma.XOR<Prisma.RecruiterNullableScalarRelationFilter, Prisma.RecruiterWhereInput> | null
   createdJobs?: Prisma.JobListRelationFilter
   applications?: Prisma.ApplicationListRelationFilter
@@ -273,6 +274,7 @@ export type UserOrderByWithRelationInput = {
   candidateExperiences?: Prisma.CandidateExperienceOrderByRelationAggregateInput
   candidateEducations?: Prisma.CandidateEducationOrderByRelationAggregateInput
   candidateCertificates?: Prisma.CandidateCertificateOrderByRelationAggregateInput
+  candidateProjects?: Prisma.CandidateProjectOrderByRelationAggregateInput
   recruiter?: Prisma.RecruiterOrderByWithRelationInput
   createdJobs?: Prisma.JobOrderByRelationAggregateInput
   applications?: Prisma.ApplicationOrderByRelationAggregateInput
@@ -305,6 +307,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   candidateExperiences?: Prisma.CandidateExperienceListRelationFilter
   candidateEducations?: Prisma.CandidateEducationListRelationFilter
   candidateCertificates?: Prisma.CandidateCertificateListRelationFilter
+  candidateProjects?: Prisma.CandidateProjectListRelationFilter
   recruiter?: Prisma.XOR<Prisma.RecruiterNullableScalarRelationFilter, Prisma.RecruiterWhereInput> | null
   createdJobs?: Prisma.JobListRelationFilter
   applications?: Prisma.ApplicationListRelationFilter
@@ -370,6 +373,7 @@ export type UserCreateInput = {
   candidateExperiences?: Prisma.CandidateExperienceCreateNestedManyWithoutCandidateInput
   candidateEducations?: Prisma.CandidateEducationCreateNestedManyWithoutCandidateInput
   candidateCertificates?: Prisma.CandidateCertificateCreateNestedManyWithoutCandidateInput
+  candidateProjects?: Prisma.CandidateProjectCreateNestedManyWithoutCandidateInput
   recruiter?: Prisma.RecruiterCreateNestedOneWithoutUserInput
   createdJobs?: Prisma.JobCreateNestedManyWithoutCreatorInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutCandidateInput
@@ -399,6 +403,7 @@ export type UserUncheckedCreateInput = {
   candidateExperiences?: Prisma.CandidateExperienceUncheckedCreateNestedManyWithoutCandidateInput
   candidateEducations?: Prisma.CandidateEducationUncheckedCreateNestedManyWithoutCandidateInput
   candidateCertificates?: Prisma.CandidateCertificateUncheckedCreateNestedManyWithoutCandidateInput
+  candidateProjects?: Prisma.CandidateProjectUncheckedCreateNestedManyWithoutCandidateInput
   recruiter?: Prisma.RecruiterUncheckedCreateNestedOneWithoutUserInput
   createdJobs?: Prisma.JobUncheckedCreateNestedManyWithoutCreatorInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutCandidateInput
@@ -428,6 +433,7 @@ export type UserUpdateInput = {
   candidateExperiences?: Prisma.CandidateExperienceUpdateManyWithoutCandidateNestedInput
   candidateEducations?: Prisma.CandidateEducationUpdateManyWithoutCandidateNestedInput
   candidateCertificates?: Prisma.CandidateCertificateUpdateManyWithoutCandidateNestedInput
+  candidateProjects?: Prisma.CandidateProjectUpdateManyWithoutCandidateNestedInput
   recruiter?: Prisma.RecruiterUpdateOneWithoutUserNestedInput
   createdJobs?: Prisma.JobUpdateManyWithoutCreatorNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutCandidateNestedInput
@@ -457,6 +463,7 @@ export type UserUncheckedUpdateInput = {
   candidateExperiences?: Prisma.CandidateExperienceUncheckedUpdateManyWithoutCandidateNestedInput
   candidateEducations?: Prisma.CandidateEducationUncheckedUpdateManyWithoutCandidateNestedInput
   candidateCertificates?: Prisma.CandidateCertificateUncheckedUpdateManyWithoutCandidateNestedInput
+  candidateProjects?: Prisma.CandidateProjectUncheckedUpdateManyWithoutCandidateNestedInput
   recruiter?: Prisma.RecruiterUncheckedUpdateOneWithoutUserNestedInput
   createdJobs?: Prisma.JobUncheckedUpdateManyWithoutCreatorNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutCandidateNestedInput
@@ -674,6 +681,20 @@ export type UserUpdateOneRequiredWithoutCandidateCertificatesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCandidateCertificatesInput, Prisma.UserUpdateWithoutCandidateCertificatesInput>, Prisma.UserUncheckedUpdateWithoutCandidateCertificatesInput>
 }
 
+export type UserCreateNestedOneWithoutCandidateProjectsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCandidateProjectsInput, Prisma.UserUncheckedCreateWithoutCandidateProjectsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCandidateProjectsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutCandidateProjectsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCandidateProjectsInput, Prisma.UserUncheckedCreateWithoutCandidateProjectsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCandidateProjectsInput
+  upsert?: Prisma.UserUpsertWithoutCandidateProjectsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCandidateProjectsInput, Prisma.UserUpdateWithoutCandidateProjectsInput>, Prisma.UserUncheckedUpdateWithoutCandidateProjectsInput>
+}
+
 export type UserCreateNestedOneWithoutRecruiterInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutRecruiterInput, Prisma.UserUncheckedCreateWithoutRecruiterInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutRecruiterInput
@@ -804,6 +825,7 @@ export type UserCreateWithoutCandidateProfileInput = {
   candidateExperiences?: Prisma.CandidateExperienceCreateNestedManyWithoutCandidateInput
   candidateEducations?: Prisma.CandidateEducationCreateNestedManyWithoutCandidateInput
   candidateCertificates?: Prisma.CandidateCertificateCreateNestedManyWithoutCandidateInput
+  candidateProjects?: Prisma.CandidateProjectCreateNestedManyWithoutCandidateInput
   recruiter?: Prisma.RecruiterCreateNestedOneWithoutUserInput
   createdJobs?: Prisma.JobCreateNestedManyWithoutCreatorInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutCandidateInput
@@ -832,6 +854,7 @@ export type UserUncheckedCreateWithoutCandidateProfileInput = {
   candidateExperiences?: Prisma.CandidateExperienceUncheckedCreateNestedManyWithoutCandidateInput
   candidateEducations?: Prisma.CandidateEducationUncheckedCreateNestedManyWithoutCandidateInput
   candidateCertificates?: Prisma.CandidateCertificateUncheckedCreateNestedManyWithoutCandidateInput
+  candidateProjects?: Prisma.CandidateProjectUncheckedCreateNestedManyWithoutCandidateInput
   recruiter?: Prisma.RecruiterUncheckedCreateNestedOneWithoutUserInput
   createdJobs?: Prisma.JobUncheckedCreateNestedManyWithoutCreatorInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutCandidateInput
@@ -876,6 +899,7 @@ export type UserUpdateWithoutCandidateProfileInput = {
   candidateExperiences?: Prisma.CandidateExperienceUpdateManyWithoutCandidateNestedInput
   candidateEducations?: Prisma.CandidateEducationUpdateManyWithoutCandidateNestedInput
   candidateCertificates?: Prisma.CandidateCertificateUpdateManyWithoutCandidateNestedInput
+  candidateProjects?: Prisma.CandidateProjectUpdateManyWithoutCandidateNestedInput
   recruiter?: Prisma.RecruiterUpdateOneWithoutUserNestedInput
   createdJobs?: Prisma.JobUpdateManyWithoutCreatorNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutCandidateNestedInput
@@ -904,6 +928,7 @@ export type UserUncheckedUpdateWithoutCandidateProfileInput = {
   candidateExperiences?: Prisma.CandidateExperienceUncheckedUpdateManyWithoutCandidateNestedInput
   candidateEducations?: Prisma.CandidateEducationUncheckedUpdateManyWithoutCandidateNestedInput
   candidateCertificates?: Prisma.CandidateCertificateUncheckedUpdateManyWithoutCandidateNestedInput
+  candidateProjects?: Prisma.CandidateProjectUncheckedUpdateManyWithoutCandidateNestedInput
   recruiter?: Prisma.RecruiterUncheckedUpdateOneWithoutUserNestedInput
   createdJobs?: Prisma.JobUncheckedUpdateManyWithoutCreatorNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutCandidateNestedInput
@@ -932,6 +957,7 @@ export type UserCreateWithoutCvFilesInput = {
   candidateExperiences?: Prisma.CandidateExperienceCreateNestedManyWithoutCandidateInput
   candidateEducations?: Prisma.CandidateEducationCreateNestedManyWithoutCandidateInput
   candidateCertificates?: Prisma.CandidateCertificateCreateNestedManyWithoutCandidateInput
+  candidateProjects?: Prisma.CandidateProjectCreateNestedManyWithoutCandidateInput
   recruiter?: Prisma.RecruiterCreateNestedOneWithoutUserInput
   createdJobs?: Prisma.JobCreateNestedManyWithoutCreatorInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutCandidateInput
@@ -960,6 +986,7 @@ export type UserUncheckedCreateWithoutCvFilesInput = {
   candidateExperiences?: Prisma.CandidateExperienceUncheckedCreateNestedManyWithoutCandidateInput
   candidateEducations?: Prisma.CandidateEducationUncheckedCreateNestedManyWithoutCandidateInput
   candidateCertificates?: Prisma.CandidateCertificateUncheckedCreateNestedManyWithoutCandidateInput
+  candidateProjects?: Prisma.CandidateProjectUncheckedCreateNestedManyWithoutCandidateInput
   recruiter?: Prisma.RecruiterUncheckedCreateNestedOneWithoutUserInput
   createdJobs?: Prisma.JobUncheckedCreateNestedManyWithoutCreatorInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutCandidateInput
@@ -1004,6 +1031,7 @@ export type UserUpdateWithoutCvFilesInput = {
   candidateExperiences?: Prisma.CandidateExperienceUpdateManyWithoutCandidateNestedInput
   candidateEducations?: Prisma.CandidateEducationUpdateManyWithoutCandidateNestedInput
   candidateCertificates?: Prisma.CandidateCertificateUpdateManyWithoutCandidateNestedInput
+  candidateProjects?: Prisma.CandidateProjectUpdateManyWithoutCandidateNestedInput
   recruiter?: Prisma.RecruiterUpdateOneWithoutUserNestedInput
   createdJobs?: Prisma.JobUpdateManyWithoutCreatorNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutCandidateNestedInput
@@ -1032,6 +1060,7 @@ export type UserUncheckedUpdateWithoutCvFilesInput = {
   candidateExperiences?: Prisma.CandidateExperienceUncheckedUpdateManyWithoutCandidateNestedInput
   candidateEducations?: Prisma.CandidateEducationUncheckedUpdateManyWithoutCandidateNestedInput
   candidateCertificates?: Prisma.CandidateCertificateUncheckedUpdateManyWithoutCandidateNestedInput
+  candidateProjects?: Prisma.CandidateProjectUncheckedUpdateManyWithoutCandidateNestedInput
   recruiter?: Prisma.RecruiterUncheckedUpdateOneWithoutUserNestedInput
   createdJobs?: Prisma.JobUncheckedUpdateManyWithoutCreatorNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutCandidateNestedInput
@@ -1060,6 +1089,7 @@ export type UserCreateWithoutCandidateSkillsInput = {
   candidateExperiences?: Prisma.CandidateExperienceCreateNestedManyWithoutCandidateInput
   candidateEducations?: Prisma.CandidateEducationCreateNestedManyWithoutCandidateInput
   candidateCertificates?: Prisma.CandidateCertificateCreateNestedManyWithoutCandidateInput
+  candidateProjects?: Prisma.CandidateProjectCreateNestedManyWithoutCandidateInput
   recruiter?: Prisma.RecruiterCreateNestedOneWithoutUserInput
   createdJobs?: Prisma.JobCreateNestedManyWithoutCreatorInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutCandidateInput
@@ -1088,6 +1118,7 @@ export type UserUncheckedCreateWithoutCandidateSkillsInput = {
   candidateExperiences?: Prisma.CandidateExperienceUncheckedCreateNestedManyWithoutCandidateInput
   candidateEducations?: Prisma.CandidateEducationUncheckedCreateNestedManyWithoutCandidateInput
   candidateCertificates?: Prisma.CandidateCertificateUncheckedCreateNestedManyWithoutCandidateInput
+  candidateProjects?: Prisma.CandidateProjectUncheckedCreateNestedManyWithoutCandidateInput
   recruiter?: Prisma.RecruiterUncheckedCreateNestedOneWithoutUserInput
   createdJobs?: Prisma.JobUncheckedCreateNestedManyWithoutCreatorInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutCandidateInput
@@ -1132,6 +1163,7 @@ export type UserUpdateWithoutCandidateSkillsInput = {
   candidateExperiences?: Prisma.CandidateExperienceUpdateManyWithoutCandidateNestedInput
   candidateEducations?: Prisma.CandidateEducationUpdateManyWithoutCandidateNestedInput
   candidateCertificates?: Prisma.CandidateCertificateUpdateManyWithoutCandidateNestedInput
+  candidateProjects?: Prisma.CandidateProjectUpdateManyWithoutCandidateNestedInput
   recruiter?: Prisma.RecruiterUpdateOneWithoutUserNestedInput
   createdJobs?: Prisma.JobUpdateManyWithoutCreatorNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutCandidateNestedInput
@@ -1160,6 +1192,7 @@ export type UserUncheckedUpdateWithoutCandidateSkillsInput = {
   candidateExperiences?: Prisma.CandidateExperienceUncheckedUpdateManyWithoutCandidateNestedInput
   candidateEducations?: Prisma.CandidateEducationUncheckedUpdateManyWithoutCandidateNestedInput
   candidateCertificates?: Prisma.CandidateCertificateUncheckedUpdateManyWithoutCandidateNestedInput
+  candidateProjects?: Prisma.CandidateProjectUncheckedUpdateManyWithoutCandidateNestedInput
   recruiter?: Prisma.RecruiterUncheckedUpdateOneWithoutUserNestedInput
   createdJobs?: Prisma.JobUncheckedUpdateManyWithoutCreatorNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutCandidateNestedInput
@@ -1188,6 +1221,7 @@ export type UserCreateWithoutCandidateExperiencesInput = {
   candidateSkills?: Prisma.CandidateSkillCreateNestedManyWithoutCandidateInput
   candidateEducations?: Prisma.CandidateEducationCreateNestedManyWithoutCandidateInput
   candidateCertificates?: Prisma.CandidateCertificateCreateNestedManyWithoutCandidateInput
+  candidateProjects?: Prisma.CandidateProjectCreateNestedManyWithoutCandidateInput
   recruiter?: Prisma.RecruiterCreateNestedOneWithoutUserInput
   createdJobs?: Prisma.JobCreateNestedManyWithoutCreatorInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutCandidateInput
@@ -1216,6 +1250,7 @@ export type UserUncheckedCreateWithoutCandidateExperiencesInput = {
   candidateSkills?: Prisma.CandidateSkillUncheckedCreateNestedManyWithoutCandidateInput
   candidateEducations?: Prisma.CandidateEducationUncheckedCreateNestedManyWithoutCandidateInput
   candidateCertificates?: Prisma.CandidateCertificateUncheckedCreateNestedManyWithoutCandidateInput
+  candidateProjects?: Prisma.CandidateProjectUncheckedCreateNestedManyWithoutCandidateInput
   recruiter?: Prisma.RecruiterUncheckedCreateNestedOneWithoutUserInput
   createdJobs?: Prisma.JobUncheckedCreateNestedManyWithoutCreatorInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutCandidateInput
@@ -1260,6 +1295,7 @@ export type UserUpdateWithoutCandidateExperiencesInput = {
   candidateSkills?: Prisma.CandidateSkillUpdateManyWithoutCandidateNestedInput
   candidateEducations?: Prisma.CandidateEducationUpdateManyWithoutCandidateNestedInput
   candidateCertificates?: Prisma.CandidateCertificateUpdateManyWithoutCandidateNestedInput
+  candidateProjects?: Prisma.CandidateProjectUpdateManyWithoutCandidateNestedInput
   recruiter?: Prisma.RecruiterUpdateOneWithoutUserNestedInput
   createdJobs?: Prisma.JobUpdateManyWithoutCreatorNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutCandidateNestedInput
@@ -1288,6 +1324,7 @@ export type UserUncheckedUpdateWithoutCandidateExperiencesInput = {
   candidateSkills?: Prisma.CandidateSkillUncheckedUpdateManyWithoutCandidateNestedInput
   candidateEducations?: Prisma.CandidateEducationUncheckedUpdateManyWithoutCandidateNestedInput
   candidateCertificates?: Prisma.CandidateCertificateUncheckedUpdateManyWithoutCandidateNestedInput
+  candidateProjects?: Prisma.CandidateProjectUncheckedUpdateManyWithoutCandidateNestedInput
   recruiter?: Prisma.RecruiterUncheckedUpdateOneWithoutUserNestedInput
   createdJobs?: Prisma.JobUncheckedUpdateManyWithoutCreatorNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutCandidateNestedInput
@@ -1316,6 +1353,7 @@ export type UserCreateWithoutCandidateEducationsInput = {
   candidateSkills?: Prisma.CandidateSkillCreateNestedManyWithoutCandidateInput
   candidateExperiences?: Prisma.CandidateExperienceCreateNestedManyWithoutCandidateInput
   candidateCertificates?: Prisma.CandidateCertificateCreateNestedManyWithoutCandidateInput
+  candidateProjects?: Prisma.CandidateProjectCreateNestedManyWithoutCandidateInput
   recruiter?: Prisma.RecruiterCreateNestedOneWithoutUserInput
   createdJobs?: Prisma.JobCreateNestedManyWithoutCreatorInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutCandidateInput
@@ -1344,6 +1382,7 @@ export type UserUncheckedCreateWithoutCandidateEducationsInput = {
   candidateSkills?: Prisma.CandidateSkillUncheckedCreateNestedManyWithoutCandidateInput
   candidateExperiences?: Prisma.CandidateExperienceUncheckedCreateNestedManyWithoutCandidateInput
   candidateCertificates?: Prisma.CandidateCertificateUncheckedCreateNestedManyWithoutCandidateInput
+  candidateProjects?: Prisma.CandidateProjectUncheckedCreateNestedManyWithoutCandidateInput
   recruiter?: Prisma.RecruiterUncheckedCreateNestedOneWithoutUserInput
   createdJobs?: Prisma.JobUncheckedCreateNestedManyWithoutCreatorInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutCandidateInput
@@ -1388,6 +1427,7 @@ export type UserUpdateWithoutCandidateEducationsInput = {
   candidateSkills?: Prisma.CandidateSkillUpdateManyWithoutCandidateNestedInput
   candidateExperiences?: Prisma.CandidateExperienceUpdateManyWithoutCandidateNestedInput
   candidateCertificates?: Prisma.CandidateCertificateUpdateManyWithoutCandidateNestedInput
+  candidateProjects?: Prisma.CandidateProjectUpdateManyWithoutCandidateNestedInput
   recruiter?: Prisma.RecruiterUpdateOneWithoutUserNestedInput
   createdJobs?: Prisma.JobUpdateManyWithoutCreatorNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutCandidateNestedInput
@@ -1416,6 +1456,7 @@ export type UserUncheckedUpdateWithoutCandidateEducationsInput = {
   candidateSkills?: Prisma.CandidateSkillUncheckedUpdateManyWithoutCandidateNestedInput
   candidateExperiences?: Prisma.CandidateExperienceUncheckedUpdateManyWithoutCandidateNestedInput
   candidateCertificates?: Prisma.CandidateCertificateUncheckedUpdateManyWithoutCandidateNestedInput
+  candidateProjects?: Prisma.CandidateProjectUncheckedUpdateManyWithoutCandidateNestedInput
   recruiter?: Prisma.RecruiterUncheckedUpdateOneWithoutUserNestedInput
   createdJobs?: Prisma.JobUncheckedUpdateManyWithoutCreatorNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutCandidateNestedInput
@@ -1444,6 +1485,7 @@ export type UserCreateWithoutCandidateCertificatesInput = {
   candidateSkills?: Prisma.CandidateSkillCreateNestedManyWithoutCandidateInput
   candidateExperiences?: Prisma.CandidateExperienceCreateNestedManyWithoutCandidateInput
   candidateEducations?: Prisma.CandidateEducationCreateNestedManyWithoutCandidateInput
+  candidateProjects?: Prisma.CandidateProjectCreateNestedManyWithoutCandidateInput
   recruiter?: Prisma.RecruiterCreateNestedOneWithoutUserInput
   createdJobs?: Prisma.JobCreateNestedManyWithoutCreatorInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutCandidateInput
@@ -1472,6 +1514,7 @@ export type UserUncheckedCreateWithoutCandidateCertificatesInput = {
   candidateSkills?: Prisma.CandidateSkillUncheckedCreateNestedManyWithoutCandidateInput
   candidateExperiences?: Prisma.CandidateExperienceUncheckedCreateNestedManyWithoutCandidateInput
   candidateEducations?: Prisma.CandidateEducationUncheckedCreateNestedManyWithoutCandidateInput
+  candidateProjects?: Prisma.CandidateProjectUncheckedCreateNestedManyWithoutCandidateInput
   recruiter?: Prisma.RecruiterUncheckedCreateNestedOneWithoutUserInput
   createdJobs?: Prisma.JobUncheckedCreateNestedManyWithoutCreatorInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutCandidateInput
@@ -1516,6 +1559,7 @@ export type UserUpdateWithoutCandidateCertificatesInput = {
   candidateSkills?: Prisma.CandidateSkillUpdateManyWithoutCandidateNestedInput
   candidateExperiences?: Prisma.CandidateExperienceUpdateManyWithoutCandidateNestedInput
   candidateEducations?: Prisma.CandidateEducationUpdateManyWithoutCandidateNestedInput
+  candidateProjects?: Prisma.CandidateProjectUpdateManyWithoutCandidateNestedInput
   recruiter?: Prisma.RecruiterUpdateOneWithoutUserNestedInput
   createdJobs?: Prisma.JobUpdateManyWithoutCreatorNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutCandidateNestedInput
@@ -1544,6 +1588,139 @@ export type UserUncheckedUpdateWithoutCandidateCertificatesInput = {
   candidateSkills?: Prisma.CandidateSkillUncheckedUpdateManyWithoutCandidateNestedInput
   candidateExperiences?: Prisma.CandidateExperienceUncheckedUpdateManyWithoutCandidateNestedInput
   candidateEducations?: Prisma.CandidateEducationUncheckedUpdateManyWithoutCandidateNestedInput
+  candidateProjects?: Prisma.CandidateProjectUncheckedUpdateManyWithoutCandidateNestedInput
+  recruiter?: Prisma.RecruiterUncheckedUpdateOneWithoutUserNestedInput
+  createdJobs?: Prisma.JobUncheckedUpdateManyWithoutCreatorNestedInput
+  applications?: Prisma.ApplicationUncheckedUpdateManyWithoutCandidateNestedInput
+  applicationStatusChanges?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutChangerNestedInput
+  internalNotes?: Prisma.InternalNoteUncheckedUpdateManyWithoutRecruiterNestedInput
+  aiAnalysisHistories?: Prisma.AiAnalysisHistoryUncheckedUpdateManyWithoutCreatorNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutCandidateProjectsInput = {
+  id?: string
+  email: string
+  passwordHash?: string | null
+  googleId?: string | null
+  role: $Enums.Role
+  status?: $Enums.UserStatus
+  emailVerified?: boolean
+  emailVerifyToken?: string | null
+  resetPasswordToken?: string | null
+  resetPasswordExpires?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  candidateProfile?: Prisma.CandidateProfileCreateNestedOneWithoutUserInput
+  cvFiles?: Prisma.CvFileCreateNestedManyWithoutCandidateInput
+  candidateSkills?: Prisma.CandidateSkillCreateNestedManyWithoutCandidateInput
+  candidateExperiences?: Prisma.CandidateExperienceCreateNestedManyWithoutCandidateInput
+  candidateEducations?: Prisma.CandidateEducationCreateNestedManyWithoutCandidateInput
+  candidateCertificates?: Prisma.CandidateCertificateCreateNestedManyWithoutCandidateInput
+  recruiter?: Prisma.RecruiterCreateNestedOneWithoutUserInput
+  createdJobs?: Prisma.JobCreateNestedManyWithoutCreatorInput
+  applications?: Prisma.ApplicationCreateNestedManyWithoutCandidateInput
+  applicationStatusChanges?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutChangerInput
+  internalNotes?: Prisma.InternalNoteCreateNestedManyWithoutRecruiterInput
+  aiAnalysisHistories?: Prisma.AiAnalysisHistoryCreateNestedManyWithoutCreatorInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutCandidateProjectsInput = {
+  id?: string
+  email: string
+  passwordHash?: string | null
+  googleId?: string | null
+  role: $Enums.Role
+  status?: $Enums.UserStatus
+  emailVerified?: boolean
+  emailVerifyToken?: string | null
+  resetPasswordToken?: string | null
+  resetPasswordExpires?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  candidateProfile?: Prisma.CandidateProfileUncheckedCreateNestedOneWithoutUserInput
+  cvFiles?: Prisma.CvFileUncheckedCreateNestedManyWithoutCandidateInput
+  candidateSkills?: Prisma.CandidateSkillUncheckedCreateNestedManyWithoutCandidateInput
+  candidateExperiences?: Prisma.CandidateExperienceUncheckedCreateNestedManyWithoutCandidateInput
+  candidateEducations?: Prisma.CandidateEducationUncheckedCreateNestedManyWithoutCandidateInput
+  candidateCertificates?: Prisma.CandidateCertificateUncheckedCreateNestedManyWithoutCandidateInput
+  recruiter?: Prisma.RecruiterUncheckedCreateNestedOneWithoutUserInput
+  createdJobs?: Prisma.JobUncheckedCreateNestedManyWithoutCreatorInput
+  applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutCandidateInput
+  applicationStatusChanges?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutChangerInput
+  internalNotes?: Prisma.InternalNoteUncheckedCreateNestedManyWithoutRecruiterInput
+  aiAnalysisHistories?: Prisma.AiAnalysisHistoryUncheckedCreateNestedManyWithoutCreatorInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutCandidateProjectsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCandidateProjectsInput, Prisma.UserUncheckedCreateWithoutCandidateProjectsInput>
+}
+
+export type UserUpsertWithoutCandidateProjectsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCandidateProjectsInput, Prisma.UserUncheckedUpdateWithoutCandidateProjectsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCandidateProjectsInput, Prisma.UserUncheckedCreateWithoutCandidateProjectsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCandidateProjectsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCandidateProjectsInput, Prisma.UserUncheckedUpdateWithoutCandidateProjectsInput>
+}
+
+export type UserUpdateWithoutCandidateProjectsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifyToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetPasswordExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  candidateProfile?: Prisma.CandidateProfileUpdateOneWithoutUserNestedInput
+  cvFiles?: Prisma.CvFileUpdateManyWithoutCandidateNestedInput
+  candidateSkills?: Prisma.CandidateSkillUpdateManyWithoutCandidateNestedInput
+  candidateExperiences?: Prisma.CandidateExperienceUpdateManyWithoutCandidateNestedInput
+  candidateEducations?: Prisma.CandidateEducationUpdateManyWithoutCandidateNestedInput
+  candidateCertificates?: Prisma.CandidateCertificateUpdateManyWithoutCandidateNestedInput
+  recruiter?: Prisma.RecruiterUpdateOneWithoutUserNestedInput
+  createdJobs?: Prisma.JobUpdateManyWithoutCreatorNestedInput
+  applications?: Prisma.ApplicationUpdateManyWithoutCandidateNestedInput
+  applicationStatusChanges?: Prisma.ApplicationStatusHistoryUpdateManyWithoutChangerNestedInput
+  internalNotes?: Prisma.InternalNoteUpdateManyWithoutRecruiterNestedInput
+  aiAnalysisHistories?: Prisma.AiAnalysisHistoryUpdateManyWithoutCreatorNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCandidateProjectsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifyToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetPasswordToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetPasswordExpires?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  candidateProfile?: Prisma.CandidateProfileUncheckedUpdateOneWithoutUserNestedInput
+  cvFiles?: Prisma.CvFileUncheckedUpdateManyWithoutCandidateNestedInput
+  candidateSkills?: Prisma.CandidateSkillUncheckedUpdateManyWithoutCandidateNestedInput
+  candidateExperiences?: Prisma.CandidateExperienceUncheckedUpdateManyWithoutCandidateNestedInput
+  candidateEducations?: Prisma.CandidateEducationUncheckedUpdateManyWithoutCandidateNestedInput
+  candidateCertificates?: Prisma.CandidateCertificateUncheckedUpdateManyWithoutCandidateNestedInput
   recruiter?: Prisma.RecruiterUncheckedUpdateOneWithoutUserNestedInput
   createdJobs?: Prisma.JobUncheckedUpdateManyWithoutCreatorNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutCandidateNestedInput
@@ -1573,6 +1750,7 @@ export type UserCreateWithoutRecruiterInput = {
   candidateExperiences?: Prisma.CandidateExperienceCreateNestedManyWithoutCandidateInput
   candidateEducations?: Prisma.CandidateEducationCreateNestedManyWithoutCandidateInput
   candidateCertificates?: Prisma.CandidateCertificateCreateNestedManyWithoutCandidateInput
+  candidateProjects?: Prisma.CandidateProjectCreateNestedManyWithoutCandidateInput
   createdJobs?: Prisma.JobCreateNestedManyWithoutCreatorInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutCandidateInput
   applicationStatusChanges?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutChangerInput
@@ -1601,6 +1779,7 @@ export type UserUncheckedCreateWithoutRecruiterInput = {
   candidateExperiences?: Prisma.CandidateExperienceUncheckedCreateNestedManyWithoutCandidateInput
   candidateEducations?: Prisma.CandidateEducationUncheckedCreateNestedManyWithoutCandidateInput
   candidateCertificates?: Prisma.CandidateCertificateUncheckedCreateNestedManyWithoutCandidateInput
+  candidateProjects?: Prisma.CandidateProjectUncheckedCreateNestedManyWithoutCandidateInput
   createdJobs?: Prisma.JobUncheckedCreateNestedManyWithoutCreatorInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutCandidateInput
   applicationStatusChanges?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutChangerInput
@@ -1645,6 +1824,7 @@ export type UserUpdateWithoutRecruiterInput = {
   candidateExperiences?: Prisma.CandidateExperienceUpdateManyWithoutCandidateNestedInput
   candidateEducations?: Prisma.CandidateEducationUpdateManyWithoutCandidateNestedInput
   candidateCertificates?: Prisma.CandidateCertificateUpdateManyWithoutCandidateNestedInput
+  candidateProjects?: Prisma.CandidateProjectUpdateManyWithoutCandidateNestedInput
   createdJobs?: Prisma.JobUpdateManyWithoutCreatorNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutCandidateNestedInput
   applicationStatusChanges?: Prisma.ApplicationStatusHistoryUpdateManyWithoutChangerNestedInput
@@ -1673,6 +1853,7 @@ export type UserUncheckedUpdateWithoutRecruiterInput = {
   candidateExperiences?: Prisma.CandidateExperienceUncheckedUpdateManyWithoutCandidateNestedInput
   candidateEducations?: Prisma.CandidateEducationUncheckedUpdateManyWithoutCandidateNestedInput
   candidateCertificates?: Prisma.CandidateCertificateUncheckedUpdateManyWithoutCandidateNestedInput
+  candidateProjects?: Prisma.CandidateProjectUncheckedUpdateManyWithoutCandidateNestedInput
   createdJobs?: Prisma.JobUncheckedUpdateManyWithoutCreatorNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutCandidateNestedInput
   applicationStatusChanges?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutChangerNestedInput
@@ -1701,6 +1882,7 @@ export type UserCreateWithoutCreatedJobsInput = {
   candidateExperiences?: Prisma.CandidateExperienceCreateNestedManyWithoutCandidateInput
   candidateEducations?: Prisma.CandidateEducationCreateNestedManyWithoutCandidateInput
   candidateCertificates?: Prisma.CandidateCertificateCreateNestedManyWithoutCandidateInput
+  candidateProjects?: Prisma.CandidateProjectCreateNestedManyWithoutCandidateInput
   recruiter?: Prisma.RecruiterCreateNestedOneWithoutUserInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutCandidateInput
   applicationStatusChanges?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutChangerInput
@@ -1729,6 +1911,7 @@ export type UserUncheckedCreateWithoutCreatedJobsInput = {
   candidateExperiences?: Prisma.CandidateExperienceUncheckedCreateNestedManyWithoutCandidateInput
   candidateEducations?: Prisma.CandidateEducationUncheckedCreateNestedManyWithoutCandidateInput
   candidateCertificates?: Prisma.CandidateCertificateUncheckedCreateNestedManyWithoutCandidateInput
+  candidateProjects?: Prisma.CandidateProjectUncheckedCreateNestedManyWithoutCandidateInput
   recruiter?: Prisma.RecruiterUncheckedCreateNestedOneWithoutUserInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutCandidateInput
   applicationStatusChanges?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutChangerInput
@@ -1773,6 +1956,7 @@ export type UserUpdateWithoutCreatedJobsInput = {
   candidateExperiences?: Prisma.CandidateExperienceUpdateManyWithoutCandidateNestedInput
   candidateEducations?: Prisma.CandidateEducationUpdateManyWithoutCandidateNestedInput
   candidateCertificates?: Prisma.CandidateCertificateUpdateManyWithoutCandidateNestedInput
+  candidateProjects?: Prisma.CandidateProjectUpdateManyWithoutCandidateNestedInput
   recruiter?: Prisma.RecruiterUpdateOneWithoutUserNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutCandidateNestedInput
   applicationStatusChanges?: Prisma.ApplicationStatusHistoryUpdateManyWithoutChangerNestedInput
@@ -1801,6 +1985,7 @@ export type UserUncheckedUpdateWithoutCreatedJobsInput = {
   candidateExperiences?: Prisma.CandidateExperienceUncheckedUpdateManyWithoutCandidateNestedInput
   candidateEducations?: Prisma.CandidateEducationUncheckedUpdateManyWithoutCandidateNestedInput
   candidateCertificates?: Prisma.CandidateCertificateUncheckedUpdateManyWithoutCandidateNestedInput
+  candidateProjects?: Prisma.CandidateProjectUncheckedUpdateManyWithoutCandidateNestedInput
   recruiter?: Prisma.RecruiterUncheckedUpdateOneWithoutUserNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutCandidateNestedInput
   applicationStatusChanges?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutChangerNestedInput
@@ -1829,6 +2014,7 @@ export type UserCreateWithoutApplicationsInput = {
   candidateExperiences?: Prisma.CandidateExperienceCreateNestedManyWithoutCandidateInput
   candidateEducations?: Prisma.CandidateEducationCreateNestedManyWithoutCandidateInput
   candidateCertificates?: Prisma.CandidateCertificateCreateNestedManyWithoutCandidateInput
+  candidateProjects?: Prisma.CandidateProjectCreateNestedManyWithoutCandidateInput
   recruiter?: Prisma.RecruiterCreateNestedOneWithoutUserInput
   createdJobs?: Prisma.JobCreateNestedManyWithoutCreatorInput
   applicationStatusChanges?: Prisma.ApplicationStatusHistoryCreateNestedManyWithoutChangerInput
@@ -1857,6 +2043,7 @@ export type UserUncheckedCreateWithoutApplicationsInput = {
   candidateExperiences?: Prisma.CandidateExperienceUncheckedCreateNestedManyWithoutCandidateInput
   candidateEducations?: Prisma.CandidateEducationUncheckedCreateNestedManyWithoutCandidateInput
   candidateCertificates?: Prisma.CandidateCertificateUncheckedCreateNestedManyWithoutCandidateInput
+  candidateProjects?: Prisma.CandidateProjectUncheckedCreateNestedManyWithoutCandidateInput
   recruiter?: Prisma.RecruiterUncheckedCreateNestedOneWithoutUserInput
   createdJobs?: Prisma.JobUncheckedCreateNestedManyWithoutCreatorInput
   applicationStatusChanges?: Prisma.ApplicationStatusHistoryUncheckedCreateNestedManyWithoutChangerInput
@@ -1901,6 +2088,7 @@ export type UserUpdateWithoutApplicationsInput = {
   candidateExperiences?: Prisma.CandidateExperienceUpdateManyWithoutCandidateNestedInput
   candidateEducations?: Prisma.CandidateEducationUpdateManyWithoutCandidateNestedInput
   candidateCertificates?: Prisma.CandidateCertificateUpdateManyWithoutCandidateNestedInput
+  candidateProjects?: Prisma.CandidateProjectUpdateManyWithoutCandidateNestedInput
   recruiter?: Prisma.RecruiterUpdateOneWithoutUserNestedInput
   createdJobs?: Prisma.JobUpdateManyWithoutCreatorNestedInput
   applicationStatusChanges?: Prisma.ApplicationStatusHistoryUpdateManyWithoutChangerNestedInput
@@ -1929,6 +2117,7 @@ export type UserUncheckedUpdateWithoutApplicationsInput = {
   candidateExperiences?: Prisma.CandidateExperienceUncheckedUpdateManyWithoutCandidateNestedInput
   candidateEducations?: Prisma.CandidateEducationUncheckedUpdateManyWithoutCandidateNestedInput
   candidateCertificates?: Prisma.CandidateCertificateUncheckedUpdateManyWithoutCandidateNestedInput
+  candidateProjects?: Prisma.CandidateProjectUncheckedUpdateManyWithoutCandidateNestedInput
   recruiter?: Prisma.RecruiterUncheckedUpdateOneWithoutUserNestedInput
   createdJobs?: Prisma.JobUncheckedUpdateManyWithoutCreatorNestedInput
   applicationStatusChanges?: Prisma.ApplicationStatusHistoryUncheckedUpdateManyWithoutChangerNestedInput
@@ -1957,6 +2146,7 @@ export type UserCreateWithoutApplicationStatusChangesInput = {
   candidateExperiences?: Prisma.CandidateExperienceCreateNestedManyWithoutCandidateInput
   candidateEducations?: Prisma.CandidateEducationCreateNestedManyWithoutCandidateInput
   candidateCertificates?: Prisma.CandidateCertificateCreateNestedManyWithoutCandidateInput
+  candidateProjects?: Prisma.CandidateProjectCreateNestedManyWithoutCandidateInput
   recruiter?: Prisma.RecruiterCreateNestedOneWithoutUserInput
   createdJobs?: Prisma.JobCreateNestedManyWithoutCreatorInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutCandidateInput
@@ -1985,6 +2175,7 @@ export type UserUncheckedCreateWithoutApplicationStatusChangesInput = {
   candidateExperiences?: Prisma.CandidateExperienceUncheckedCreateNestedManyWithoutCandidateInput
   candidateEducations?: Prisma.CandidateEducationUncheckedCreateNestedManyWithoutCandidateInput
   candidateCertificates?: Prisma.CandidateCertificateUncheckedCreateNestedManyWithoutCandidateInput
+  candidateProjects?: Prisma.CandidateProjectUncheckedCreateNestedManyWithoutCandidateInput
   recruiter?: Prisma.RecruiterUncheckedCreateNestedOneWithoutUserInput
   createdJobs?: Prisma.JobUncheckedCreateNestedManyWithoutCreatorInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutCandidateInput
@@ -2029,6 +2220,7 @@ export type UserUpdateWithoutApplicationStatusChangesInput = {
   candidateExperiences?: Prisma.CandidateExperienceUpdateManyWithoutCandidateNestedInput
   candidateEducations?: Prisma.CandidateEducationUpdateManyWithoutCandidateNestedInput
   candidateCertificates?: Prisma.CandidateCertificateUpdateManyWithoutCandidateNestedInput
+  candidateProjects?: Prisma.CandidateProjectUpdateManyWithoutCandidateNestedInput
   recruiter?: Prisma.RecruiterUpdateOneWithoutUserNestedInput
   createdJobs?: Prisma.JobUpdateManyWithoutCreatorNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutCandidateNestedInput
@@ -2057,6 +2249,7 @@ export type UserUncheckedUpdateWithoutApplicationStatusChangesInput = {
   candidateExperiences?: Prisma.CandidateExperienceUncheckedUpdateManyWithoutCandidateNestedInput
   candidateEducations?: Prisma.CandidateEducationUncheckedUpdateManyWithoutCandidateNestedInput
   candidateCertificates?: Prisma.CandidateCertificateUncheckedUpdateManyWithoutCandidateNestedInput
+  candidateProjects?: Prisma.CandidateProjectUncheckedUpdateManyWithoutCandidateNestedInput
   recruiter?: Prisma.RecruiterUncheckedUpdateOneWithoutUserNestedInput
   createdJobs?: Prisma.JobUncheckedUpdateManyWithoutCreatorNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutCandidateNestedInput
@@ -2085,6 +2278,7 @@ export type UserCreateWithoutInternalNotesInput = {
   candidateExperiences?: Prisma.CandidateExperienceCreateNestedManyWithoutCandidateInput
   candidateEducations?: Prisma.CandidateEducationCreateNestedManyWithoutCandidateInput
   candidateCertificates?: Prisma.CandidateCertificateCreateNestedManyWithoutCandidateInput
+  candidateProjects?: Prisma.CandidateProjectCreateNestedManyWithoutCandidateInput
   recruiter?: Prisma.RecruiterCreateNestedOneWithoutUserInput
   createdJobs?: Prisma.JobCreateNestedManyWithoutCreatorInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutCandidateInput
@@ -2113,6 +2307,7 @@ export type UserUncheckedCreateWithoutInternalNotesInput = {
   candidateExperiences?: Prisma.CandidateExperienceUncheckedCreateNestedManyWithoutCandidateInput
   candidateEducations?: Prisma.CandidateEducationUncheckedCreateNestedManyWithoutCandidateInput
   candidateCertificates?: Prisma.CandidateCertificateUncheckedCreateNestedManyWithoutCandidateInput
+  candidateProjects?: Prisma.CandidateProjectUncheckedCreateNestedManyWithoutCandidateInput
   recruiter?: Prisma.RecruiterUncheckedCreateNestedOneWithoutUserInput
   createdJobs?: Prisma.JobUncheckedCreateNestedManyWithoutCreatorInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutCandidateInput
@@ -2157,6 +2352,7 @@ export type UserUpdateWithoutInternalNotesInput = {
   candidateExperiences?: Prisma.CandidateExperienceUpdateManyWithoutCandidateNestedInput
   candidateEducations?: Prisma.CandidateEducationUpdateManyWithoutCandidateNestedInput
   candidateCertificates?: Prisma.CandidateCertificateUpdateManyWithoutCandidateNestedInput
+  candidateProjects?: Prisma.CandidateProjectUpdateManyWithoutCandidateNestedInput
   recruiter?: Prisma.RecruiterUpdateOneWithoutUserNestedInput
   createdJobs?: Prisma.JobUpdateManyWithoutCreatorNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutCandidateNestedInput
@@ -2185,6 +2381,7 @@ export type UserUncheckedUpdateWithoutInternalNotesInput = {
   candidateExperiences?: Prisma.CandidateExperienceUncheckedUpdateManyWithoutCandidateNestedInput
   candidateEducations?: Prisma.CandidateEducationUncheckedUpdateManyWithoutCandidateNestedInput
   candidateCertificates?: Prisma.CandidateCertificateUncheckedUpdateManyWithoutCandidateNestedInput
+  candidateProjects?: Prisma.CandidateProjectUncheckedUpdateManyWithoutCandidateNestedInput
   recruiter?: Prisma.RecruiterUncheckedUpdateOneWithoutUserNestedInput
   createdJobs?: Prisma.JobUncheckedUpdateManyWithoutCreatorNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutCandidateNestedInput
@@ -2213,6 +2410,7 @@ export type UserCreateWithoutAiAnalysisHistoriesInput = {
   candidateExperiences?: Prisma.CandidateExperienceCreateNestedManyWithoutCandidateInput
   candidateEducations?: Prisma.CandidateEducationCreateNestedManyWithoutCandidateInput
   candidateCertificates?: Prisma.CandidateCertificateCreateNestedManyWithoutCandidateInput
+  candidateProjects?: Prisma.CandidateProjectCreateNestedManyWithoutCandidateInput
   recruiter?: Prisma.RecruiterCreateNestedOneWithoutUserInput
   createdJobs?: Prisma.JobCreateNestedManyWithoutCreatorInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutCandidateInput
@@ -2241,6 +2439,7 @@ export type UserUncheckedCreateWithoutAiAnalysisHistoriesInput = {
   candidateExperiences?: Prisma.CandidateExperienceUncheckedCreateNestedManyWithoutCandidateInput
   candidateEducations?: Prisma.CandidateEducationUncheckedCreateNestedManyWithoutCandidateInput
   candidateCertificates?: Prisma.CandidateCertificateUncheckedCreateNestedManyWithoutCandidateInput
+  candidateProjects?: Prisma.CandidateProjectUncheckedCreateNestedManyWithoutCandidateInput
   recruiter?: Prisma.RecruiterUncheckedCreateNestedOneWithoutUserInput
   createdJobs?: Prisma.JobUncheckedCreateNestedManyWithoutCreatorInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutCandidateInput
@@ -2285,6 +2484,7 @@ export type UserUpdateWithoutAiAnalysisHistoriesInput = {
   candidateExperiences?: Prisma.CandidateExperienceUpdateManyWithoutCandidateNestedInput
   candidateEducations?: Prisma.CandidateEducationUpdateManyWithoutCandidateNestedInput
   candidateCertificates?: Prisma.CandidateCertificateUpdateManyWithoutCandidateNestedInput
+  candidateProjects?: Prisma.CandidateProjectUpdateManyWithoutCandidateNestedInput
   recruiter?: Prisma.RecruiterUpdateOneWithoutUserNestedInput
   createdJobs?: Prisma.JobUpdateManyWithoutCreatorNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutCandidateNestedInput
@@ -2313,6 +2513,7 @@ export type UserUncheckedUpdateWithoutAiAnalysisHistoriesInput = {
   candidateExperiences?: Prisma.CandidateExperienceUncheckedUpdateManyWithoutCandidateNestedInput
   candidateEducations?: Prisma.CandidateEducationUncheckedUpdateManyWithoutCandidateNestedInput
   candidateCertificates?: Prisma.CandidateCertificateUncheckedUpdateManyWithoutCandidateNestedInput
+  candidateProjects?: Prisma.CandidateProjectUncheckedUpdateManyWithoutCandidateNestedInput
   recruiter?: Prisma.RecruiterUncheckedUpdateOneWithoutUserNestedInput
   createdJobs?: Prisma.JobUncheckedUpdateManyWithoutCreatorNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutCandidateNestedInput
@@ -2341,6 +2542,7 @@ export type UserCreateWithoutNotificationsInput = {
   candidateExperiences?: Prisma.CandidateExperienceCreateNestedManyWithoutCandidateInput
   candidateEducations?: Prisma.CandidateEducationCreateNestedManyWithoutCandidateInput
   candidateCertificates?: Prisma.CandidateCertificateCreateNestedManyWithoutCandidateInput
+  candidateProjects?: Prisma.CandidateProjectCreateNestedManyWithoutCandidateInput
   recruiter?: Prisma.RecruiterCreateNestedOneWithoutUserInput
   createdJobs?: Prisma.JobCreateNestedManyWithoutCreatorInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutCandidateInput
@@ -2369,6 +2571,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   candidateExperiences?: Prisma.CandidateExperienceUncheckedCreateNestedManyWithoutCandidateInput
   candidateEducations?: Prisma.CandidateEducationUncheckedCreateNestedManyWithoutCandidateInput
   candidateCertificates?: Prisma.CandidateCertificateUncheckedCreateNestedManyWithoutCandidateInput
+  candidateProjects?: Prisma.CandidateProjectUncheckedCreateNestedManyWithoutCandidateInput
   recruiter?: Prisma.RecruiterUncheckedCreateNestedOneWithoutUserInput
   createdJobs?: Prisma.JobUncheckedCreateNestedManyWithoutCreatorInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutCandidateInput
@@ -2413,6 +2616,7 @@ export type UserUpdateWithoutNotificationsInput = {
   candidateExperiences?: Prisma.CandidateExperienceUpdateManyWithoutCandidateNestedInput
   candidateEducations?: Prisma.CandidateEducationUpdateManyWithoutCandidateNestedInput
   candidateCertificates?: Prisma.CandidateCertificateUpdateManyWithoutCandidateNestedInput
+  candidateProjects?: Prisma.CandidateProjectUpdateManyWithoutCandidateNestedInput
   recruiter?: Prisma.RecruiterUpdateOneWithoutUserNestedInput
   createdJobs?: Prisma.JobUpdateManyWithoutCreatorNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutCandidateNestedInput
@@ -2441,6 +2645,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   candidateExperiences?: Prisma.CandidateExperienceUncheckedUpdateManyWithoutCandidateNestedInput
   candidateEducations?: Prisma.CandidateEducationUncheckedUpdateManyWithoutCandidateNestedInput
   candidateCertificates?: Prisma.CandidateCertificateUncheckedUpdateManyWithoutCandidateNestedInput
+  candidateProjects?: Prisma.CandidateProjectUncheckedUpdateManyWithoutCandidateNestedInput
   recruiter?: Prisma.RecruiterUncheckedUpdateOneWithoutUserNestedInput
   createdJobs?: Prisma.JobUncheckedUpdateManyWithoutCreatorNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutCandidateNestedInput
@@ -2469,6 +2674,7 @@ export type UserCreateWithoutRefreshTokensInput = {
   candidateExperiences?: Prisma.CandidateExperienceCreateNestedManyWithoutCandidateInput
   candidateEducations?: Prisma.CandidateEducationCreateNestedManyWithoutCandidateInput
   candidateCertificates?: Prisma.CandidateCertificateCreateNestedManyWithoutCandidateInput
+  candidateProjects?: Prisma.CandidateProjectCreateNestedManyWithoutCandidateInput
   recruiter?: Prisma.RecruiterCreateNestedOneWithoutUserInput
   createdJobs?: Prisma.JobCreateNestedManyWithoutCreatorInput
   applications?: Prisma.ApplicationCreateNestedManyWithoutCandidateInput
@@ -2497,6 +2703,7 @@ export type UserUncheckedCreateWithoutRefreshTokensInput = {
   candidateExperiences?: Prisma.CandidateExperienceUncheckedCreateNestedManyWithoutCandidateInput
   candidateEducations?: Prisma.CandidateEducationUncheckedCreateNestedManyWithoutCandidateInput
   candidateCertificates?: Prisma.CandidateCertificateUncheckedCreateNestedManyWithoutCandidateInput
+  candidateProjects?: Prisma.CandidateProjectUncheckedCreateNestedManyWithoutCandidateInput
   recruiter?: Prisma.RecruiterUncheckedCreateNestedOneWithoutUserInput
   createdJobs?: Prisma.JobUncheckedCreateNestedManyWithoutCreatorInput
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutCandidateInput
@@ -2541,6 +2748,7 @@ export type UserUpdateWithoutRefreshTokensInput = {
   candidateExperiences?: Prisma.CandidateExperienceUpdateManyWithoutCandidateNestedInput
   candidateEducations?: Prisma.CandidateEducationUpdateManyWithoutCandidateNestedInput
   candidateCertificates?: Prisma.CandidateCertificateUpdateManyWithoutCandidateNestedInput
+  candidateProjects?: Prisma.CandidateProjectUpdateManyWithoutCandidateNestedInput
   recruiter?: Prisma.RecruiterUpdateOneWithoutUserNestedInput
   createdJobs?: Prisma.JobUpdateManyWithoutCreatorNestedInput
   applications?: Prisma.ApplicationUpdateManyWithoutCandidateNestedInput
@@ -2569,6 +2777,7 @@ export type UserUncheckedUpdateWithoutRefreshTokensInput = {
   candidateExperiences?: Prisma.CandidateExperienceUncheckedUpdateManyWithoutCandidateNestedInput
   candidateEducations?: Prisma.CandidateEducationUncheckedUpdateManyWithoutCandidateNestedInput
   candidateCertificates?: Prisma.CandidateCertificateUncheckedUpdateManyWithoutCandidateNestedInput
+  candidateProjects?: Prisma.CandidateProjectUncheckedUpdateManyWithoutCandidateNestedInput
   recruiter?: Prisma.RecruiterUncheckedUpdateOneWithoutUserNestedInput
   createdJobs?: Prisma.JobUncheckedUpdateManyWithoutCreatorNestedInput
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutCandidateNestedInput
@@ -2589,6 +2798,7 @@ export type UserCountOutputType = {
   candidateExperiences: number
   candidateEducations: number
   candidateCertificates: number
+  candidateProjects: number
   createdJobs: number
   applications: number
   applicationStatusChanges: number
@@ -2604,6 +2814,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   candidateExperiences?: boolean | UserCountOutputTypeCountCandidateExperiencesArgs
   candidateEducations?: boolean | UserCountOutputTypeCountCandidateEducationsArgs
   candidateCertificates?: boolean | UserCountOutputTypeCountCandidateCertificatesArgs
+  candidateProjects?: boolean | UserCountOutputTypeCountCandidateProjectsArgs
   createdJobs?: boolean | UserCountOutputTypeCountCreatedJobsArgs
   applications?: boolean | UserCountOutputTypeCountApplicationsArgs
   applicationStatusChanges?: boolean | UserCountOutputTypeCountApplicationStatusChangesArgs
@@ -2656,6 +2867,13 @@ export type UserCountOutputTypeCountCandidateEducationsArgs<ExtArgs extends runt
  */
 export type UserCountOutputTypeCountCandidateCertificatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.CandidateCertificateWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCandidateProjectsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CandidateProjectWhereInput
 }
 
 /**
@@ -2727,6 +2945,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   candidateExperiences?: boolean | Prisma.User$candidateExperiencesArgs<ExtArgs>
   candidateEducations?: boolean | Prisma.User$candidateEducationsArgs<ExtArgs>
   candidateCertificates?: boolean | Prisma.User$candidateCertificatesArgs<ExtArgs>
+  candidateProjects?: boolean | Prisma.User$candidateProjectsArgs<ExtArgs>
   recruiter?: boolean | Prisma.User$recruiterArgs<ExtArgs>
   createdJobs?: boolean | Prisma.User$createdJobsArgs<ExtArgs>
   applications?: boolean | Prisma.User$applicationsArgs<ExtArgs>
@@ -2791,6 +3010,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   candidateExperiences?: boolean | Prisma.User$candidateExperiencesArgs<ExtArgs>
   candidateEducations?: boolean | Prisma.User$candidateEducationsArgs<ExtArgs>
   candidateCertificates?: boolean | Prisma.User$candidateCertificatesArgs<ExtArgs>
+  candidateProjects?: boolean | Prisma.User$candidateProjectsArgs<ExtArgs>
   recruiter?: boolean | Prisma.User$recruiterArgs<ExtArgs>
   createdJobs?: boolean | Prisma.User$createdJobsArgs<ExtArgs>
   applications?: boolean | Prisma.User$applicationsArgs<ExtArgs>
@@ -2813,6 +3033,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     candidateExperiences: Prisma.$CandidateExperiencePayload<ExtArgs>[]
     candidateEducations: Prisma.$CandidateEducationPayload<ExtArgs>[]
     candidateCertificates: Prisma.$CandidateCertificatePayload<ExtArgs>[]
+    candidateProjects: Prisma.$CandidateProjectPayload<ExtArgs>[]
     recruiter: Prisma.$RecruiterPayload<ExtArgs> | null
     createdJobs: Prisma.$JobPayload<ExtArgs>[]
     applications: Prisma.$ApplicationPayload<ExtArgs>[]
@@ -3235,6 +3456,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   candidateExperiences<T extends Prisma.User$candidateExperiencesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$candidateExperiencesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CandidateExperiencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   candidateEducations<T extends Prisma.User$candidateEducationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$candidateEducationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CandidateEducationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   candidateCertificates<T extends Prisma.User$candidateCertificatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$candidateCertificatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CandidateCertificatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  candidateProjects<T extends Prisma.User$candidateProjectsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$candidateProjectsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CandidateProjectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   recruiter<T extends Prisma.User$recruiterArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$recruiterArgs<ExtArgs>>): Prisma.Prisma__RecruiterClient<runtime.Types.Result.GetResult<Prisma.$RecruiterPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   createdJobs<T extends Prisma.User$createdJobsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$createdJobsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$JobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   applications<T extends Prisma.User$applicationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$applicationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ApplicationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3813,6 +4035,30 @@ export type User$candidateCertificatesArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.CandidateCertificateScalarFieldEnum | Prisma.CandidateCertificateScalarFieldEnum[]
+}
+
+/**
+ * User.candidateProjects
+ */
+export type User$candidateProjectsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CandidateProject
+   */
+  select?: Prisma.CandidateProjectSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CandidateProject
+   */
+  omit?: Prisma.CandidateProjectOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CandidateProjectInclude<ExtArgs> | null
+  where?: Prisma.CandidateProjectWhereInput
+  orderBy?: Prisma.CandidateProjectOrderByWithRelationInput | Prisma.CandidateProjectOrderByWithRelationInput[]
+  cursor?: Prisma.CandidateProjectWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CandidateProjectScalarFieldEnum | Prisma.CandidateProjectScalarFieldEnum[]
 }
 
 /**

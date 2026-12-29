@@ -58,6 +58,7 @@ export const ModelName = {
   CandidateExperience: 'CandidateExperience',
   CandidateEducation: 'CandidateEducation',
   CandidateCertificate: 'CandidateCertificate',
+  CandidateProject: 'CandidateProject',
   Company: 'Company',
   Recruiter: 'Recruiter',
   Job: 'Job',
@@ -176,6 +177,23 @@ export const CandidateCertificateScalarFieldEnum = {
 } as const
 
 export type CandidateCertificateScalarFieldEnum = (typeof CandidateCertificateScalarFieldEnum)[keyof typeof CandidateCertificateScalarFieldEnum]
+
+
+export const CandidateProjectScalarFieldEnum = {
+  id: 'id',
+  candidateId: 'candidateId',
+  name: 'name',
+  role: 'role',
+  description: 'description',
+  technologies: 'technologies',
+  link: 'link',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CandidateProjectScalarFieldEnum = (typeof CandidateProjectScalarFieldEnum)[keyof typeof CandidateProjectScalarFieldEnum]
 
 
 export const CompanyScalarFieldEnum = {

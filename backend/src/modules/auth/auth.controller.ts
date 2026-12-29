@@ -24,6 +24,7 @@ import { ChangePasswordDto } from './dto/change-password.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { ResendVerifyEmailDto } from './dto/resend-verify-email.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { VerifyEmailDto } from './dto/verify-email.dto';
 import { AuthService } from './services/auth.service';
@@ -42,13 +43,13 @@ export class AuthController {
     private readonly configService: ConfigService,
   ) {}
 
-  /** Cấu hình cookie refresh_token: httpOnly chống XSS đọc từ JS, path giới hạn trong /api/auth. */
+  /** Cấu hình cookie refresh_token: httpOnly chống XSS đọc từ JS, path '/' để BFF và proxy đều đọc được (kể cả sau Google OAuth). */
   private getRefreshCookieOptions(): CookieOptions {
     return {
       httpOnly: true,
       secure: false,
       sameSite: 'lax',
-      path: '/api/auth',
+      path: '/',
       maxAge: REFRESH_COOKIE_MAX_AGE,
     };
   }
@@ -61,9 +62,16 @@ export class AuthController {
 
   @Post('verify-email')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Verify email with verification token' })
+  @ApiOperation({ summary: 'Verify email with 6-digit code' })
   verifyEmail(@Body() dto: VerifyEmailDto) {
     return this.authService.verifyEmail(dto);
+  }
+
+  @Post('resend-verify-email')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Resend 6-digit email verification code' })
+  resendVerifyEmail(@Body() dto: ResendVerifyEmailDto) {
+    return this.authService.resendVerifyEmail(dto);
   }
 
   @Post('login')
@@ -169,7 +177,7 @@ export class AuthController {
       user.exp,
       refreshToken,
     );
-    res.clearCookie(REFRESH_COOKIE_NAME, { path: '/api/auth' });
+    res.clearCookie(REFRESH_COOKIE_NAME, { path: '/' });
     return result;
   }
 

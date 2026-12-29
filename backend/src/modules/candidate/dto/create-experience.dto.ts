@@ -1,24 +1,35 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsDateString, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString, Matches } from 'class-validator';
+import {
+  IsAfterStartDate,
+  YYYY_MM_REGEX,
+} from '../../../common/validators/date-range.validator';
 
 export class CreateExperienceDto {
   @ApiProperty({ example: 'Acme Tech' })
   @IsString()
-  @IsNotEmpty()
+  @IsNotEmpty({ message: 'Vui lòng nhập tên công ty' })
   companyName: string;
 
   @ApiProperty({ example: 'Backend Developer' })
   @IsString()
-  @IsNotEmpty()
+  @IsNotEmpty({ message: 'Vui lòng nhập vị trí công việc' })
   position: string;
 
-  @ApiProperty({ example: '2022-01-01T00:00:00.000Z' })
-  @IsDateString()
+  @ApiProperty({ example: '2022-01' })
+  @IsString()
+  @Matches(YYYY_MM_REGEX, {
+    message: 'Tháng bắt đầu phải đúng định dạng YYYY-MM',
+  })
   startDate: string;
 
-  @ApiPropertyOptional({ example: '2024-06-01T00:00:00.000Z' })
+  @ApiPropertyOptional({ example: '2024-06' })
   @IsOptional()
-  @IsDateString()
+  @IsString()
+  @Matches(YYYY_MM_REGEX, {
+    message: 'Tháng kết thúc phải đúng định dạng YYYY-MM',
+  })
+  @IsAfterStartDate('startDate')
   endDate?: string;
 
   @ApiPropertyOptional({ example: 'Built REST APIs with NestJS and Prisma.' })

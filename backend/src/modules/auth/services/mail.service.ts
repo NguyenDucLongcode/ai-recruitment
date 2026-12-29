@@ -3,7 +3,8 @@ import { ConfigService } from '@nestjs/config';
 import nodemailer, { Transporter } from 'nodemailer';
 
 /**
- * Service gửi email giao dịch qua SMTP (Nodemailer) cho xác thực tài khoản và đặt lại mật khẩu.
+ * Service gửi email giao dịch qua SMTP (Nodemailer) bằng template tiếng Việt
+ * cho xác thực tài khoản (mã 6 số) và đặt lại mật khẩu.
  */
 @Injectable()
 export class MailService {
@@ -36,49 +37,64 @@ export class MailService {
     });
   }
 
-  /** Gửi email kèm đường dẫn xác thực tài khoản; chỉ log warning nếu lỗi SMTP để không chặn luồng đăng ký. */
-  async sendVerifyEmail(email: string, token: string): Promise<void> {
-    const verifyUrl = `${this.frontendUrl}/verify-email?token=${token}`;
+  /** Gửi email tiếng Việt kèm mã xác thực 6 số nổi bật để người dùng nhập tại trang xác thực. */
+  async sendVerifyEmail(email: string, code: string): Promise<void> {
     try {
       await this.transporter.sendMail({
         from: this.fromAddress,
         to: email,
-        subject: 'Verify your AI Recruitment account',
+        subject: 'Mã xác thực tài khoản AI Recruitment Platform',
         html: `
-          <p>Welcome to AI Recruitment Platform!</p>
-          <p>Please verify your email address by clicking the link below:</p>
-          <p><a href="${verifyUrl}">${verifyUrl}</a></p>
-          <p>Or use this verification token: <strong>${token}</strong></p>
+          <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px;">
+            <h2 style="color: #111827; margin-top: 0;">Chào mừng bạn đến với AI Recruitment Platform</h2>
+            <p style="color: #374151; font-size: 15px;">
+              Vui lòng nhập mã xác thực 6 chữ số dưới đây vào trang xác thực email để kích hoạt tài khoản của bạn:
+            </p>
+            <div style="margin: 24px 0; padding: 16px; background-color: #f3f4f6; border-radius: 8px; text-align: center;">
+              <span style="font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #4f46e5;">${code}</span>
+            </div>
+            <p style="color: #6b7280; font-size: 13px;">
+              Nếu bạn không thực hiện đăng ký tài khoản, vui lòng bỏ qua email này.
+            </p>
+          </div>
         `,
       });
     } catch (error) {
       // Không throw lỗi để tránh làm gián đoạn quá trình đăng ký nếu SMTP tạm thời lỗi
       this.logger.warn(
-        `Failed to send verification email to ${email}: ${
+        `Không thể gửi email xác thực tới ${email}: ${
           error instanceof Error ? error.message : String(error)
         }`,
       );
     }
   }
 
-  /** Gửi email chứa liên kết đặt lại mật khẩu (hiệu lực 15 phút); chỉ log warning nếu lỗi SMTP. */
+  /** Gửi email tiếng Việt chứa liên kết đặt lại mật khẩu (hiệu lực 15 phút). */
   async sendResetPasswordEmail(email: string, token: string): Promise<void> {
     const resetUrl = `${this.frontendUrl}/reset-password?token=${token}`;
     try {
       await this.transporter.sendMail({
         from: this.fromAddress,
         to: email,
-        subject: 'Reset your password',
+        subject: 'Đặt lại mật khẩu AI Recruitment Platform',
         html: `
-          <p>You requested a password reset on AI Recruitment Platform.</p>
-          <p>Click the link below to reset your password (valid for 15 minutes):</p>
-          <p><a href="${resetUrl}">${resetUrl}</a></p>
-          <p>Or use this reset token: <strong>${token}</strong></p>
+          <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px;">
+            <h2 style="color: #111827; margin-top: 0;">Yêu cầu đặt lại mật khẩu</h2>
+            <p style="color: #374151; font-size: 15px;">
+              Bạn vừa yêu cầu đặt lại mật khẩu trên AI Recruitment Platform. Nhấn vào nút bên dưới để tiếp tục (có hiệu lực trong 15 phút):
+            </p>
+            <p style="margin: 24px 0; text-align: center;">
+              <a href="${resetUrl}" style="display: inline-block; padding: 12px 24px; background-color: #4f46e5; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: bold;">
+                Đặt lại mật khẩu
+              </a>
+            </p>
+            <p style="color: #6b7280; font-size: 13px;">Hoặc sử dụng mã đặt lại mật khẩu: <strong>${token}</strong></p>
+          </div>
         `,
       });
     } catch (error) {
       this.logger.warn(
-        `Failed to send reset password email to ${email}: ${
+        `Không thể gửi email đặt lại mật khẩu tới ${email}: ${
           error instanceof Error ? error.message : String(error)
         }`,
       );

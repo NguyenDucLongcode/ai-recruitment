@@ -404,6 +404,7 @@ export const ModelName = {
   CandidateExperience: 'CandidateExperience',
   CandidateEducation: 'CandidateEducation',
   CandidateCertificate: 'CandidateCertificate',
+  CandidateProject: 'CandidateProject',
   Company: 'Company',
   Recruiter: 'Recruiter',
   Job: 'Job',
@@ -430,7 +431,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "candidateProfile" | "cvFile" | "candidateSkill" | "candidateExperience" | "candidateEducation" | "candidateCertificate" | "company" | "recruiter" | "job" | "jobSkill" | "application" | "applicationStatusHistory" | "internalNote" | "interview" | "aiAnalysisHistory" | "notification" | "refreshToken"
+    modelProps: "user" | "candidateProfile" | "cvFile" | "candidateSkill" | "candidateExperience" | "candidateEducation" | "candidateCertificate" | "candidateProject" | "company" | "recruiter" | "job" | "jobSkill" | "application" | "applicationStatusHistory" | "internalNote" | "interview" | "aiAnalysisHistory" | "notification" | "refreshToken"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -949,6 +950,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.CandidateCertificateCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.CandidateCertificateCountAggregateOutputType> | number
+        }
+      }
+    }
+    CandidateProject: {
+      payload: Prisma.$CandidateProjectPayload<ExtArgs>
+      fields: Prisma.CandidateProjectFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CandidateProjectFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CandidateProjectPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CandidateProjectFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CandidateProjectPayload>
+        }
+        findFirst: {
+          args: Prisma.CandidateProjectFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CandidateProjectPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CandidateProjectFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CandidateProjectPayload>
+        }
+        findMany: {
+          args: Prisma.CandidateProjectFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CandidateProjectPayload>[]
+        }
+        create: {
+          args: Prisma.CandidateProjectCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CandidateProjectPayload>
+        }
+        createMany: {
+          args: Prisma.CandidateProjectCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CandidateProjectCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CandidateProjectPayload>[]
+        }
+        delete: {
+          args: Prisma.CandidateProjectDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CandidateProjectPayload>
+        }
+        update: {
+          args: Prisma.CandidateProjectUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CandidateProjectPayload>
+        }
+        deleteMany: {
+          args: Prisma.CandidateProjectDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CandidateProjectUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CandidateProjectUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CandidateProjectPayload>[]
+        }
+        upsert: {
+          args: Prisma.CandidateProjectUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CandidateProjectPayload>
+        }
+        aggregate: {
+          args: Prisma.CandidateProjectAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCandidateProject>
+        }
+        groupBy: {
+          args: Prisma.CandidateProjectGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CandidateProjectGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CandidateProjectCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CandidateProjectCountAggregateOutputType> | number
         }
       }
     }
@@ -1896,6 +1971,23 @@ export const CandidateCertificateScalarFieldEnum = {
 export type CandidateCertificateScalarFieldEnum = (typeof CandidateCertificateScalarFieldEnum)[keyof typeof CandidateCertificateScalarFieldEnum]
 
 
+export const CandidateProjectScalarFieldEnum = {
+  id: 'id',
+  candidateId: 'candidateId',
+  name: 'name',
+  role: 'role',
+  description: 'description',
+  technologies: 'technologies',
+  link: 'link',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CandidateProjectScalarFieldEnum = (typeof CandidateProjectScalarFieldEnum)[keyof typeof CandidateProjectScalarFieldEnum]
+
+
 export const CompanyScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -2417,6 +2509,7 @@ export type GlobalOmitConfig = {
   candidateExperience?: Prisma.CandidateExperienceOmit
   candidateEducation?: Prisma.CandidateEducationOmit
   candidateCertificate?: Prisma.CandidateCertificateOmit
+  candidateProject?: Prisma.CandidateProjectOmit
   company?: Prisma.CompanyOmit
   recruiter?: Prisma.RecruiterOmit
   job?: Prisma.JobOmit

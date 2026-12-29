@@ -18,13 +18,14 @@ import { ChangePasswordDto } from '../dto/change-password.dto';
 import { ForgotPasswordDto } from '../dto/forgot-password.dto';
 import { LoginDto } from '../dto/login.dto';
 import { RegisterDto } from '../dto/register.dto';
+import { ResendVerifyEmailDto } from '../dto/resend-verify-email.dto';
 import { ResetPasswordDto } from '../dto/reset-password.dto';
 import { VerifyEmailDto } from '../dto/verify-email.dto';
 import { JwtPayload } from '../strategies/jwt.strategy';
 import { MailService } from './mail.service';
 
 /**
- * Service xử lý nghiệp vụ xác thực: đăng ký, đăng nhập, refresh token rotation, blacklist và mật khẩu.
+ * Service xử lý nghiệp vụ xác thực: đăng ký (mã 6 số), đăng nhập, refresh token rotation, blacklist và mật khẩu.
  */
 @Injectable()
 export class AuthService {
@@ -39,6 +40,11 @@ export class AuthService {
     private readonly mailService: MailService,
     private readonly redisService: RedisService,
   ) {}
+
+  /** Sinh mã xác thực email ngẫu nhiên gồm 6 chữ số. */
+  private generateSixDigitCode(): string {
+    return Math.floor(100000 + Math.random() * 900000).toString();
+  }
 
   /** Ký Access Token JWT ngắn hạn (mặc định 15m) kèm jti duy nhất để hỗ trợ blacklist khi logout. */
   async signAccessToken(user: Pick<User, 'id' | 'email' | 'role'>): Promise<string> {
@@ -101,13 +107,13 @@ export class AuthService {
   }
 
   /**
-   * Đăng ký tài khoản mới (chỉ CANDIDATE hoặc RECRUITER), băm mật khẩu bcrypt và gửi token xác thực email.
+   * Đăng ký tài khoản mới (chỉ CANDIDATE hoặc RECRUITER), băm mật khẩu bcrypt và gửi mã xác thực 6 số qua email.
    * Ném 400 nếu role không hợp lệ, 409 nếu email đã tồn tại.
    */
   async register(dto: RegisterDto) {
     // Chặn tự đăng ký vai trò ADMIN qua API công khai
     if (dto.role !== Role.CANDIDATE && dto.role !== Role.RECRUITER) {
-      throw new BadRequestException('Role must be CANDIDATE or RECRUITER');
+      throw new BadRequestException('Vai trò phải là CANDIDATE hoặc RECRUITER');
     }
 
     const existingUser = await this.prisma.user.findUnique({
@@ -115,11 +121,11 @@ export class AuthService {
     });
     // Chặn đăng ký trùng email
     if (existingUser) {
-      throw new ConflictException('Email already registered');
+      throw new ConflictException('Email đã được đăng ký');
     }
 
     const passwordHash = await bcrypt.hash(dto.password, this.saltRounds);
-    const emailVerifyToken = randomUUID();
+    const verifyCode = this.generateSixDigitCode();
 
     const user = await this.prisma.user.create({
       data: {
@@ -128,7 +134,7 @@ export class AuthService {
         role: dto.role,
         status: UserStatus.ACTIVE,
         emailVerified: false,
-        emailVerifyToken,
+        emailVerifyToken: verifyCode,
       },
       select: {
         id: true,
@@ -137,18 +143,19 @@ export class AuthService {
       },
     });
 
-    await this.mailService.sendVerifyEmail(user.email, emailVerifyToken);
+    await this.mailService.sendVerifyEmail(user.email, verifyCode);
 
     return user;
   }
 
-  /** Xác thực email bằng emailVerifyToken; ném 400 nếu token không tồn tại. */
+  /** Xác thực email bằng cặp { email, code } 6 chữ số; ném 400 nếu mã không khớp hoặc không hợp lệ. */
   async verifyEmail(dto: VerifyEmailDto) {
-    const user = await this.prisma.user.findFirst({
-      where: { emailVerifyToken: dto.token },
+    const user = await this.prisma.user.findUnique({
+      where: { email: dto.email },
     });
-    if (!user) {
-      throw new BadRequestException('Invalid verification token');
+
+    if (!user || !user.emailVerifyToken || user.emailVerifyToken !== dto.code) {
+      throw new BadRequestException('Mã xác thực không đúng hoặc đã hết hạn');
     }
 
     await this.prisma.user.update({
@@ -159,7 +166,31 @@ export class AuthService {
       },
     });
 
-    return { message: 'Email verified successfully' };
+    return { message: 'Xác thực email thành công' };
+  }
+
+  /**
+   * Gửi lại mã xác thực email 6 số nếu tài khoản tồn tại và chưa xác thực.
+   * Luôn trả 200 để không tiết lộ thông tin email có tồn tại trong hệ thống hay không.
+   */
+  async resendVerifyEmail(dto: ResendVerifyEmailDto) {
+    const user = await this.prisma.user.findUnique({
+      where: { email: dto.email },
+    });
+
+    if (user && !user.emailVerified) {
+      const verifyCode = this.generateSixDigitCode();
+      await this.prisma.user.update({
+        where: { id: user.id },
+        data: { emailVerifyToken: verifyCode },
+      });
+      await this.mailService.sendVerifyEmail(user.email, verifyCode);
+    }
+
+    return {
+      message:
+        'Nếu email tồn tại và chưa xác thực, mã xác nhận mới đã được gửi',
+    };
   }
 
   /**
@@ -171,7 +202,7 @@ export class AuthService {
       where: { email: dto.email },
     });
     if (!user || !user.passwordHash) {
-      throw new UnauthorizedException('Invalid email or password');
+      throw new UnauthorizedException('Email hoặc mật khẩu không chính xác');
     }
 
     const isPasswordValid = await bcrypt.compare(
@@ -179,12 +210,12 @@ export class AuthService {
       user.passwordHash,
     );
     if (!isPasswordValid) {
-      throw new UnauthorizedException('Invalid email or password');
+      throw new UnauthorizedException('Email hoặc mật khẩu không chính xác');
     }
 
     // Chặn tài khoản đã bị Admin khóa đăng nhập
     if (user.status === UserStatus.LOCKED) {
-      throw new ForbiddenException('Account is locked');
+      throw new ForbiddenException('Tài khoản đã bị khóa');
     }
 
     const [accessToken, refreshToken] = await Promise.all([
@@ -206,7 +237,7 @@ export class AuthService {
   /** Cấp cặp token cho người dùng đăng nhập thành công qua Google OAuth2; ném 403 nếu bị khóa. */
   async loginWithOAuthUser(user: User) {
     if (user.status === UserStatus.LOCKED) {
-      throw new ForbiddenException('Account is locked');
+      throw new ForbiddenException('Tài khoản đã bị khóa');
     }
 
     const [accessToken, refreshToken] = await Promise.all([
@@ -223,7 +254,7 @@ export class AuthService {
    */
   async refresh(refreshToken?: string) {
     if (!refreshToken) {
-      throw new UnauthorizedException('Missing refresh token');
+      throw new UnauthorizedException('Thiếu refresh token');
     }
 
     try {
@@ -234,7 +265,9 @@ export class AuthService {
         },
       );
     } catch {
-      throw new UnauthorizedException('Invalid or expired refresh token');
+      throw new UnauthorizedException(
+        'Refresh token không hợp lệ hoặc đã hết hạn',
+      );
     }
 
     const existingToken = await this.prisma.refreshToken.findUnique({
@@ -247,11 +280,13 @@ export class AuthService {
       existingToken.revokedAt !== null ||
       existingToken.expiresAt < new Date()
     ) {
-      throw new UnauthorizedException('Refresh token is invalid or revoked');
+      throw new UnauthorizedException(
+        'Refresh token không hợp lệ hoặc đã bị thu hồi',
+      );
     }
 
     if (existingToken.user.status === UserStatus.LOCKED) {
-      throw new ForbiddenException('Account is locked');
+      throw new ForbiddenException('Tài khoản đã bị khóa');
     }
 
     const refreshSecret =
@@ -319,7 +354,7 @@ export class AuthService {
     }
 
     return {
-      message: 'If the email exists, a password reset token has been sent',
+      message: 'Nếu email tồn tại, liên kết đặt lại mật khẩu đã được gửi',
     };
   }
 
@@ -332,7 +367,9 @@ export class AuthService {
       },
     });
     if (!user) {
-      throw new BadRequestException('Invalid or expired reset token');
+      throw new BadRequestException(
+        'Mã đặt lại mật khẩu không hợp lệ hoặc đã hết hạn',
+      );
     }
 
     const passwordHash = await bcrypt.hash(dto.newPassword, this.saltRounds);
@@ -352,7 +389,7 @@ export class AuthService {
       }),
     ]);
 
-    return { message: 'Password reset successfully' };
+    return { message: 'Đặt lại mật khẩu thành công' };
   }
 
   /** Đổi mật khẩu cho người dùng đang đăng nhập và thu hồi toàn bộ refresh token hiện có. */
@@ -362,7 +399,7 @@ export class AuthService {
     });
     if (!user || !user.passwordHash) {
       throw new BadRequestException(
-        'Password cannot be changed for this account',
+        'Không thể đổi mật khẩu cho tài khoản này',
       );
     }
 
@@ -371,7 +408,7 @@ export class AuthService {
       user.passwordHash,
     );
     if (!isOldPasswordValid) {
-      throw new BadRequestException('Old password is incorrect');
+      throw new BadRequestException('Mật khẩu hiện tại không chính xác');
     }
 
     const passwordHash = await bcrypt.hash(dto.newPassword, this.saltRounds);
@@ -387,7 +424,7 @@ export class AuthService {
       }),
     ]);
 
-    return { message: 'Password changed successfully' };
+    return { message: 'Đổi mật khẩu thành công' };
   }
 
   /** Trả về thông tin cơ bản của người dùng hiện tại (không bao gồm mật khẩu). */
@@ -405,7 +442,7 @@ export class AuthService {
     });
 
     if (!user) {
-      throw new UnauthorizedException('User not found');
+      throw new UnauthorizedException('Không tìm thấy tài khoản');
     }
 
     return user;
@@ -438,6 +475,6 @@ export class AuthService {
       await this.blacklistAccessToken(jti, ttlSeconds);
     }
 
-    return { message: 'Logged out successfully' };
+    return { message: 'Đăng xuất thành công' };
   }
 }
