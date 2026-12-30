@@ -213,8 +213,20 @@ export class JobService {
 
   // ==================== Recruiter ====================
 
+  /** Kiểm tra hạn nộp hồ sơ không được nằm ở quá khứ hoặc bằng thời điểm hiện tại. */
+  private validateFutureDeadline(deadline?: string) {
+    if (!deadline) return;
+    const parsed = new Date(deadline);
+    if (Number.isNaN(parsed.getTime()) || parsed <= new Date()) {
+      throw new BadRequestException(
+        'Hạn nộp hồ sơ phải lớn hơn thời điểm hiện tại',
+      );
+    }
+  }
+
   /** Tạo tin tuyển dụng mới với trạng thái DRAFT và danh sách kỹ năng (JobSkill) đi kèm. */
   async createJob(userId: string, dto: CreateJobDto) {
+    this.validateFutureDeadline(dto.deadline);
     const companyId = await this.getRecruiterCompanyId(userId);
 
     return this.prisma.job.create({
@@ -299,6 +311,7 @@ export class JobService {
    * Nếu job đang APPROVED, tự động đưa về DRAFT để bắt buộc Admin duyệt lại sau khi sửa nội dung.
    */
   async updateJob(user: CurrentUserPayload, id: string, dto: UpdateJobDto) {
+    this.validateFutureDeadline(dto.deadline);
     const job = await this.assertJobAccess(user, id, Action.Update);
 
     const editableStatuses: JobStatus[] = [

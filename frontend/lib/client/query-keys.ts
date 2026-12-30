@@ -52,6 +52,8 @@ export const queryKeys = {
   },
   ai: {
     all: ['ai'] as const,
+    cvAnalysis: (cvId?: string) =>
+      ['ai', 'cv', 'analysis', cvId ?? ''] as const,
     suggestJobs: (cvId?: string) =>
       ['ai', 'jobs', 'suggest', cvId ?? 'profile'] as const,
     ranking: (params?: Record<string, unknown>) =>

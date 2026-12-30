@@ -11,6 +11,10 @@ import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
+import {
+  InterviewLocation,
+  renderTextWithLinks,
+} from '@/components/shared/rich-text-links';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -154,19 +158,17 @@ export default function CandidateApplicationDetailPage() {
               app.interviews?.map((iv) => (
                 <div
                   key={iv.id}
-                  className="rounded-lg border border-border p-3 text-sm"
+                  className="space-y-1.5 rounded-lg border border-border p-3 text-sm"
                 >
                   <p className="font-medium">
                     {formatDateTime(iv.scheduledAt, locale)}
                   </p>
-                  {iv.location && (
-                    <p className="text-xs text-muted-foreground">
-                      {t('interviewLocation', { location: iv.location })}
-                    </p>
-                  )}
+                  <InterviewLocation location={iv.location} />
                   {iv.note && (
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {t('interviewNote', { note: iv.note })}
+                      {renderTextWithLinks(
+                        t('interviewNote', { note: iv.note }),
+                      )}
                     </p>
                   )}
                 </div>

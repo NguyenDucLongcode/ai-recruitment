@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ROUTES } from '@/lib/constants/routes';
+import { getErrorMessage } from '@/lib/client/api-client';
 import { useMatchRanking } from '@/lib/hooks/use-ai';
 import { useMyJobs } from '@/lib/hooks/use-job';
 
@@ -86,6 +87,10 @@ export default function RecruiterAiMatchingPage() {
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Loader2 className="h-4 w-4 animate-spin text-primary" />
                 <span>{t('rankingLoading')}</span>
+              </div>
+            ) : rankingQuery.isError ? (
+              <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+                {getErrorMessage(rankingQuery.error)}
               </div>
             ) : (rankingQuery.data?.items ?? []).length === 0 ? (
               <p className="text-sm text-muted-foreground">

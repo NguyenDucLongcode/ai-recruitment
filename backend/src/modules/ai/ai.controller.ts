@@ -38,13 +38,23 @@ import { AiService } from './services/ai.service';
 export class AiController {
   constructor(private readonly aiService: AiService) {}
 
-  // ==================== Candidate AI ====================
+  // ==================== CV Analysis (Candidate & Recruiter) ====================
+
+  @Get('cv/:cvId/analysis')
+  @Roles(Role.CANDIDATE, Role.RECRUITER)
+  @ApiOperation({
+    summary: 'Get latest cached AI analysis & evaluation for a CV',
+  })
+  getCvAnalysisCache(
+    @CurrentUser() user: CurrentUserPayload,
+    @Param('cvId', ParseUUIDPipe) cvId: string,
+  ) {
+    return this.aiService.getCvAnalysisCache(user, cvId);
+  }
 
   @Post('cv/:cvId/analyze')
   @HttpCode(HttpStatus.OK)
-  @Roles(Role.CANDIDATE)
-  @UseGuards(PoliciesGuard)
-  @CheckPolicies((ability) => ability.can(Action.Read, 'CvFile'))
+  @Roles(Role.CANDIDATE, Role.RECRUITER)
   @ApiOperation({ summary: 'Analyze CV content using AI (AI-CAN-01)' })
   analyzeCv(
     @CurrentUser() user: CurrentUserPayload,
@@ -56,9 +66,7 @@ export class AiController {
 
   @Post('cv/:cvId/evaluate')
   @HttpCode(HttpStatus.OK)
-  @Roles(Role.CANDIDATE)
-  @UseGuards(PoliciesGuard)
-  @CheckPolicies((ability) => ability.can(Action.Read, 'CvFile'))
+  @Roles(Role.CANDIDATE, Role.RECRUITER)
   @ApiOperation({ summary: 'Evaluate CV quality using AI (AI-CAN-02)' })
   evaluateCv(
     @CurrentUser() user: CurrentUserPayload,

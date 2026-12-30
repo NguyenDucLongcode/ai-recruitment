@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -63,6 +64,7 @@ export default function RecruiterCompanyPage() {
   const [address, setAddress] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [inviteEmail, setInviteEmail] = useState('');
+  const [logoError, setLogoError] = useState(false);
 
   useEffect(() => {
     if (company) {
@@ -70,8 +72,48 @@ export default function RecruiterCompanyPage() {
       setDescription(company.description ?? '');
       setAddress(company.address ?? '');
       setContactEmail(company.contactEmail ?? '');
+      setLogoError(false);
     }
   }, [company]);
+
+  const resolveLogoUrl = (url?: string | null, companyId?: string) => {
+    if (!url || !companyId) return null;
+    if (url.startsWith('/api/companies/')) {
+      return url.replace('/api/companies/', '/api/bff/companies/');
+    }
+    if (url.startsWith('/uploads/')) {
+      return `/api/bff/companies/${companyId}/logo`;
+    }
+    return url;
+  };
+
+  const handleSelectLogo = (file?: File | null) => {
+    if (!file || !company) return;
+    const lower = file.name.toLowerCase();
+    const validExt =
+      lower.endsWith('.png') ||
+      lower.endsWith('.jpg') ||
+      lower.endsWith('.jpeg');
+    if (!validExt) {
+      toast.error(t('logoInvalidFormat'));
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error(t('logoTooLarge'));
+      return;
+    }
+    setLogoError(false);
+    uploadLogo.mutate({ id: company.id, file });
+  };
+
+  const companyInitials = (company?.name ?? 'CO')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? '')
+    .join('');
+
+  const resolvedLogoSrc = resolveLogoUrl(company?.logoUrl, company?.id);
 
   if (isLoading) {
     return (
@@ -199,16 +241,17 @@ export default function RecruiterCompanyPage() {
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="flex flex-wrap items-center gap-4">
-              <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted">
-                {company.logoUrl ? (
+              <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl border border-border bg-primary/10 text-primary font-bold text-lg">
+                {resolvedLogoSrc && !logoError ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={company.logoUrl}
+                    src={resolvedLogoSrc}
                     alt={company.name}
+                    onError={() => setLogoError(true)}
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <Building2 className="h-7 w-7 text-muted-foreground" />
+                  <span>{companyInitials}</span>
                 )}
               </div>
 
@@ -218,11 +261,8 @@ export default function RecruiterCompanyPage() {
                 accept=".png,.jpg,.jpeg"
                 className="hidden"
                 onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) {
-                    uploadLogo.mutate({ id: company.id, file });
-                    e.target.value = '';
-                  }
+                  handleSelectLogo(e.target.files?.[0]);
+                  e.target.value = '';
                 }}
               />
               <Button

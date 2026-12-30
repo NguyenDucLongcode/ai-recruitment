@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -9,8 +10,10 @@ import {
   Post,
   Put,
   Query,
+  Res,
   UseGuards,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   CurrentUser,
@@ -27,6 +30,7 @@ import { ApplicationFilterDto } from './dto/application-filter.dto';
 import { CreateApplicationDto } from './dto/create-application.dto';
 import { CreateInterviewDto } from './dto/create-interview.dto';
 import { CreateNoteDto } from './dto/create-note.dto';
+import { UpdateInterviewDto } from './dto/update-interview.dto';
 import { UpdateApplicationStatusDto } from './dto/update-status.dto';
 import { ApplicationService } from './services/application.service';
 
@@ -112,6 +116,28 @@ export class ApplicationController {
     return this.applicationService.findApplicationDetailForRecruiter(user, id);
   }
 
+  @Get(':id/cv/download')
+  @Roles(Role.RECRUITER)
+  @UseGuards(PoliciesGuard)
+  @CheckPolicies((ability) => ability.can(Action.Read, 'Application'))
+  @ApiOperation({ summary: 'Download submitted CV of an application (Recruiter)' })
+  /** Recruiter tải CV snapshot của đơn ứng tuyển với header Content-Disposition chuẩn UTF-8. */
+  async downloadApplicationCv(
+    @CurrentUser() user: CurrentUserPayload,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const { fileName, stream } =
+      await this.applicationService.downloadApplicationCv(user, id);
+    const asciiFallback = fileName.replace(/[^\x20-\x7E]/g, '_');
+    const encodedUtf8 = encodeURIComponent(fileName);
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${asciiFallback}"; filename*=UTF-8''${encodedUtf8}`,
+    );
+    return stream;
+  }
+
   @Put(':id/status')
   @Roles(Role.RECRUITER)
   @UseGuards(PoliciesGuard)
@@ -175,6 +201,33 @@ export class ApplicationController {
     @Param('id', ParseUUIDPipe) id: string,
   ) {
     return this.applicationService.getInterviews(user, id);
+  }
+
+  @Put(':id/interviews/:interviewId')
+  @Roles(Role.RECRUITER)
+  @UseGuards(PoliciesGuard)
+  @CheckPolicies((ability) => ability.can(Action.Update, 'Application'))
+  @ApiOperation({ summary: 'Update an interview schedule (Recruiter)' })
+  updateInterview(
+    @CurrentUser() user: CurrentUserPayload,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('interviewId', ParseUUIDPipe) interviewId: string,
+    @Body() dto: UpdateInterviewDto,
+  ) {
+    return this.applicationService.updateInterview(user, id, interviewId, dto);
+  }
+
+  @Delete(':id/interviews/:interviewId')
+  @Roles(Role.RECRUITER)
+  @UseGuards(PoliciesGuard)
+  @CheckPolicies((ability) => ability.can(Action.Update, 'Application'))
+  @ApiOperation({ summary: 'Delete an interview schedule (Recruiter)' })
+  deleteInterview(
+    @CurrentUser() user: CurrentUserPayload,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('interviewId', ParseUUIDPipe) interviewId: string,
+  ) {
+    return this.applicationService.deleteInterview(user, id, interviewId);
   }
 
   @Get(':id/history')

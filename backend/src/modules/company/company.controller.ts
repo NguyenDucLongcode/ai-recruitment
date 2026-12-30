@@ -11,10 +11,12 @@ import {
   Post,
   Put,
   Query,
+  Res,
   UploadedFile,
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ApiBearerAuth,
@@ -117,9 +119,21 @@ export class CompanyController {
     return this.companyService.updateCompany(user, id, dto);
   }
 
+  @Get(':id/logo')
+  @ApiOperation({ summary: 'Get company logo image stream (public)' })
+  async getLogo(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const { contentType, stream } = await this.companyService.getLogoStream(id);
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    return stream;
+  }
+
   @Post(':id/logo')
   @UseGuards(JwtAuthGuard, RolesGuard, PoliciesGuard)
-  @Roles(Role.RECRUITER)
+  @Roles(Role.RECRUITER, Role.ADMIN)
   @CheckPolicies((ability) => ability.can(Action.Update, 'Company'))
   @ApiBearerAuth()
   @ApiConsumes('multipart/form-data')
@@ -154,7 +168,7 @@ export class CompanyController {
         if (!ALLOWED_LOGO_EXTENSIONS.includes(ext)) {
           return cb(
             new BadRequestException(
-              'Only .png, .jpg, and .jpeg files are allowed',
+              'Chỉ chấp nhận file ảnh định dạng .png, .jpg hoặc .jpeg',
             ),
             false,
           );

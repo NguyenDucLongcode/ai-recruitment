@@ -31,6 +31,33 @@ export interface SuggestJobsResponse {
   needManualCheck?: string[];
 }
 
+export interface CvAnalysisCacheResponse {
+  hasAnalyze: boolean;
+  hasEvaluate: boolean;
+  analyze: AiAnalysisResult | null;
+  analyzedAt: string | null;
+  evaluate: AiEvaluateResult | null;
+  evaluatedAt: string | null;
+}
+
+/**
+ * Lấy kết quả phân tích & đánh giá AI mới nhất đã lưu trong cache/DB cho 1 CV (GET /api/bff/ai/cv/:cvId/analysis).
+ * Dùng cho cả Recruiter (xem hồ sơ ứng viên) và Candidate để tái sử dụng kết quả cũ mà không cần chạy lại LLM.
+ */
+export function useCvAnalysisCache(cvId?: string) {
+  return useQuery({
+    queryKey: queryKeys.ai.cvAnalysis(cvId),
+    queryFn: async () => {
+      const res = await apiClient.get<ApiResponse<CvAnalysisCacheResponse>>(
+        `/ai/cv/${cvId}/analysis`,
+      );
+      return res.data.data;
+    },
+    enabled: Boolean(cvId),
+    retry: false,
+  });
+}
+
 /**
  * Gọi AI phân tích cấu trúc CV (POST /api/bff/ai/cv/:cvId/analyze).
  * Kết quả AI cố định tiếng Việt theo yêu cầu đồ án; sau khi xong invalidate candidate.aiHistory và ai.suggestJobs.
@@ -51,6 +78,9 @@ export function useAnalyzeCv() {
     onSuccess: (_, cvId) => {
       queryClient.invalidateQueries({
         queryKey: queryKeys.candidate.aiHistory(),
+      });
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.ai.cvAnalysis(cvId),
       });
       queryClient.invalidateQueries({
         queryKey: queryKeys.ai.suggestJobs(cvId),
@@ -78,9 +108,12 @@ export function useEvaluateCv() {
       );
       return res.data.data;
     },
-    onSuccess: () => {
+    onSuccess: (_, cvId) => {
       queryClient.invalidateQueries({
         queryKey: queryKeys.candidate.aiHistory(),
+      });
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.ai.cvAnalysis(cvId),
       });
       toast.success(t('evaluateSuccess'));
     },
@@ -150,21 +183,31 @@ export interface MatchCvJobResult {
  * Kết quả cố định tiếng Việt và được Redis cache phía backend 1 giờ.
  */
 export function useMatchRanking(
-  params: { jobId?: string; sortBy?: 'score' | 'date'; skill?: string },
+  params: {
+    jobId?: string;
+    sortBy?: 'score' | 'date';
+    skill?: string;
+    limit?: number;
+  },
   enabled = false,
 ) {
+  const queryParams = {
+    limit: 50,
+    ...params,
+  };
   return useQuery({
-    queryKey: queryKeys.ai.ranking(params),
+    queryKey: queryKeys.ai.ranking(queryParams),
     queryFn: async () => {
       const res = await apiClient.get<
         ApiResponse<{
           jobId: string;
           jobTitle: string;
-          total: number;
+          companyName?: string;
           items: MatchRankingItem[];
+          meta?: { total: number; page: number; limit: number; totalPages: number };
         }>
       >('/ai/match/ranking', {
-        params,
+        params: queryParams,
         timeout: 120_000,
       });
       return res.data.data;

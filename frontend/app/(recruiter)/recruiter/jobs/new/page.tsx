@@ -30,8 +30,14 @@ export default function RecruiterNewJobPage() {
   const t = useTranslations('recruiter');
   const tJob = useTranslations('job');
   const tCommon = useTranslations('common');
+  const tVal = useTranslations('validation');
 
   const createJob = useCreateJob();
+
+  // Ngày tối thiểu được phép chọn cho deadline là ngày mai (lớn hơn thời điểm hiện tại)
+  const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000)
+    .toISOString()
+    .slice(0, 10);
 
   const [title, setTitle] = useState('');
   const [location, setLocation] = useState('');
@@ -40,6 +46,7 @@ export default function RecruiterNewJobPage() {
   const [salaryMax, setSalaryMax] = useState('');
   const [experienceRequired, setExperienceRequired] = useState('');
   const [deadline, setDeadline] = useState('');
+  const [deadlineError, setDeadlineError] = useState<string | null>(null);
   const [description, setDescription] = useState('');
   const [skills, setSkills] = useState<Array<{ name: string; isRequired: boolean }>>([
     { name: '', isRequired: true },
@@ -47,6 +54,11 @@ export default function RecruiterNewJobPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (deadline && new Date(deadline) <= new Date()) {
+      setDeadlineError(tVal('deadlineMustBeFuture'));
+      return;
+    }
+    setDeadlineError(null);
     const validSkills = skills
       .filter((s) => s.name.trim())
       .map((s) => ({ name: s.name.trim(), isRequired: s.isRequired }));
@@ -166,9 +178,16 @@ export default function RecruiterNewJobPage() {
               <Label>{t('jobDeadlineLabel')}</Label>
               <Input
                 type="date"
+                min={tomorrow}
                 value={deadline}
-                onChange={(e) => setDeadline(e.target.value)}
+                onChange={(e) => {
+                  setDeadline(e.target.value);
+                  if (deadlineError) setDeadlineError(null);
+                }}
               />
+              {deadlineError && (
+                <p className="text-xs text-destructive">{deadlineError}</p>
+              )}
             </div>
 
             <div className="space-y-1.5">

@@ -24,6 +24,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { APPLICATION_STATUS_META } from '@/lib/constants/application-status';
 import { ROUTES } from '@/lib/constants/routes';
+import { getErrorMessage } from '@/lib/client/api-client';
 import {
   useMatchCvJob,
   useMatchRanking,
@@ -46,6 +47,7 @@ export default function RecruiterJobApplicationsPage() {
   const locale = useLocale();
 
   const t = useTranslations('recruiter');
+  const tAi = useTranslations('ai');
   const tApp = useTranslations('application');
   const tStatus = useTranslations('status.application');
   const tCommon = useTranslations('common');
@@ -132,6 +134,10 @@ export default function RecruiterJobApplicationsPage() {
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Loader2 className="h-4 w-4 animate-spin text-primary" />
                 <span>{t('rankingLoading')}</span>
+              </div>
+            ) : rankingQuery.isError ? (
+              <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">
+                {getErrorMessage(rankingQuery.error)}
               </div>
             ) : (rankingQuery.data?.items ?? []).length === 0 ? (
               <p className="text-sm text-muted-foreground">
@@ -303,7 +309,7 @@ export default function RecruiterJobApplicationsPage() {
               {(matchModalResult.matchedSkills ?? []).length > 0 && (
                 <div className="space-y-1.5">
                   <p className="font-semibold text-emerald-700 dark:text-emerald-300">
-                    Matched skills
+                    {tAi('matchedSkills')}
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {matchModalResult.matchedSkills.map((s, i) => (
@@ -318,7 +324,7 @@ export default function RecruiterJobApplicationsPage() {
               {(matchModalResult.missingSkills ?? []).length > 0 && (
                 <div className="space-y-1.5">
                   <p className="font-semibold text-amber-700 dark:text-amber-300">
-                    Missing skills
+                    {tAi('missingSkills')}
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {matchModalResult.missingSkills.map((s, i) => (
@@ -327,6 +333,23 @@ export default function RecruiterJobApplicationsPage() {
                       </Badge>
                     ))}
                   </div>
+                </div>
+              )}
+
+              {(matchModalResult.criteria ?? []).length > 0 && (
+                <div className="space-y-2 border-t border-border pt-3">
+                  {matchModalResult.criteria?.map((c, idx) => (
+                    <div
+                      key={idx}
+                      className="rounded-lg border border-border p-2.5 text-xs"
+                    >
+                      <div className="flex items-center justify-between font-medium">
+                        <span>{c.name}</span>
+                        <span>{c.score}/100</span>
+                      </div>
+                      <p className="mt-1 text-muted-foreground">{c.reason}</p>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>

@@ -5,19 +5,34 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  StreamableFile,
 } from '@nestjs/common';
+import { createReadStream, existsSync } from 'fs';
 import { CurrentUserPayload } from '../../../common/decorators/current-user.decorator';
 import { Action } from '../../../core/security/casl/action.enum';
 import { CaslAbilityFactory } from '../../../core/security/casl/casl-ability.factory';
 import { Prisma } from '../../../generated/prisma/client';
 import { ApplicationStatus, JobStatus } from '../../../generated/prisma/enums';
 import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
+import { MailService } from '../../auth/services/mail.service';
 import { NotificationService } from '../../notification/notification.service';
 import { ApplicationFilterDto } from '../dto/application-filter.dto';
 import { CreateApplicationDto } from '../dto/create-application.dto';
 import { CreateInterviewDto } from '../dto/create-interview.dto';
 import { CreateNoteDto } from '../dto/create-note.dto';
+import { UpdateInterviewDto } from '../dto/update-interview.dto';
 import { UpdateApplicationStatusDto } from '../dto/update-status.dto';
+
+const STATUS_LABEL_VI: Record<ApplicationStatus, string> = {
+  SUBMITTED: 'Đã nộp',
+  REVIEWING: 'Đang xem xét',
+  SHORTLISTED: 'Vào danh sách ngắn',
+  INTERVIEW: 'Phỏng vấn',
+  OFFERED: 'Đã đề nghị',
+  HIRED: 'Đã tuyển',
+  REJECTED: 'Từ chối',
+  WITHDRAWN: 'Đã rút đơn',
+};
 
 /**
  * Service quản lý quy trình ứng tuyển, lịch sử trạng thái, ghi chú nội bộ (chỉ Recruiter xem) và lịch phỏng vấn.
@@ -28,6 +43,7 @@ export class ApplicationService {
     private readonly prisma: PrismaService,
     private readonly caslAbilityFactory: CaslAbilityFactory,
     private readonly notificationService: NotificationService,
+    private readonly mailService: MailService,
   ) {}
 
   /** Kiểm tra quyền truy cập đơn ứng tuyển qua CASL (chủ đơn Candidate hoặc Recruiter của công ty). */
@@ -39,6 +55,14 @@ export class ApplicationService {
     const application = await this.prisma.application.findUnique({
       where: { id: applicationId },
       include: {
+        candidate: {
+          select: {
+            email: true,
+            candidateProfile: {
+              select: { fullName: true },
+            },
+          },
+        },
         job: {
           include: {
             company: {
@@ -130,7 +154,9 @@ export class ApplicationService {
       throw new ConflictException('Bạn đã ứng tuyển công việc này rồi');
     }
 
-    // Nếu trước đó ứng viên đã rút đơn (WITHDRAWN), cho phép nộp lại bằng cách cập nhật bản ghi cũ và ghi lịch sử WITHDRAWN -> SUBMITTED
+    // Nếu trước đó ứng viên đã rút đơn (WITHDRAWN), cho phép nộp lại bằng cách cập nhật bản ghi cũ và ghi lịch sử WITHDRAWN -> SUBMITTED.
+    // Endpoint POST /applications trả HTTP 201 theo chuẩn NestJS POST cho cả tạo mới và ứng tuyển lại.
+    const isReapply = Boolean(existing);
     const application = existing
       ? await this.prisma.$transaction(async (tx) => {
           const updated = await tx.application.update({
@@ -138,7 +164,7 @@ export class ApplicationService {
             data: {
               status: ApplicationStatus.SUBMITTED,
               cvId: dto.cvId,
-              coverLetter: dto.coverLetter,
+              coverLetter: dto.coverLetter ?? existing.coverLetter,
             },
           });
 
@@ -179,8 +205,12 @@ export class ApplicationService {
     await this.notificationService.createMany(
       job.company.recruiters.map((r) => ({
         userId: r.userId,
-        title: 'Có ứng viên mới ứng tuyển',
-        content: `Ứng viên vừa nộp hồ sơ cho vị trí "${job.title}".`,
+        title: isReapply
+          ? 'Ứng viên đã ứng tuyển lại'
+          : 'Có ứng viên mới ứng tuyển',
+        content: isReapply
+          ? `Ứng viên vừa ứng tuyển lại cho vị trí "${job.title}".`
+          : `Ứng viên vừa nộp hồ sơ cho vị trí "${job.title}".`,
       })),
     );
 
@@ -432,6 +462,7 @@ export class ApplicationService {
             candidateExperiences: true,
             candidateEducations: true,
             candidateCertificates: true,
+            candidateProjects: true,
           },
         },
         cvFile: true,
@@ -451,6 +482,32 @@ export class ApplicationService {
         },
       },
     });
+  }
+
+  /**
+   * Recruiter tải file CV đã nộp của đơn ứng tuyển (dùng đúng snapshot `application.cvId`).
+   * Kiểm tra quyền qua CASL (chỉ recruiter thuộc công ty sở hữu job mới được tải) và chuẩn hóa tên file UTF-8.
+   */
+  async downloadApplicationCv(user: CurrentUserPayload, id: string) {
+    const application = await this.assertApplicationAccess(
+      user,
+      id,
+      Action.Read,
+    );
+
+    const cv = await this.prisma.cvFile.findUnique({
+      where: { id: application.cvId },
+    });
+
+    if (!cv || !existsSync(cv.filePath)) {
+      throw new NotFoundException('Không tìm thấy file CV trên hệ thống');
+    }
+
+    const stream = createReadStream(cv.filePath);
+    return {
+      fileName: cv.fileName,
+      stream: new StreamableFile(stream),
+    };
   }
 
   /**
@@ -505,11 +562,24 @@ export class ApplicationService {
       return app;
     });
 
+    const statusLabelVi = STATUS_LABEL_VI[dto.status] ?? dto.status;
     await this.notificationService.create(
       application.candidateId,
       'Cập nhật trạng thái ứng tuyển',
-      `Trạng thái ứng tuyển của bạn cho vị trí "${application.job.title}" đã thay đổi thành ${dto.status}.`,
+      `Trạng thái ứng tuyển của bạn cho vị trí "${application.job.title}" đã thay đổi thành ${statusLabelVi}.`,
     );
+
+    if (application.candidate?.email) {
+      await this.mailService.sendApplicationStatusEmail({
+        to: application.candidate.email,
+        candidateName: application.candidate.candidateProfile?.fullName,
+        jobTitle: application.job.title,
+        companyName: application.job.company.name,
+        newStatus: dto.status,
+        applicationId: id,
+        note: dto.note,
+      });
+    }
 
     return updated;
   }
@@ -546,12 +616,36 @@ export class ApplicationService {
     });
   }
 
-  /** Đặt lịch phỏng vấn mới cho ứng viên và gửi thông báo qua NotificationService. */
+  /** Định dạng thời gian hiển thị trong thông báo in-app theo múi giờ Việt Nam. */
+  private formatDateTimeVi(date: Date): string {
+    return new Intl.DateTimeFormat('vi-VN', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(date);
+  }
+
+  /** Kiểm tra thời gian phỏng vấn phải lớn hơn thời điểm hiện tại. */
+  private validateFutureScheduledAt(scheduledAt: string) {
+    const parsed = new Date(scheduledAt);
+    if (Number.isNaN(parsed.getTime()) || parsed <= new Date()) {
+      throw new BadRequestException(
+        'Thời gian phỏng vấn phải lớn hơn thời điểm hiện tại',
+      );
+    }
+  }
+
+  /** Đặt lịch phỏng vấn mới cho ứng viên, gửi Notification in-app và gửi email qua SMTP. */
   async createInterview(
     user: CurrentUserPayload,
     id: string,
     dto: CreateInterviewDto,
   ) {
+    this.validateFutureScheduledAt(dto.scheduledAt);
     const application = await this.assertApplicationAccess(
       user,
       id,
@@ -567,13 +661,145 @@ export class ApplicationService {
       },
     });
 
+    const timeStr = this.formatDateTimeVi(interview.scheduledAt);
+    const locationPart = interview.location
+      ? ` — Địa điểm/Link: ${interview.location}`
+      : '';
     await this.notificationService.create(
       application.candidateId,
       'Lịch phỏng vấn mới',
-      `Bạn có lịch phỏng vấn mới cho vị trí "${application.job.title}" vào lúc ${interview.scheduledAt.toISOString()}.`,
+      `Bạn có lịch phỏng vấn mới cho vị trí "${application.job.title}" vào lúc ${timeStr}${locationPart}.`,
     );
 
+    if (application.candidate?.email) {
+      await this.mailService.sendInterviewEmail({
+        to: application.candidate.email,
+        candidateName: application.candidate.candidateProfile?.fullName,
+        jobTitle: application.job.title,
+        companyName: application.job.company.name,
+        scheduledAt: interview.scheduledAt,
+        location: interview.location,
+        note: interview.note,
+        applicationId: id,
+        action: 'created',
+      });
+    }
+
     return interview;
+  }
+
+  /** Cập nhật lịch phỏng vấn của đơn ứng tuyển (chỉ Recruiter thuộc công ty sở hữu job). */
+  async updateInterview(
+    user: CurrentUserPayload,
+    applicationId: string,
+    interviewId: string,
+    dto: UpdateInterviewDto,
+  ) {
+    if (dto.scheduledAt) {
+      this.validateFutureScheduledAt(dto.scheduledAt);
+    }
+    const application = await this.assertApplicationAccess(
+      user,
+      applicationId,
+      Action.Update,
+    );
+
+    const existing = await this.prisma.interview.findUnique({
+      where: { id: interviewId },
+    });
+
+    if (!existing || existing.applicationId !== applicationId) {
+      throw new NotFoundException(
+        'Không tìm thấy lịch phỏng vấn thuộc đơn ứng tuyển này',
+      );
+    }
+
+    const updated = await this.prisma.interview.update({
+      where: { id: interviewId },
+      data: {
+        scheduledAt: dto.scheduledAt
+          ? new Date(dto.scheduledAt)
+          : existing.scheduledAt,
+        location: dto.location !== undefined ? dto.location : existing.location,
+        note: dto.note !== undefined ? dto.note : existing.note,
+      },
+    });
+
+    const timeStr = this.formatDateTimeVi(updated.scheduledAt);
+    const locationPart = updated.location
+      ? ` — Địa điểm/Link: ${updated.location}`
+      : '';
+    await this.notificationService.create(
+      application.candidateId,
+      'Cập nhật lịch phỏng vấn',
+      `Lịch phỏng vấn cho vị trí "${application.job.title}" đã được cập nhật sang ${timeStr}${locationPart}.`,
+    );
+
+    if (application.candidate?.email) {
+      await this.mailService.sendInterviewEmail({
+        to: application.candidate.email,
+        candidateName: application.candidate.candidateProfile?.fullName,
+        jobTitle: application.job.title,
+        companyName: application.job.company.name,
+        scheduledAt: updated.scheduledAt,
+        location: updated.location,
+        note: updated.note,
+        applicationId,
+        action: 'updated',
+      });
+    }
+
+    return updated;
+  }
+
+  /** Xóa lịch phỏng vấn của đơn ứng tuyển, gửi Notification và email hủy lịch cho ứng viên. */
+  async deleteInterview(
+    user: CurrentUserPayload,
+    applicationId: string,
+    interviewId: string,
+  ) {
+    const application = await this.assertApplicationAccess(
+      user,
+      applicationId,
+      Action.Update,
+    );
+
+    const existing = await this.prisma.interview.findUnique({
+      where: { id: interviewId },
+    });
+
+    if (!existing || existing.applicationId !== applicationId) {
+      throw new NotFoundException(
+        'Không tìm thấy lịch phỏng vấn thuộc đơn ứng tuyển này',
+      );
+    }
+
+    await this.prisma.interview.delete({
+      where: { id: interviewId },
+    });
+
+    const timeStr = this.formatDateTimeVi(existing.scheduledAt);
+    await this.notificationService.create(
+      application.candidateId,
+      'Hủy lịch phỏng vấn',
+      `Lịch phỏng vấn vị trí "${application.job.title}" vào lúc ${timeStr} đã được hủy.`,
+    );
+
+    if (application.candidate?.email) {
+      await this.mailService.sendInterviewEmail({
+        to: application.candidate.email,
+        candidateName: application.candidate.candidateProfile?.fullName,
+        jobTitle: application.job.title,
+        companyName: application.job.company.name,
+        scheduledAt: existing.scheduledAt,
+        location: existing.location,
+        note: existing.note,
+        applicationId,
+        action: 'cancelled',
+      });
+    }
+
+    return { deleted: true, id: interviewId };
   }
 
   async getInterviews(user: CurrentUserPayload, id: string) {

@@ -105,4 +105,161 @@ export class MailService {
   async sendResetPassword(email: string, token: string): Promise<void> {
     return this.sendResetPasswordEmail(email, token);
   }
+
+  /** Ánh xạ trạng thái đơn ứng tuyển sang tiếng Việt để hiển thị trong email và thông báo. */
+  private formatStatusVi(status: string): string {
+    const map: Record<string, string> = {
+      SUBMITTED: 'Đã nộp',
+      REVIEWING: 'Đang xem xét',
+      SHORTLISTED: 'Vào danh sách ngắn',
+      INTERVIEW: 'Phỏng vấn',
+      OFFERED: 'Đã đề nghị',
+      HIRED: 'Đã tuyển',
+      REJECTED: 'Từ chối',
+      WITHDRAWN: 'Đã rút đơn',
+    };
+    return map[status] ?? status;
+  }
+
+  /** Định dạng thời gian theo múi giờ Việt Nam (dd/MM/yyyy HH:mm). */
+  private formatDateTimeVi(date: Date): string {
+    return new Intl.DateTimeFormat('vi-VN', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(date);
+  }
+
+  /**
+   * Gửi email thông báo cho ứng viên khi Recruiter cập nhật trạng thái đơn ứng tuyển.
+   * Lỗi SMTP chỉ ghi log warning, không làm gián đoạn luồng cập nhật trạng thái.
+   */
+  async sendApplicationStatusEmail(params: {
+    to: string;
+    candidateName?: string | null;
+    jobTitle: string;
+    companyName: string;
+    newStatus: string;
+    applicationId: string;
+    note?: string;
+  }): Promise<void> {
+    const statusVi = this.formatStatusVi(params.newStatus);
+    const detailUrl = `${this.frontendUrl}/candidate/applications/${params.applicationId}`;
+    const greeting = params.candidateName
+      ? `Xin chào <strong>${params.candidateName}</strong>,`
+      : 'Xin chào,';
+
+    try {
+      await this.transporter.sendMail({
+        from: this.fromAddress,
+        to: params.to,
+        subject: `[${params.companyName}] Cập nhật trạng thái ứng tuyển: ${params.jobTitle}`,
+        html: `
+          <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px;">
+            <h2 style="color: #111827; margin-top: 0;">Cập nhật trạng thái hồ sơ ứng tuyển</h2>
+            <p style="color: #374151; font-size: 15px;">${greeting}</p>
+            <p style="color: #374151; font-size: 15px;">
+              Hồ sơ của bạn cho vị trí <strong>${params.jobTitle}</strong> tại <strong>${params.companyName}</strong>
+              vừa được cập nhật sang trạng thái: <strong style="color: #4f46e5;">${statusVi}</strong>.
+            </p>
+            ${
+              params.note
+                ? `<p style="color: #4b5563; font-size: 14px; background: #f9fafb; padding: 12px; border-radius: 8px;">Ghi chú: ${params.note}</p>`
+                : ''
+            }
+            <p style="margin: 24px 0; text-align: center;">
+              <a href="${detailUrl}" style="display: inline-block; padding: 12px 24px; background-color: #4f46e5; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: bold;">
+                Xem chi tiết hồ sơ ứng tuyển
+              </a>
+            </p>
+          </div>
+        `,
+      });
+    } catch (error) {
+      this.logger.warn(
+        `Không thể gửi email cập nhật trạng thái tới ${params.to}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+    }
+  }
+
+  /**
+   * Gửi email thông báo lịch phỏng vấn (tạo mới / cập nhật / hủy) tới ứng viên.
+   * Nếu địa điểm là URL (Google Meet/Zoom) sẽ hiển thị nút tham gia trực tuyến click được.
+   */
+  async sendInterviewEmail(params: {
+    to: string;
+    candidateName?: string | null;
+    jobTitle: string;
+    companyName: string;
+    scheduledAt: Date;
+    location?: string | null;
+    note?: string | null;
+    applicationId: string;
+    action: 'created' | 'updated' | 'cancelled';
+  }): Promise<void> {
+    const timeStr = this.formatDateTimeVi(params.scheduledAt);
+    const detailUrl = `${this.frontendUrl}/candidate/applications/${params.applicationId}`;
+    const greeting = params.candidateName
+      ? `Xin chào <strong>${params.candidateName}</strong>,`
+      : 'Xin chào,';
+
+    const subjectMap = {
+      created: `[${params.companyName}] Thư mời phỏng vấn: ${params.jobTitle}`,
+      updated: `[${params.companyName}] Cập nhật lịch phỏng vấn: ${params.jobTitle}`,
+      cancelled: `[${params.companyName}] Thông báo hủy lịch phỏng vấn: ${params.jobTitle}`,
+    };
+
+    const headingMap = {
+      created: 'Bạn có lịch phỏng vấn mới',
+      updated: 'Lịch phỏng vấn của bạn đã được cập nhật',
+      cancelled: 'Lịch phỏng vấn đã bị hủy',
+    };
+
+    const isUrl =
+      params.location && /^https?:\/\//i.test(params.location.trim());
+    const locationHtml = params.location
+      ? isUrl
+        ? `<p style="margin: 8px 0;"><strong>Link tham gia:</strong> <a href="${params.location.trim()}" style="color: #4f46e5;">${params.location.trim()}</a></p>`
+        : `<p style="margin: 8px 0;"><strong>Địa điểm:</strong> ${params.location}</p>`
+      : '';
+
+    try {
+      await this.transporter.sendMail({
+        from: this.fromAddress,
+        to: params.to,
+        subject: subjectMap[params.action],
+        html: `
+          <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px;">
+            <h2 style="color: #111827; margin-top: 0;">${headingMap[params.action]}</h2>
+            <p style="color: #374151; font-size: 15px;">${greeting}</p>
+            <p style="color: #374151; font-size: 15px;">
+              Thông tin phỏng vấn cho vị trí <strong>${params.jobTitle}</strong> tại <strong>${params.companyName}</strong>:
+            </p>
+            <div style="background: #f9fafb; padding: 16px; border-radius: 8px; font-size: 14px; color: #374151;">
+              <p style="margin: 8px 0;"><strong>Thời gian:</strong> ${timeStr}</p>
+              ${locationHtml}
+              ${params.note ? `<p style="margin: 8px 0;"><strong>Ghi chú:</strong> ${params.note}</p>` : ''}
+            </div>
+            <p style="margin: 24px 0; text-align: center;">
+              <a href="${detailUrl}" style="display: inline-block; padding: 12px 24px; background-color: #4f46e5; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: bold;">
+                Xem chi tiết trên hệ thống
+              </a>
+            </p>
+          </div>
+        `,
+      });
+    } catch (error) {
+      this.logger.warn(
+        `Không thể gửi email lịch phỏng vấn tới ${params.to}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+    }
+  }
 }

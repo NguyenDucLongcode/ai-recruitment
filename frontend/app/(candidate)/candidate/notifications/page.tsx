@@ -2,6 +2,7 @@
 
 import { Bell, CheckCheck } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import { renderTextWithLinks } from '@/components/shared/rich-text-links';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -78,7 +79,7 @@ export default function CandidateNotificationsPage() {
                       )}
                     </div>
                     <p className="text-sm text-muted-foreground">
-                      {item.content}
+                      {renderTextWithLinks(item.content)}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {formatDateTime(item.createdAt, locale)}

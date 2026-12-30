@@ -20,6 +20,7 @@ import {
   AiTargetType,
   ApplicationStatus,
   JobStatus,
+  Role,
 } from '../../../generated/prisma/enums';
 import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
 import { RedisService } from '../../../infrastructure/redis/redis.service';
@@ -108,10 +109,36 @@ export class AiService {
     }
   }
 
+  /**
+   * Kiểm tra quyền truy cập CV:
+   * - CANDIDATE / ADMIN: kiểm tra qua CASL (chủ sở hữu CV hoặc Admin).
+   * - RECRUITER: chỉ cho phép khi CV đó được nộp vào ít nhất 1 job thuộc công ty của recruiter.
+   */
   private async assertCvAccess(user: CurrentUserPayload, cvId: string) {
     const cv = await this.prisma.cvFile.findUnique({ where: { id: cvId } });
     if (!cv) {
       throw new NotFoundException('Không tìm thấy file CV');
+    }
+
+    if (user.role === Role.RECRUITER) {
+      const hasApplication = await this.prisma.application.findFirst({
+        where: {
+          cvId,
+          job: {
+            company: {
+              recruiters: {
+                some: { userId: user.userId },
+              },
+            },
+          },
+        },
+        select: { id: true },
+      });
+
+      if (!hasApplication) {
+        throw new ForbiddenException('Bạn không có quyền truy cập CV này');
+      }
+      return cv;
     }
 
     const ability = this.caslAbilityFactory.createForUser({
@@ -123,6 +150,45 @@ export class AiService {
     }
 
     return cv;
+  }
+
+  /**
+   * Lấy kết quả phân tích & đánh giá AI mới nhất đã lưu trong AiAnalysisHistory theo cvId
+   * (tái sử dụng cache từ Candidate hoặc lần phân tích trước của Recruiter).
+   */
+  async getCvAnalysisCache(user: CurrentUserPayload, cvId: string) {
+    await this.assertCvAccess(user, cvId);
+
+    const history = await this.prisma.aiAnalysisHistory.findMany({
+      where: {
+        targetType: AiTargetType.CV,
+        targetId: cvId,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    const analyzeItem = history.find((item) => {
+      const json = item.resultJson as Record<string, unknown> | null;
+      return Boolean(
+        json && json.type !== 'evaluate' && Array.isArray(json.skills),
+      );
+    });
+
+    const evaluateItem = history.find((item) => {
+      const json = item.resultJson as Record<string, unknown> | null;
+      return Boolean(
+        json && (json.type === 'evaluate' || typeof json.score === 'number'),
+      );
+    });
+
+    return {
+      hasAnalyze: Boolean(analyzeItem),
+      hasEvaluate: Boolean(evaluateItem),
+      analyze: (analyzeItem?.resultJson as Record<string, unknown>) ?? null,
+      analyzedAt: analyzeItem?.createdAt ?? null,
+      evaluate: (evaluateItem?.resultJson as Record<string, unknown>) ?? null,
+      evaluatedAt: evaluateItem?.createdAt ?? null,
+    };
   }
 
   private async assertJobAccess(user: CurrentUserPayload, jobId: string) {
@@ -206,7 +272,7 @@ export class AiService {
 
     // Đối chiếu kỹ năng trích xuất từ CV với CandidateSkill trong hồ sơ (mức 2: chỉ cảnh báo, không tự ghi DB)
     const profileSkills = await this.prisma.candidateSkill.findMany({
-      where: { candidateId: user.userId },
+      where: { candidateId: cv.candidateId },
       select: { name: true },
     });
 
@@ -519,13 +585,29 @@ export class AiService {
       })),
     };
 
-    const systemPrompt = `Bạn là AI đánh giá mức độ phù hợp giữa CV và tin tuyển dụng (JD). ${COMMON_AI_CONTROL_RULES}`;
+    // Chỉ thị bắt buộc tiếng Việt cho riêng 2 API matchCvJob và getMatchRanking
+    const systemPrompt =
+      'Bạn là AI đánh giá mức độ phù hợp giữa CV và tin tuyển dụng (JD). ' +
+      'Trả lời hoàn toàn bằng tiếng Việt, kể cả khi CV hoặc JD viết bằng tiếng Anh. ' +
+      'Chỉ giữ nguyên tên riêng, tên công nghệ, framework, tên trường, tên công ty, tên chứng chỉ gốc (NestJS, TypeScript, PostgreSQL, AWS, Cisco CCNA...). ' +
+      'Toàn bộ explanation, criteria.reason, missingCriteria, needManualCheck, đoạn nhận xét đánh giá mức độ phù hợp phải viết bằng tiếng Việt tự nhiên, rõ ràng. ' +
+      COMMON_AI_CONTROL_RULES;
     const userPrompt =
-      `So sánh CV với JD sau và trả JSON với cấu trúc: ` +
-      `{ "overallScore": number (0-100), "matchedSkills": string[], "missingSkills": string[], ` +
-      `"criteria": [{ "name": string, "score": number, "matched": boolean, "reason": string }], ` +
-      `"missingCriteria": string[], "needManualCheck": string[], "explanation": string }.\n\n` +
-      `JD:\n${JSON.stringify(jdContent)}\n\nCV:\n${cvText}`;
+      `Hãy so sánh CV với JD dưới đây và trả về JSON duy nhất với cấu trúc:\n` +
+      `{\n` +
+      `  "overallScore": number (0-100),\n` +
+      `  "matchedSkills": string[],\n` +
+      `  "missingSkills": string[],\n` +
+      `  "criteria": [{ "name": string, "score": number, "matched": boolean, "reason": string }],\n` +
+      `  "missingCriteria": string[],\n` +
+      `  "needManualCheck": string[],\n` +
+      `  "explanation": string\n` +
+      `}\n\n` +
+      `JD:\n${JSON.stringify(jdContent)}\n\nCV:\n${cvText}\n\n` +
+      `LƯU Ý BẮT BUỘC VỀ NGÔN NGỮ: Dù JD hay CV viết bằng tiếng Anh, TOÀN BỘ giá trị chuỗi mô tả trong JSON ` +
+      `(criteria[].name, criteria[].reason, missingCriteria[], needManualCheck[], explanation) PHẢI VIẾT BẰNG TIẾNG VIỆT TỰ NHIÊN ` +
+      `(ví dụ: "Kỹ năng chuyên môn", "Ứng viên đáp ứng tốt Next.js và React nhưng chưa có kinh nghiệm thực tế với..."). ` +
+      `Chỉ giữ nguyên tên riêng, tên công nghệ, framework, trường học, công ty, chứng chỉ gốc.`;
 
     const raw = await this.aiClient.chat(userPrompt, systemPrompt);
     return this.parseAiJson<{
@@ -624,7 +706,8 @@ export class AiService {
     }> = [];
 
     for (const app of applications) {
-      const cacheKey = `ai:ranking:${query.jobId}:${app.cvId}`;
+      // Dùng prefix ai:ranking:vi2: để bỏ qua cache cũ và áp dụng prompt tiếng Việt chặt chẽ
+      const cacheKey = `ai:ranking:vi2:${query.jobId}:${app.cvId}`;
       let matchResult: {
         overallScore: number;
         matchedSkills?: string[];
@@ -731,6 +814,9 @@ export class AiService {
       .map(({ createdAt: _createdAt, ...rest }) => rest);
 
     return {
+      jobId: job.id,
+      jobTitle: job.title,
+      companyName: job.company.name,
       items,
       meta: {
         total,

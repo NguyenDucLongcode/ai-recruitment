@@ -26,6 +26,6 @@ import { JwtStrategy } from './strategies/jwt.strategy';
   ],
   controllers: [AuthController],
   providers: [AuthService, MailService, JwtStrategy, GoogleStrategy],
-  exports: [JwtModule, PassportModule],
+  exports: [JwtModule, PassportModule, MailService],
 })
 export class AuthModule {}

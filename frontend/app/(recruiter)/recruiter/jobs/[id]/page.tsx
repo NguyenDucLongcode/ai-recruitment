@@ -50,6 +50,11 @@ export default function RecruiterJobDetailPage() {
   const tJob = useTranslations('job');
   const tStatus = useTranslations('status.job');
   const tCommon = useTranslations('common');
+  const tVal = useTranslations('validation');
+
+  const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000)
+    .toISOString()
+    .slice(0, 10);
 
   const { data: job, isLoading } = useMyJobDetail(jobId);
   const updateJob = useUpdateJob();
@@ -63,6 +68,7 @@ export default function RecruiterJobDetailPage() {
   const [salaryMax, setSalaryMax] = useState('');
   const [experienceRequired, setExperienceRequired] = useState('');
   const [deadline, setDeadline] = useState('');
+  const [deadlineError, setDeadlineError] = useState<string | null>(null);
   const [description, setDescription] = useState('');
   const [skills, setSkills] = useState<Array<{ name: string; isRequired: boolean }>>([]);
 
@@ -105,6 +111,11 @@ export default function RecruiterJobDetailPage() {
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
+    if (deadline && new Date(deadline) <= new Date()) {
+      setDeadlineError(tVal('deadlineMustBeFuture'));
+      return;
+    }
+    setDeadlineError(null);
     const validSkills = skills
       .filter((s) => s.name.trim())
       .map((s) => ({ name: s.name.trim(), isRequired: s.isRequired }));
@@ -264,10 +275,17 @@ export default function RecruiterJobDetailPage() {
               <Label>{t('jobDeadlineLabel')}</Label>
               <Input
                 type="date"
+                min={tomorrow}
                 disabled={!canEdit}
                 value={deadline}
-                onChange={(e) => setDeadline(e.target.value)}
+                onChange={(e) => {
+                  setDeadline(e.target.value);
+                  if (deadlineError) setDeadlineError(null);
+                }}
               />
+              {deadlineError && (
+                <p className="text-xs text-destructive">{deadlineError}</p>
+              )}
             </div>
 
             <div className="space-y-1.5">

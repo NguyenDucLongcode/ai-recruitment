@@ -5,8 +5,10 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  StreamableFile,
 } from '@nestjs/common';
-import { promises as fsPromises } from 'fs';
+import { createReadStream, existsSync, promises as fsPromises } from 'fs';
+import { extname, join } from 'path';
 import { CurrentUserPayload } from '../../../common/decorators/current-user.decorator';
 import { Action } from '../../../core/security/casl/action.enum';
 import { CaslAbilityFactory } from '../../../core/security/casl/casl-ability.factory';
@@ -189,23 +191,42 @@ export class CompanyService {
     file: Express.Multer.File,
   ) {
     if (!file) {
-      throw new BadRequestException('Logo file is required');
+      throw new BadRequestException('Vui lòng chọn file logo (.png, .jpg, .jpeg)');
     }
 
     try {
       const company = await this.assertCompanyAccess(user, id, Action.Update);
-      const logoUrl = `/${file.path.replace(/\\/g, '/')}`;
+      // Lưu đường dẫn API phục vụ ảnh trực tiếp kèm timestamp bust cache
+      const logoUrl = `/api/companies/${id}/logo?v=${Date.now()}`;
+      const savedRelativePath = file.path.replace(/\\/g, '/');
 
       const updated = await this.prisma.company.update({
         where: { id },
         data: { logoUrl },
       });
 
-      if (company.logoUrl) {
+      // Xóa file logo cũ trên đĩa nếu tồn tại (hỗ trợ cả định dạng cũ /uploads/... và mới /api/companies/...)
+      if (company.logoUrl && company.logoUrl.startsWith('/uploads/')) {
         const oldPath = company.logoUrl.replace(/^\//, '');
-        if (oldPath !== file.path.replace(/\\/g, '/')) {
+        if (oldPath !== savedRelativePath) {
           await fsPromises.unlink(oldPath).catch(() => undefined);
         }
+      }
+
+      // Lưu mapping file thực tế: xóa các file cũ khác trong thư mục không còn dùng? Không cần, chỉ ghi nhận file mới là file mới nhất theo prefix hoặc dùng tên cố định?
+      // Để GET /api/companies/:id/logo tìm được file nhanh nhất mà không cần đổi schema, giữ file trên đĩa và tìm file hoặc lưu đường dẫn:
+      // Ghi file metadata nhỏ hoặc đổi tên file thành `${id}${ext}`!
+      // Đổi tên sang `${id}${ext}` giúp chỉ có đúng 1 file logo cho mỗi company, không rác đĩa và lookup O(1).
+      const ext = extname(file.originalname).toLowerCase();
+      const targetPath = `uploads/company-logo/${id}${ext}`;
+      for (const oldExt of ['.png', '.jpg', '.jpeg']) {
+        const candidateOld = `uploads/company-logo/${id}${oldExt}`;
+        if (candidateOld !== targetPath && existsSync(candidateOld)) {
+          await fsPromises.unlink(candidateOld).catch(() => undefined);
+        }
+      }
+      if (savedRelativePath !== targetPath) {
+        await fsPromises.rename(savedRelativePath, targetPath);
       }
 
       return updated;
@@ -213,6 +234,43 @@ export class CompanyService {
       await fsPromises.unlink(file.path).catch(() => undefined);
       throw error;
     }
+  }
+
+  /** Phục vụ stream ảnh logo công ty theo id để frontend hiển thị qua BFF mà không bị 404. */
+  async getLogoStream(id: string) {
+    const company = await this.prisma.company.findUnique({
+      where: { id },
+      select: { id: true, logoUrl: true },
+    });
+    if (!company || !company.logoUrl) {
+      throw new NotFoundException('Công ty chưa có logo');
+    }
+
+    // Trường hợp dữ liệu cũ lưu /uploads/company-logo/<uuid>.png
+    if (company.logoUrl.startsWith('/uploads/')) {
+      const legacyPath = company.logoUrl.replace(/^\//, '').split('?')[0];
+      if (existsSync(legacyPath)) {
+        const ext = extname(legacyPath).toLowerCase();
+        const contentType = ext === '.png' ? 'image/png' : 'image/jpeg';
+        return {
+          contentType,
+          stream: new StreamableFile(createReadStream(legacyPath)),
+        };
+      }
+    }
+
+    for (const ext of ['.png', '.jpg', '.jpeg']) {
+      const candidate = join('uploads', 'company-logo', `${id}${ext}`);
+      if (existsSync(candidate)) {
+        const contentType = ext === '.png' ? 'image/png' : 'image/jpeg';
+        return {
+          contentType,
+          stream: new StreamableFile(createReadStream(candidate)),
+        };
+      }
+    }
+
+    throw new NotFoundException('Không tìm thấy file logo');
   }
 
   async getCompanyRecruiters(user: CurrentUserPayload, companyId: string) {

@@ -1,3 +1,11 @@
+import type {
+  CandidateCertificate,
+  CandidateEducation,
+  CandidateExperience,
+  CandidateProject,
+  CandidateSkill,
+} from '@/lib/types/candidate';
+
 export type ApplicationStatus =
   | 'SUBMITTED'
   | 'REVIEWING'
@@ -47,6 +55,11 @@ export interface ApplicationCandidateInfo {
     title: string | null;
     summary?: string | null;
   } | null;
+  candidateSkills?: CandidateSkill[];
+  candidateExperiences?: CandidateExperience[];
+  candidateEducations?: CandidateEducation[];
+  candidateCertificates?: CandidateCertificate[];
+  candidateProjects?: CandidateProject[];
 }
 
 export interface Application {

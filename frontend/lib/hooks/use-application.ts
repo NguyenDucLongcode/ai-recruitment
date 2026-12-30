@@ -195,13 +195,20 @@ export function useCreateApplication() {
       );
       return res.data.data;
     },
-    onSuccess: (_, payload) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.application.myMap() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.application.all });
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.job.detail(payload.jobId),
+    onSuccess: async (_, payload) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.application.myMap() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.application.all }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.job.detail(payload.jobId),
+        }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.ai.all }),
+      ]);
+      // Chủ động refetch myMap đang active để card và trang chi tiết job đổi badge ngay lập tức
+      await queryClient.refetchQueries({
+        queryKey: queryKeys.application.myMap(),
+        type: 'active',
       });
-      queryClient.invalidateQueries({ queryKey: queryKeys.ai.all });
       toast.success(t('appliedSuccess'));
     },
     onError: (err) => {
@@ -233,13 +240,19 @@ export function useWithdrawApplication() {
       );
       return res.data.data;
     },
-    onSuccess: (_, id) => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.application.myMap() });
-      queryClient.invalidateQueries({ queryKey: queryKeys.application.all });
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.application.myDetail(id),
+    onSuccess: async (_, id) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.application.myMap() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.application.all }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.application.myDetail(id),
+        }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.ai.all }),
+      ]);
+      await queryClient.refetchQueries({
+        queryKey: queryKeys.application.myMap(),
+        type: 'active',
       });
-      queryClient.invalidateQueries({ queryKey: queryKeys.ai.all });
       toast.success(t('withdrawnSuccess'));
     },
     onError: (err) => toast.error(getErrorMessage(err)),
@@ -379,6 +392,77 @@ export function useCreateApplicationInterview() {
         queryKey: queryKeys.application.interviews(id),
       });
       toast.success(t('interviewScheduled'));
+    },
+    onError: (err) => toast.error(getErrorMessage(err)),
+  });
+}
+
+/** Cập nhật lịch phỏng vấn đã đặt (Recruiter): invalidate detail + interviews và gửi email/notification. */
+export function useUpdateApplicationInterview() {
+  const queryClient = useQueryClient();
+  const t = useTranslations('application');
+  return useMutation({
+    mutationFn: async ({
+      applicationId,
+      interviewId,
+      scheduledAt,
+      location,
+      note,
+    }: {
+      applicationId: string;
+      interviewId: string;
+      scheduledAt?: string;
+      location?: string;
+      note?: string;
+    }) => {
+      const res = await apiClient.put(
+        `/applications/${applicationId}/interviews/${interviewId}`,
+        {
+          scheduledAt,
+          location,
+          note,
+        },
+      );
+      return res.data.data;
+    },
+    onSuccess: (_, { applicationId }) => {
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.application.detail(applicationId),
+      });
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.application.interviews(applicationId),
+      });
+      toast.success(t('interviewUpdated'));
+    },
+    onError: (err) => toast.error(getErrorMessage(err)),
+  });
+}
+
+/** Xóa lịch phỏng vấn đã đặt (Recruiter): invalidate detail + interviews và thông báo hủy lịch. */
+export function useDeleteApplicationInterview() {
+  const queryClient = useQueryClient();
+  const t = useTranslations('application');
+  return useMutation({
+    mutationFn: async ({
+      applicationId,
+      interviewId,
+    }: {
+      applicationId: string;
+      interviewId: string;
+    }) => {
+      const res = await apiClient.delete(
+        `/applications/${applicationId}/interviews/${interviewId}`,
+      );
+      return res.data.data;
+    },
+    onSuccess: (_, { applicationId }) => {
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.application.detail(applicationId),
+      });
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.application.interviews(applicationId),
+      });
+      toast.success(t('interviewDeleted'));
     },
     onError: (err) => toast.error(getErrorMessage(err)),
   });
