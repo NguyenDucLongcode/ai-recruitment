@@ -73,7 +73,8 @@ async function refreshAccessTokenSingleFlight(): Promise<string> {
           typeof window !== 'undefined' &&
           !window.location.pathname.startsWith('/login')
         ) {
-          window.location.href = '/login';
+          // Module Axios ngoài React tree không dùng được useRouter nên chuyển hướng bằng location.replace về /login
+          window.location.replace('/login');
         }
         throw err;
       })

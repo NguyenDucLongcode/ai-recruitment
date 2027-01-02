@@ -31,25 +31,18 @@ function GoogleCallbackContent() {
   const setAccessToken = useAuthStore((s) => s.setAccessToken);
   const setUser = useAuthStore((s) => s.setUser);
   const setHydrated = useAuthStore((s) => s.setHydrated);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // Chỉ lưu lỗi phát sinh bất đồng bộ từ API; lỗi query param được suy diễn trực tiếp trong render
+  const [asyncError, setAsyncError] = useState<string | null>(null);
   const processedRef = useRef(false);
 
+  const errorParam = searchParams.get('error');
+  const accessToken = searchParams.get('accessToken');
+  const errorMessage =
+    errorParam ?? (!accessToken ? t('googleMissingToken') : asyncError);
+
   useEffect(() => {
-    if (processedRef.current) return;
+    if (processedRef.current || errorParam || !accessToken) return;
     processedRef.current = true;
-
-    const errorParam = searchParams.get('error');
-    const accessToken = searchParams.get('accessToken');
-
-    if (errorParam) {
-      setErrorMessage(errorParam);
-      return;
-    }
-
-    if (!accessToken) {
-      setErrorMessage(t('googleMissingToken'));
-      return;
-    }
 
     const exchangeAndLogin = async () => {
       try {
@@ -66,12 +59,12 @@ function GoogleCallbackContent() {
         // Xóa accessToken khỏi thanh địa chỉ trình duyệt trước khi chuyển sang dashboard
         router.replace(ROLE_DASHBOARD_PATH[user.role]);
       } catch (error) {
-        setErrorMessage(getErrorMessage(error));
+        setAsyncError(getErrorMessage(error));
       }
     };
 
     void exchangeAndLogin();
-  }, [searchParams, router, setAccessToken, setUser, setHydrated]);
+  }, [errorParam, accessToken, router, setAccessToken, setUser, setHydrated]);
 
   if (errorMessage) {
     return (

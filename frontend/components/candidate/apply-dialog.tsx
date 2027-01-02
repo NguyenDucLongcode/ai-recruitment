@@ -3,7 +3,7 @@
 import { Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
   Dialog,
@@ -50,17 +50,22 @@ export function ApplyDialog({
   const { data: cvs = [] } = useCvs();
   const applyMutation = useCreateApplication();
 
-  const [selectedCvId, setSelectedCvId] = useState('');
+  // Lưu CV do user tự chọn; nếu chưa chọn (hoặc CV không còn trong danh sách) thì tự suy diễn CV ưu tiên
+  const [manualCvId, setManualCvId] = useState('');
   const [coverLetter, setCoverLetter] = useState('');
 
-  useEffect(() => {
-    if (!open || cvs.length === 0) return;
+  const selectedCvId = useMemo(() => {
+    if (manualCvId && cvs.some((c) => c.id === manualCvId)) {
+      return manualCvId;
+    }
     const preferred =
       (defaultCvId ? cvs.find((c) => c.id === defaultCvId) : undefined) ??
       cvs.find((c) => c.isDefault) ??
       cvs[0];
-    setSelectedCvId(preferred?.id ?? '');
-  }, [open, cvs, defaultCvId]);
+    return preferred?.id ?? '';
+  }, [manualCvId, cvs, defaultCvId]);
+
+  const setSelectedCvId = setManualCvId;
 
   const handleSubmit = () => {
     if (!job || !selectedCvId) return;
@@ -73,6 +78,7 @@ export function ApplyDialog({
       {
         onSuccess: () => {
           setCoverLetter('');
+          setManualCvId('');
           onOpenChange(false);
           onSuccess?.();
         },
@@ -81,7 +87,13 @@ export function ApplyDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) setManualCvId('');
+        onOpenChange(nextOpen);
+      }}
+    >
       <DialogContent className="sm:max-w-[540px]">
         <DialogHeader>
           <DialogTitle>{tJob('applyDialogTitle')}</DialogTitle>

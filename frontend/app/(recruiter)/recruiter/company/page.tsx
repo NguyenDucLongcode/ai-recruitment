@@ -9,7 +9,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -59,22 +59,31 @@ export default function RecruiterCompanyPage() {
   const removeRecruiter = useRemoveCompanyRecruiter();
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
-  const [address, setAddress] = useState('');
-  const [contactEmail, setContactEmail] = useState('');
-  const [inviteEmail, setInviteEmail] = useState('');
-  const [logoError, setLogoError] = useState(false);
+  // Lưu các field user đã chỉnh sửa cục bộ; giá trị hiển thị fallback về dữ liệu company để không cần setState trong useEffect
+  const [draft, setDraft] = useState<{
+    name?: string;
+    description?: string;
+    address?: string;
+    contactEmail?: string;
+  }>({});
+  const name = draft.name ?? company?.name ?? '';
+  const description = draft.description ?? company?.description ?? '';
+  const address = draft.address ?? company?.address ?? '';
+  const contactEmail = draft.contactEmail ?? company?.contactEmail ?? '';
 
-  useEffect(() => {
-    if (company) {
-      setName(company.name ?? '');
-      setDescription(company.description ?? '');
-      setAddress(company.address ?? '');
-      setContactEmail(company.contactEmail ?? '');
-      setLogoError(false);
-    }
-  }, [company]);
+  const setName = (v: string) => setDraft((prev) => ({ ...prev, name: v }));
+  const setDescription = (v: string) =>
+    setDraft((prev) => ({ ...prev, description: v }));
+  const setAddress = (v: string) =>
+    setDraft((prev) => ({ ...prev, address: v }));
+  const setContactEmail = (v: string) =>
+    setDraft((prev) => ({ ...prev, contactEmail: v }));
+
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [failedLogoUrl, setFailedLogoUrl] = useState<string | null>(null);
+  const logoError = Boolean(company?.logoUrl && failedLogoUrl === company.logoUrl);
+  const setLogoError = (err: boolean) =>
+    setFailedLogoUrl(err ? (company?.logoUrl ?? '__err__') : null);
 
   const resolveLogoUrl = (url?: string | null, companyId?: string) => {
     if (!url || !companyId) return null;

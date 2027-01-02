@@ -13,7 +13,7 @@ import {
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 import { GoogleButton } from '@/components/auth/google-button';
 import { Button } from '@/components/ui/button';
@@ -87,7 +87,7 @@ export function RegisterForm() {
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     setValue,
     formState: { errors },
   } = useForm<RegisterFormValues>({
@@ -100,8 +100,9 @@ export function RegisterForm() {
     },
   });
 
-  const selectedRole = watch('role');
-  const passwordValue = watch('password');
+  // Dùng useWatch thay cho watch() để tương thích React Compiler (react-hooks/incompatible-library)
+  const selectedRole = useWatch({ control, name: 'role' });
+  const passwordValue = useWatch({ control, name: 'password' });
   const strength = getPasswordStrength(passwordValue);
 
   // Bộ đếm ngược 60 giây cho nút gửi lại mã xác thực

@@ -26,7 +26,7 @@ import {
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { AiAnalysisResultView } from '@/components/candidate/ai-analysis-result';
 import {
@@ -122,7 +122,15 @@ export default function RecruiterApplicationDetailPage() {
   const updateInterview = useUpdateApplicationInterview();
   const deleteInterview = useDeleteApplicationInterview();
 
-  const [nextStatus, setNextStatus] = useState<ApplicationStatus>('REVIEWING');
+  // Lưu trạng thái user chọn tay; nếu chưa chọn thì lấy theo app.status từ server
+  const [manualNextStatus, setManualNextStatus] =
+    useState<ApplicationStatus | null>(null);
+  const nextStatus: ApplicationStatus =
+    manualNextStatus ??
+    (app && RECRUITER_ALLOWED_STATUSES.includes(app.status)
+      ? app.status
+      : 'REVIEWING');
+  const setNextStatus = setManualNextStatus;
   const [statusNote, setStatusNote] = useState('');
   const [noteContent, setNoteContent] = useState('');
   const [scheduledAt, setScheduledAt] = useState('');
@@ -158,12 +166,6 @@ export default function RecruiterApplicationDetailPage() {
     setEditNote(iv.note ?? '');
     setEditTimeError(null);
   };
-
-  useEffect(() => {
-    if (app && RECRUITER_ALLOWED_STATUSES.includes(app.status)) {
-      setNextStatus(app.status);
-    }
-  }, [app]);
 
   const handleCopy = async (value: string) => {
     try {

@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
@@ -52,7 +52,7 @@ function VerifyEmailContent() {
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     setValue,
     formState: { errors },
   } = useForm<VerifyEmailFormValues>({
@@ -63,7 +63,8 @@ function VerifyEmailContent() {
     },
   });
 
-  const emailValue = watch('email');
+  // Dùng useWatch thay cho watch() để tương thích React Compiler (tránh react-hooks/incompatible-library)
+  const emailValue = useWatch({ control, name: 'email' });
 
   useEffect(() => {
     if (countdown <= 0) return;

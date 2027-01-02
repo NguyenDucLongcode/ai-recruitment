@@ -34,10 +34,10 @@ export default function RecruiterNewJobPage() {
 
   const createJob = useCreateJob();
 
-  // Ngày tối thiểu được phép chọn cho deadline là ngày mai (lớn hơn thời điểm hiện tại)
-  const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000)
-    .toISOString()
-    .slice(0, 10);
+  // Dùng lazy initializer để Date.now() chỉ chạy 1 lần lúc mount, tránh lỗi react-hooks/purity khi render
+  const [tomorrow] = useState(() =>
+    new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+  );
 
   const [title, setTitle] = useState('');
   const [location, setLocation] = useState('');

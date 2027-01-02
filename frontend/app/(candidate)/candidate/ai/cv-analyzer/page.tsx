@@ -3,7 +3,7 @@
 import { Award, Clock, Loader2, RefreshCw, Sparkles } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
 import { AiAnalysisResultView } from '@/components/candidate/ai-analysis-result';
 import { ProfileMismatchBanner } from '@/components/candidate/profile-mismatch-banner';
 import { SuggestedJobs } from '@/components/candidate/suggested-jobs';
@@ -33,17 +33,17 @@ function CvAnalyzerContent() {
 
   const { data: cvs = [], isLoading: loadingCvs } = useCvs();
   const { data: aiHistory = [] } = useAiHistory();
-  const [selectedCvId, setSelectedCvId] = useState(initialCvId);
+  // Lưu lựa chọn CV thủ công của user; nếu rỗng tự động fallback về CV mặc định để tránh setState trong useEffect
+  const [manualCvId, setManualCvId] = useState(initialCvId);
+  const selectedCvId = useMemo(() => {
+    if (manualCvId) return manualCvId;
+    if (cvs.length === 0) return '';
+    return (cvs.find((c) => c.isDefault) ?? cvs[0]).id;
+  }, [manualCvId, cvs]);
+  const setSelectedCvId = setManualCvId;
 
   const analyzeMutation = useAnalyzeCv();
   const evaluateMutation = useEvaluateCv();
-
-  useEffect(() => {
-    if (!selectedCvId && cvs.length > 0) {
-      const def = cvs.find((c) => c.isDefault) ?? cvs[0];
-      setSelectedCvId(def.id);
-    }
-  }, [cvs, selectedCvId]);
 
   // Lọc lịch sử AI cho CV đang chọn (aiHistory đã được backend sắp xếp createdAt desc)
   const { savedAnalyze, savedAnalyzeAt, savedEvaluate, savedEvaluateAt } =

@@ -11,6 +11,8 @@ export function GoogleButton({ label = 'Đăng nhập với Google' }: { label?:
   const handleGoogleLogin = () => {
     const backendUrl =
       process.env.NEXT_PUBLIC_BACKEND_URL ?? 'http://localhost:8080/api';
+    // Điều hướng sang endpoint OAuth bên ngoài Next.js app nên phải dùng window.location.href
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.href = `${backendUrl}/auth/google`;
   };
 

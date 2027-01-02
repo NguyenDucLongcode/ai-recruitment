@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
 import { ApplyDialog, type ApplyDialogJob } from '@/components/candidate/apply-dialog';
 import { JobCard } from '@/components/candidate/job-card';
 import { SuggestedJobs } from '@/components/candidate/suggested-jobs';
@@ -38,18 +38,19 @@ function CandidateJobsContent() {
   const [activeTab, setActiveTab] = useState<'all' | 'matching'>(
     initialCvId ? 'matching' : 'all',
   );
-  const [selectedCvId, setSelectedCvId] = useState(initialCvId);
+  const [manualCvId, setManualCvId] = useState(initialCvId);
   const [applyTarget, setApplyTarget] = useState<ApplyDialogJob | null>(null);
 
   const { data: cvs = [] } = useCvs();
   const { data: applicationsMap } = useMyApplicationsMap();
 
-  useEffect(() => {
-    if (!selectedCvId && cvs.length > 0) {
-      const def = cvs.find((c) => c.isDefault) ?? cvs[0];
-      setSelectedCvId(def.id);
-    }
-  }, [cvs, selectedCvId]);
+  // Suy diễn CV đang chọn (nếu chưa chọn thủ công thì ưu tiên CV mặc định) để tránh setState trong useEffect
+  const selectedCvId = useMemo(() => {
+    if (manualCvId) return manualCvId;
+    if (cvs.length === 0) return '';
+    return (cvs.find((c) => c.isDefault) ?? cvs[0]).id;
+  }, [manualCvId, cvs]);
+  const setSelectedCvId = setManualCvId;
 
   const [q, setQ] = useState('');
   const [location, setLocation] = useState('');

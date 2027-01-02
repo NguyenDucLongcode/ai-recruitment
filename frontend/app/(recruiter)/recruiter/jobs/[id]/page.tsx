@@ -12,7 +12,7 @@ import {
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -52,45 +52,82 @@ export default function RecruiterJobDetailPage() {
   const tCommon = useTranslations('common');
   const tVal = useTranslations('validation');
 
-  const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000)
-    .toISOString()
-    .slice(0, 10);
+  // Dùng lazy initializer để Date.now() chỉ chạy 1 lần lúc mount, đảm bảo hàm render thuần (react-hooks/purity)
+  const [tomorrow] = useState(() =>
+    new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+  );
 
   const { data: job, isLoading } = useMyJobDetail(jobId);
   const updateJob = useUpdateJob();
   const submitJob = useSubmitJob();
   const archiveJob = useArchiveJob();
 
-  const [title, setTitle] = useState('');
-  const [location, setLocation] = useState('');
-  const [employmentType, setEmploymentType] = useState('FULL_TIME');
-  const [salaryMin, setSalaryMin] = useState('');
-  const [salaryMax, setSalaryMax] = useState('');
-  const [experienceRequired, setExperienceRequired] = useState('');
-  const [deadline, setDeadline] = useState('');
-  const [deadlineError, setDeadlineError] = useState<string | null>(null);
-  const [description, setDescription] = useState('');
-  const [skills, setSkills] = useState<Array<{ name: string; isRequired: boolean }>>([]);
+  // Lưu các thay đổi cục bộ của user; fallback về dữ liệu `job` từ server để tránh setState đồng bộ trong useEffect
+  const [draft, setDraft] = useState<{
+    title?: string;
+    location?: string;
+    employmentType?: string;
+    salaryMin?: string;
+    salaryMax?: string;
+    experienceRequired?: string;
+    deadline?: string;
+    description?: string;
+    skills?: Array<{ name: string; isRequired: boolean }>;
+  }>({});
 
-  useEffect(() => {
-    if (!job) return;
-    setTitle(job.title ?? '');
-    setLocation(job.location ?? '');
-    setEmploymentType(job.employmentType ?? 'FULL_TIME');
-    setSalaryMin(job.salaryMin != null ? String(job.salaryMin) : '');
-    setSalaryMax(job.salaryMax != null ? String(job.salaryMax) : '');
-    setExperienceRequired(
-      job.experienceRequired != null ? String(job.experienceRequired) : '',
-    );
-    setDeadline(job.deadline ? job.deadline.slice(0, 10) : '');
-    setDescription(job.description ?? '');
-    setSkills(
-      (job.skills ?? []).map((s) => ({
-        name: s.name,
-        isRequired: s.isRequired,
-      })),
-    );
-  }, [job]);
+  const title = draft.title ?? job?.title ?? '';
+  const location = draft.location ?? job?.location ?? '';
+  const employmentType =
+    draft.employmentType ?? job?.employmentType ?? 'FULL_TIME';
+  const salaryMin =
+    draft.salaryMin ?? (job?.salaryMin != null ? String(job.salaryMin) : '');
+  const salaryMax =
+    draft.salaryMax ?? (job?.salaryMax != null ? String(job.salaryMax) : '');
+  const experienceRequired =
+    draft.experienceRequired ??
+    (job?.experienceRequired != null ? String(job.experienceRequired) : '');
+  const deadline =
+    draft.deadline ?? (job?.deadline ? job.deadline.slice(0, 10) : '');
+  const description = draft.description ?? job?.description ?? '';
+  const skills =
+    draft.skills ??
+    (job?.skills ?? []).map((s) => ({
+      name: s.name,
+      isRequired: s.isRequired,
+    }));
+
+  const setTitle = (v: string) => setDraft((p) => ({ ...p, title: v }));
+  const setLocation = (v: string) => setDraft((p) => ({ ...p, location: v }));
+  const setEmploymentType = (v: string) =>
+    setDraft((p) => ({ ...p, employmentType: v }));
+  const setSalaryMin = (v: string) => setDraft((p) => ({ ...p, salaryMin: v }));
+  const setSalaryMax = (v: string) => setDraft((p) => ({ ...p, salaryMax: v }));
+  const setExperienceRequired = (v: string) =>
+    setDraft((p) => ({ ...p, experienceRequired: v }));
+  const setDeadline = (v: string) => setDraft((p) => ({ ...p, deadline: v }));
+  const setDescription = (v: string) =>
+    setDraft((p) => ({ ...p, description: v }));
+  const setSkills = (
+    updater:
+      | Array<{ name: string; isRequired: boolean }>
+      | ((
+          prev: Array<{ name: string; isRequired: boolean }>,
+        ) => Array<{ name: string; isRequired: boolean }>),
+  ) =>
+    setDraft((p) => {
+      const current =
+        p.skills ??
+        (job?.skills ?? []).map((s) => ({
+          name: s.name,
+          isRequired: s.isRequired,
+        }));
+      return {
+        ...p,
+        skills: typeof updater === 'function' ? updater(current) : updater,
+      };
+    });
+
+  const [deadlineError, setDeadlineError] = useState<string | null>(null);
 
   if (isLoading) {
     return <Skeleton className="h-64 w-full rounded-xl" />;
