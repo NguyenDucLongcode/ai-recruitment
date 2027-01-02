@@ -73,6 +73,9 @@ export const queryKeys = {
       ['admin', 'companies', params ?? {}] as const,
     jobs: (params?: Record<string, unknown>) =>
       ['admin', 'jobs', params ?? {}] as const,
+    applications: (params?: Record<string, unknown>) =>
+      ['admin', 'applications', params ?? {}] as const,
+    applicationDetail: (id: string) => ['admin', 'applications', id] as const,
     dashboard: () => ['admin', 'dashboard'] as const,
   },
 } as const;

@@ -20,11 +20,14 @@ export interface Paginated<T> {
 
 export type Role = 'CANDIDATE' | 'RECRUITER' | 'ADMIN';
 
+// Trạng thái tài khoản người dùng dùng chung toàn frontend
+export type UserStatus = 'ACTIVE' | 'LOCKED';
+
 export interface User {
   id: string;
   email: string;
   role: Role;
-  status: 'ACTIVE' | 'LOCKED';
+  status: UserStatus;
   emailVerified: boolean;
   createdAt: string;
 }

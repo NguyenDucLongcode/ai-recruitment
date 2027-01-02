@@ -27,6 +27,7 @@ export const ROUTES = {
     USERS: '/admin/users',
     COMPANIES: '/admin/companies',
     JOBS: '/admin/jobs',
+    APPLICATIONS: '/admin/applications',
     NOTIFICATIONS: '/admin/notifications',
   },
 } as const;

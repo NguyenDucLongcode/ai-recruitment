@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Recruitment Platform – Frontend
 
-## Getting Started
+Giao diện web cho nền tảng tuyển dụng thông minh tích hợp AI, xây dựng trên **Next.js App Router** kết hợp kiến trúc **BFF (Backend-for-Frontend)**.
 
-First, run the development server:
+## Công nghệ sử dụng
+
+- **Framework:** Next.js 16 (App Router, TypeScript)
+- **Giao diện:** Tailwind CSS, shadcn/ui, Lucide Icons, `next-themes` (Dark/Light mode)
+- **Đa ngôn ngữ (i18n):** `next-intl` (Tiếng Việt mặc định / English qua cookie `NEXT_LOCALE`)
+- **Quản lý dữ liệu & State:** TanStack Query, Axios, Zustand, React Hook Form + Zod
+- **Biểu đồ:** Recharts
+
+## Yêu cầu môi trường
+
+- **Node.js:** phiên bản `24.x`
+- **Backend NestJS:** đang chạy ở cổng `8080` (`http://localhost:8080/api`)
+- **Ollama:** đang chạy ở host nếu sử dụng các tính năng phân tích/matching AI
+
+## Cài đặt & chạy nhanh (Local)
 
 ```bash
+# 1. Di chuyển vào thư mục frontend
+cd frontend
+
+# 2. Cài đặt thư viện
+npm install
+
+# 3. Tạo file biến môi trường từ mẫu
+cp .env.example .env.local
+
+# 4. Chạy dev server ở cổng 3000
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Truy cập ứng dụng tại: `http://localhost:3000`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Cấu trúc thư mục chính
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `app/`: Định tuyến theo App Router, chia theo nhóm vai trò `(auth)`, `(candidate)`, `(recruiter)`, `(admin)` và API BFF `app/api/bff/[...path]/route.ts`.
+- `components/`: Các component giao diện dùng chung (`layout/`, `ui/`, `auth/`, `candidate/`, `recruiter/`, `admin/`, `shared/`).
+- `lib/`:
+  - `client/`: `api-client.ts` (Axios + single-flight auto refresh), `query-client.ts`, `query-keys.ts`.
+  - `server/`: `backend-client.ts`, `bff-handler.ts`, `cookies.ts` (chỉ chạy phía server Next.js).
+  - `hooks/`, `stores/`, `types/`, `validators/`, `constants/`, `utils/`.
+- `i18n/` & `messages/`: Cấu hình `next-intl` và từ điển `vi.json`, `en.json`.
 
-## Learn More
+## Nguyên tắc BFF & Bảo mật Token
 
-To learn more about Next.js, take a look at the following resources:
+- **Trình duyệt chỉ gọi `/api/bff/*`**: Toàn bộ request từ client đi qua route handler của Next.js thay vì gọi trực tiếp backend (ngoại trừ redirect Google OAuth).
+- **Access Token lưu trong RAM (Zustand)**: Không lưu `localStorage` hay cookie; tự động làm mới bằng cơ chế **single-flight refresh queue** khi gặp mã lỗi `401`.
+- **Refresh Token lưu cookie `httpOnly`**: Chỉ server BFF và backend trao đổi trực tiếp, chống lộ token qua XSS.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Biến môi trường (`.env.example`)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `BACKEND_URL`: URL nội bộ của NestJS Backend chỉ dùng phía server BFF (không lộ ra trình duyệt).
+- `NEXT_PUBLIC_BACKEND_URL`: URL công khai của Backend dùng cho trình duyệt khi chuyển hướng trực tiếp (Google OAuth).
+- `NEXT_PUBLIC_APP_NAME`: Tên hiển thị của ứng dụng.
 
-## Deploy on Vercel
+## Tài liệu liên quan
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [Mục lục tài liệu tổng hợp đồ án](../docs/README.md)
+- [Hướng dẫn triển khai Docker & Local](../docs/deployment.md)

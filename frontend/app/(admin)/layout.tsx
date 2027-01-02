@@ -4,6 +4,7 @@ import {
   Bell,
   Briefcase,
   Building2,
+  ClipboardList,
   LayoutDashboard,
   Users,
 } from 'lucide-react';
@@ -26,6 +27,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     { label: tNav('users'), href: ROUTES.ADMIN.USERS, icon: Users },
     { label: tNav('companies'), href: ROUTES.ADMIN.COMPANIES, icon: Building2 },
     { label: tNav('adminJobs'), href: ROUTES.ADMIN.JOBS, icon: Briefcase },
+    { label: tNav('adminApplications'), href: ROUTES.ADMIN.APPLICATIONS, icon: ClipboardList },
     { label: tNav('notifications'), href: ROUTES.ADMIN.NOTIFICATIONS, icon: Bell },
   ];
 
