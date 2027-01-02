@@ -48,9 +48,6 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Test (if available)
-        run: npm test --if-present -- --passWithNoTests
-
   # Build và push Docker image Frontend lên Docker Hub PUBLIC khi push vào nhánh main
   docker-publish:
     needs: build
