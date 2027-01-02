@@ -1,3 +1,4 @@
+# Image Frontend Next.js — KHÔNG chứa .env/.env.local hay secret; chỉ nhúng các biến NEXT_PUBLIC_* công khai
 # ================= Stage 1: Build Next.js =================
 FROM node:24-alpine AS builder
 

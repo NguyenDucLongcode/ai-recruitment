@@ -86,6 +86,37 @@ npm run dev
 | `RECRUITER` | `rec1@test.com` | `Password123!` | Thuộc công ty `TechCorp` (`VERIFIED`) |
 | `RECRUITER` | `rec2@test.com` | `Password123!` | Thuộc công ty `StartupX` (`PENDING`) |
 
+## 6. Chạy từ Docker Hub Public Image (không cần build lại)
+
+Mỗi lần push lên nhánh `main`, GitHub Actions tự động build và đẩy image công khai (không chứa `.env` hay secret) lên Docker Hub:
+
+- **Backend:** `longnguyencode/ai-recruitment-backend:latest` (và tag theo commit `longnguyencode/ai-recruitment-backend:sha-<commit>`)
+- **Frontend:** `longnguyencode/ai-recruitment-frontend:latest` (và tag theo commit `longnguyencode/ai-recruitment-frontend:sha-<commit>`)
+
+### Pull image trực tiếp (không cần đăng nhập Docker Hub)
+
+```bash
+docker pull longnguyencode/ai-recruitment-backend:latest
+docker pull longnguyencode/ai-recruitment-frontend:latest
+```
+
+### Chạy cùng PostgreSQL & Redis
+
+> **Lưu ý bảo mật:** Toàn bộ thông tin nhạy cảm (`DATABASE_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `SMTP_PASS`, `GOOGLE_CLIENT_SECRET`) **không nằm trong image** mà phải truyền qua biến môi trường hoặc `--env-file` khi chạy container.
+
+```bash
+# 1. Tạo network và chạy Postgres + Redis
+docker network create ai_recruitment_net
+docker run -d --name ai_postgres --network ai_recruitment_net -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=123456 -e POSTGRES_DB=ai_recruitment -p 5433:5432 postgres:15-alpine
+docker run -d --name ai_redis --network ai_recruitment_net -p 6379:6379 redis:7-alpine
+
+# 2. Chạy Backend (truyền file .env thật ở máy host lúc runtime)
+docker run -d --name ai_backend --network ai_recruitment_net -p 8080:8080 --add-host=host.docker.internal:host-gateway --env-file ./backend/.env longnguyencode/ai-recruitment-backend:latest
+
+# 3. Chạy Frontend (trỏ BACKEND_URL nội bộ tới container ai_backend)
+docker run -d --name ai_frontend --network ai_recruitment_net -p 3000:3000 -e BACKEND_URL=http://ai_backend:8080/api -e NODE_ENV=production longnguyencode/ai-recruitment-frontend:latest
+```
+
 ---
 
 [← Quay lại Mục lục tài liệu](./README.md)
