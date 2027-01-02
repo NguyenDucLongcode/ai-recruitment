@@ -17,6 +17,7 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { JwtAuthGuard } from '../../core/guards/jwt-auth.guard';
 import { RolesGuard } from '../../core/guards/roles.guard';
 import { Role } from '../../generated/prisma/enums';
+import { AdminApplicationFilterDto } from './dto/application-filter.dto';
 import { CompanyFilterDto } from './dto/company-filter.dto';
 import { AdminJobFilterDto } from './dto/job-filter.dto';
 import { RejectReasonDto } from './dto/reject-company.dto';
@@ -127,5 +128,19 @@ export class AdminController {
   @ApiOperation({ summary: 'Get system statistics for admin dashboard' })
   getDashboard() {
     return this.adminService.getDashboard();
+  }
+
+  // ==================== Applications ====================
+
+  @Get('applications')
+  @ApiOperation({ summary: 'List all applications with pagination and filters' })
+  findApplications(@Query() filter: AdminApplicationFilterDto) {
+    return this.adminService.findApplications(filter);
+  }
+
+  @Get('applications/:id')
+  @ApiOperation({ summary: 'Get application detail for admin' })
+  findApplicationDetail(@Param('id', ParseUUIDPipe) id: string) {
+    return this.adminService.findApplicationDetail(id);
   }
 }

@@ -5,12 +5,14 @@ import {
 } from '@nestjs/common';
 import { Prisma } from '../../../generated/prisma/client';
 import {
+  ApplicationStatus,
   CompanyVerificationStatus,
   JobStatus,
   Role,
   UserStatus,
 } from '../../../generated/prisma/enums';
 import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
+import { AdminApplicationFilterDto } from '../dto/application-filter.dto';
 import { CompanyFilterDto } from '../dto/company-filter.dto';
 import { AdminJobFilterDto } from '../dto/job-filter.dto';
 import { RejectReasonDto } from '../dto/reject-company.dto';
@@ -443,6 +445,157 @@ export class AdminService {
       },
       recentActivity,
       recruitmentByTime,
+    };
+  }
+
+  /**
+   * Lấy danh sách toàn bộ đơn ứng tuyển trong hệ thống (phân trang, lọc theo status/jobId/candidateId/keyword).
+   * Dùng cho trang quản trị /admin/applications.
+   */
+  async findApplications(filter: AdminApplicationFilterDto) {
+    const page = filter.page ?? 1;
+    const limit = filter.limit ?? 10;
+    const skip = (page - 1) * limit;
+
+    const where: Prisma.ApplicationWhereInput = {};
+    if (filter.status) {
+      where.status = filter.status;
+    }
+    if (filter.jobId) {
+      where.jobId = filter.jobId;
+    }
+    if (filter.candidateId) {
+      where.candidateId = filter.candidateId;
+    }
+    if (filter.keyword?.trim()) {
+      const kw = filter.keyword.trim();
+      where.OR = [
+        { job: { title: { contains: kw, mode: 'insensitive' } } },
+        { candidate: { email: { contains: kw, mode: 'insensitive' } } },
+        {
+          candidate: {
+            candidateProfile: {
+              fullName: { contains: kw, mode: 'insensitive' },
+            },
+          },
+        },
+      ];
+    }
+
+    const [items, total] = await Promise.all([
+      this.prisma.application.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+        include: {
+          job: {
+            select: {
+              id: true,
+              title: true,
+              location: true,
+              status: true,
+              company: {
+                select: {
+                  id: true,
+                  name: true,
+                },
+              },
+            },
+          },
+          candidate: {
+            select: {
+              id: true,
+              email: true,
+              candidateProfile: {
+                select: {
+                  fullName: true,
+                  phone: true,
+                  title: true,
+                },
+              },
+            },
+          },
+          cvFile: {
+            select: {
+              id: true,
+              fileName: true,
+            },
+          },
+        },
+      }),
+      this.prisma.application.count({ where }),
+    ]);
+
+    return {
+      items: items.map(({ cvFile, ...rest }) => ({
+        ...rest,
+        cv: cvFile,
+      })),
+      total,
+      page,
+      limit,
+    };
+  }
+
+  /**
+   * Lấy chi tiết một đơn ứng tuyển bất kỳ cho Admin (bao gồm lịch sử trạng thái và lịch phỏng vấn).
+   */
+  async findApplicationDetail(id: string) {
+    const application = await this.prisma.application.findUnique({
+      where: { id },
+      include: {
+        job: {
+          select: {
+            id: true,
+            title: true,
+            location: true,
+            status: true,
+            company: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
+        candidate: {
+          select: {
+            id: true,
+            email: true,
+            candidateProfile: {
+              select: {
+                fullName: true,
+                phone: true,
+                title: true,
+              },
+            },
+          },
+        },
+        cvFile: {
+          select: {
+            id: true,
+            fileName: true,
+          },
+        },
+        statusHistories: {
+          orderBy: { changedAt: 'desc' },
+        },
+        interviews: {
+          orderBy: { scheduledAt: 'asc' },
+        },
+      },
+    });
+
+    if (!application) {
+      throw new NotFoundException('Không tìm thấy đơn ứng tuyển');
+    }
+
+    const { cvFile, statusHistories, ...rest } = application;
+    return {
+      ...rest,
+      cv: cvFile,
+      statusHistory: statusHistories,
     };
   }
 }
